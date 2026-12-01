@@ -36,7 +36,7 @@ export function Journal() {
         setEntry(e);
         if (e?.verse_ref) setVerse({ ref: e.verse_ref, category: p?.verse_category ?? 'something-else' });
         else if (p) setVerse({ ref: p.verse_ref, category: p.verse_category });
-        setPast(all.filter((x) => x.entry_date !== date));
+        setPast(all);
       })
       .catch(() => setLoadError(true))
       .finally(() => setLoaded(true));
@@ -59,7 +59,17 @@ export function Journal() {
           We couldn’t load your journal. Please check your connection, then reopen this page.
         </p>
       ) : loaded ? (
-        <EntryEditor date={date} prompt={prompt} verseRef={verse.ref} entry={entry} onSaved={setEntry} />
+        <EntryEditor
+          date={date}
+          prompt={prompt}
+          verseRef={verse.ref}
+          entry={entry}
+          onSaved={(e) => {
+            setEntry(e);
+            // Show today's entry in the list straight away.
+            setPast((all) => [e, ...all.filter((x) => x.id !== e.id)]);
+          }}
+        />
       ) : (
         <p className="muted" role="status">
           One moment…
@@ -67,23 +77,24 @@ export function Journal() {
       )}
       <p className="fine journal__private">Your journal is private. Only you can read it.</p>
 
-      <section className="section" aria-labelledby="past-entries">
+      <section className="section" aria-labelledby="your-entries">
         <div className="journal__past-head">
-          <h2 id="past-entries" className="choice-group__title">
-            Past entries
+          <h2 id="your-entries" className="choice-group__title">
+            Your entries
           </h2>
           <Link to="/journal/answered" className="btn btn--quiet">
             Answered prayers
           </Link>
         </div>
+        {past.length > 0 ? <p className="fine">Open an entry to highlight words, lock it, or mark a prayer answered.</p> : null}
         {past.length === 0 ? (
-          <p className="muted">Your earlier entries will appear here.</p>
+          <p className="muted">Your entries will appear here once you save one. Open any entry to highlight words or mark a prayer answered.</p>
         ) : (
           <ul className="entry-list">
             {past.map((e) => (
               <li key={e.id}>
                 <Link to={`/journal/${e.entry_date}`} className="entry-list__item">
-                  <span className="entry-list__date">{longDate(e.entry_date)}</span>
+                  <span className="entry-list__date">{e.entry_date === date ? `Today · ${longDate(e.entry_date)}` : longDate(e.entry_date)}</span>
                   <span className="entry-list__preview">{e.body.split('\n')[0].slice(0, 90) || 'Empty entry'}</span>
                   <span className="entry-list__tags">
                     {e.locked ? <span>Locked</span> : null}

@@ -67,6 +67,10 @@ describe('journal', () => {
     });
     expect(await screen.findByText('Saved.')).toBeInTheDocument();
     expect(screen.getByText('Your journal is private. Only you can read it.')).toBeInTheDocument();
+    // Today's entry appears in the list right away, ready to open for highlighting.
+    const list = screen.getByRole('list');
+    expect(within(list).getByText(/^Today · /)).toBeInTheDocument();
+    expect(within(list).getByRole('link')).toHaveAttribute('href', `/journal/${today}`);
   });
 
   it('offers support after saving an unlocked entry with crisis signs, when personalization is on', async () => {
