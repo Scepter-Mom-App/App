@@ -126,8 +126,8 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
   CrisisLine, Layout (running head + footer with 988 line).
 - `src/data/categories.ts` — heart categories and groups.
 - `src/auth/AuthProvider.tsx` — session + profile context. `src/lib/supabase.ts`, `src/lib/profile.ts`.
-- `src/pages/CrisisSupport.tsx` (`/support`) + `src/data/crisisResources.ts` — one-tap call/text buttons for
-  988, DV Hotline (call 1-800-799-7233, text START to 88788) and 911. Re-verify numbers before launch.
+- `src/pages/CrisisSupport.tsx` (`/support`) + `src/data/crisisResources.ts` — one-tap call/text buttons, in order
+  911, 988, DV Hotline (call 1-800-799-7233, text START to 88788) and 911. Re-verify numbers before launch.
 - `src/pages/Gate.tsx` — `/` shows SignIn → Onboarding (6 steps) → Today. `Home` is the placeholder
   shown only while Supabase isn't configured. `Settings` (`/settings`), DesignPreview (`/design`), NotFound.
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
@@ -136,5 +136,7 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
 
 - 2026-12-01 — Spec and CLAUDE.md created.
 - 2026-12-01 — Milestone 1 built and approved. Live at scepter-mom-app.github.io/App/.
+- 2026-12-01 — Crisis support screen live (911 → 988 → DV Hotline), footer "More help" link.
 - 2026-12-01 — Milestone 2 code built (auth, onboarding incl. personalization step, Settings, profiles
-  table with RLS + tests). Waiting on Barbara to create the Supabase project and connect it.
+  table with RLS + tests). Supabase project created; connecting it (URL + publishable key → src/config.ts,
+  secrets → GitHub Actions, Auth URL config, email template with {{ .Token }}).

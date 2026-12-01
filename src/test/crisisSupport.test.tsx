@@ -31,11 +31,10 @@ describe('crisis support screen', () => {
     for (const a of links) expect(a).toHaveClass('btn', 'btn--block');
   });
 
-  it('names each service', () => {
+  it('lists 911 first for immediate danger, then 988, then the DV Hotline', () => {
     renderAt('/support');
-    for (const name of ['988 Suicide & Crisis Lifeline', 'National Domestic Violence Hotline', 'Emergency']) {
-      expect(screen.getByRole('heading', { name })).toBeInTheDocument();
-    }
+    const names = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    expect(names).toEqual(['Emergency', '988 Suicide & Crisis Lifeline', 'National Domestic Violence Hotline']);
   });
 
   it('works for someone who is not signed in', () => {

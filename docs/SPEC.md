@@ -169,3 +169,4 @@ After Milestone 10, give me a pre-launch checklist: switching Stripe to live mod
   text: Call/Text 988, Call 1-800-799-7233 / Text START to 88788 (the DV Hotline's text line), and
   Call/Text 911 (with a note that text-to-911 isn't available everywhere). The screen lives at
   `/support` and the footer adds a "More help" link to it.
+- 2026-12-01 — Barbara: crisis screen order is 911 first (immediate danger), then 988, then the DV Hotline. Keep the footer "More help" link.
