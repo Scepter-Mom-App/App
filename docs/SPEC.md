@@ -170,3 +170,8 @@ After Milestone 10, give me a pre-launch checklist: switching Stripe to live mod
   Call/Text 911 (with a note that text-to-911 isn't available everywhere). The screen lives at
   `/support` and the footer adds a "More help" link to it.
 - 2026-12-01 — Barbara: crisis screen order is 911 first (immediate danger), then 988, then the DV Hotline. Keep the footer "More help" link.
+- 2026-12-01 — Barbara: Scripture comes from eBible.org's official World English Bible edition that
+  uses "the LORD" for the divine name (`engwebp`: 66 books, public domain), used exactly as
+  published, so it can be credited as the World English Bible. This replaces downloading `eng-web`
+  and changing "Yahweh" to "the Lord" (eBible asks that changed text not be called the WEB).
+  "LORD"/"GOD" are displayed in small capitals, and read aloud as "Lord"/"God".

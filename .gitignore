@@ -16,3 +16,6 @@ coverage/
 .vscode/
 .idea/
 *.log
+
+# Downloaded sources (rebuilt by scripts)
+.cache/

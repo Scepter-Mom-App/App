@@ -47,11 +47,13 @@ every screen must work one-handed and load fast.
 
 ## Scripture rules
 
-- World English Bible (WEB) only, built into `src/data/verses.json` at build time from a
-  public-domain source (eBible.org `eng-web`). **Never write verse text from memory.**
-- Replace "Yahweh" and "Yah" with "the Lord" ("The Lord" at sentence start).
+- World English Bible, eBible.org's official **`engwebp`** edition ("the LORD" instead of "Yahweh",
+  66 books, public domain), used **exactly as published** (Barbara, 2026-12-01; see SPEC change log).
+  `scripts/build-verses.mjs` downloads it, checks its SHA-256, and writes `src/data/verses.json`
+  with the text of every library verse. **Never write verse text from memory. Never alter the text.**
+- "LORD"/"GOD" render in small capitals; speech reads them as "Lord"/"God". Credit: "World English Bible".
 - `src/data/verse-library.json` maps categories to references only; 40–60 per category;
-  `reviewed: false` until Barbara approves each category. Provide a review export.
+  `reviewed: false` until Barbara approves each category. Review export: `docs/verse-library-review.md`.
 - No verse repeats for a user until every verse in that category has been used.
 
 ## Non-negotiables
@@ -63,7 +65,7 @@ every screen must work one-handed and load fast.
   in their dashboards. Only public keys (Supabase anon key, Stripe publishable key, VAPID public
   key) may appear in frontend code. Keep `docs/KEYS_CHECKLIST.md` up to date with every key and
   exactly where to paste it.
-- **Scripture text only from the WEB file**, with "the Lord" for "Yahweh."
+- **Scripture text only from the WEB file** (`engwebp`), unaltered.
 - **Keep the interface simple.** Ask before adding clutter.
 - **Write tests** for payments, code redemption, RLS policies and the crisis screen.
 
