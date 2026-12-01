@@ -2,7 +2,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { Home } from './Home';
 import { SignIn } from './SignIn';
 import { Onboarding } from './onboarding/Onboarding';
-import { Today } from './Today';
+import { Today } from './today/Today';
 import { Button } from '../components';
 
 /** Decides what the front page shows: sign in, onboarding, or her day. */

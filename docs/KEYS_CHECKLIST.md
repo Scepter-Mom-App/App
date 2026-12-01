@@ -10,8 +10,12 @@ Every key Scepter needs, where to create it, and exactly where it goes.
 | 2 | Supabase publishable key (`sb_publishable_…`) | Public | Supabase › Project Settings › API Keys | `src/config.ts` | Yes |
 | 2 | Supabase database password | **Secret** | Chosen when creating the project | GitHub › App repo › Settings › Secrets and variables › Actions › `SUPABASE_DB_PASSWORD` | Yes |
 | 2 | Supabase access token | **Secret** | supabase.com › Account › Access Tokens | GitHub › App repo › Settings › Secrets and variables › Actions › `SUPABASE_ACCESS_TOKEN` | Yes |
+| 3 | Anthropic API key (`sk-ant-…`) | **Secret** | console.anthropic.com › API Keys | Supabase › Edge Functions › Secrets › `ANTHROPIC_API_KEY` | |
+| 3 | (optional) `AI_MODEL_PRAYER`, `AI_MODEL_CHECK`, `AI_DAILY_LIMIT` | Settings, not secret | — | Supabase › Edge Functions › Secrets (defaults: claude-sonnet-5-5, claude-haiku-5-5, 20) | n/a |
+
+Until the Anthropic key is added, every prayer comes from the 65 pre-written fallback prayers.
 
 Never share: the Supabase **secret** key (`sb_secret_…`) or the old **service_role** key.
 If one is ever pasted somewhere public, tell Claude straight away so it can be replaced.
 
-Later milestones will add: Anthropic API key (M3), Stripe keys and webhook secret (M5), VAPID keys (M9).
+Later milestones will add: Stripe keys and webhook secret (M5), VAPID keys (M9).

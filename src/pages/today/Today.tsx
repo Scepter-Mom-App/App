@@ -1,0 +1,135 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Button, Choice, ChoiceGroup, TextField } from '../../components';
+import { useAuth } from '../../auth/AuthProvider';
+import { CATEGORIES, GROUP_TITLES, type CategoryGroup } from '../../data/categories';
+import { greetingFor } from '../../lib/greeting';
+import { localDate } from '../../lib/dates';
+import { fetchPrayerFor, requestPrayer, type Prayer } from '../../lib/prayer';
+import { PrayerCard } from './PrayerCard';
+
+type Phase = 'loading' | 'ask' | 'praying' | 'done';
+
+/** Signed-in home: today's prayer, or the question that leads to it. */
+export function Today() {
+  const { client, session, profile } = useAuth();
+  const navigate = useNavigate();
+  const date = useMemo(() => localDate(), []);
+  const [phase, setPhase] = useState<Phase>('loading');
+  const [prayer, setPrayer] = useState<Prayer | null>(null);
+  // Pre-filled from her last choice.
+  const [picked, setPicked] = useState<string[]>(() => (profile?.heart_categories ?? []).filter((c) => CATEGORIES.some((x) => x.id === c)));
+  const [note, setNote] = useState('');
+
+  useEffect(() => {
+    if (!client || !session) return;
+    let cancelled = false;
+    fetchPrayerFor(client, session.user.id, date)
+      .then((p) => {
+        if (cancelled) return;
+        setPrayer(p);
+        setPhase(p ? 'done' : 'ask');
+      })
+      .catch(() => !cancelled && setPhase('ask'));
+    return () => {
+      cancelled = true;
+    };
+  }, [client, session, date]);
+
+  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+  const celebration = picked.some((id) => CATEGORIES.find((c) => c.id === id)?.group === 'celebrating');
+
+  async function pray() {
+    if (!client) return;
+    setPhase('praying');
+    const result = await requestPrayer(client, { categories: picked, note, date, celebration });
+    if (result.status === 'crisis') {
+      navigate('/support', { state: { fromCrisis: true } });
+      return;
+    }
+    setPrayer(result.prayer);
+    setPhase('done');
+  }
+
+  const greeting = (
+    <h1 className="h-serif today__greeting">
+      {greetingFor()}, {profile?.first_name}.
+    </h1>
+  );
+
+  if (phase === 'loading') {
+    return (
+      <div className="today stack">
+        {greeting}
+        <p className="muted" role="status">
+          One moment…
+        </p>
+      </div>
+    );
+  }
+
+  if (phase === 'praying') {
+    return (
+      <div className="today stack">
+        {greeting}
+        <div className="bar" aria-hidden="true" />
+        <p className="lede" role="status" aria-live="polite">
+          Preparing your prayer…
+        </p>
+        <p className="muted">Take a slow breath while you wait.</p>
+      </div>
+    );
+  }
+
+  if (phase === 'done' && prayer) {
+    return (
+      <div className="today stack">
+        {greeting}
+        <PrayerCard prayer={prayer} onChange={setPrayer} />
+        <p className="today__links">
+          <Link to="/prayers" className="btn btn--quiet">
+            My saved prayers
+          </Link>
+        </p>
+      </div>
+    );
+  }
+
+  const groups: CategoryGroup[] = ['carrying', 'celebrating'];
+  return (
+    <form
+      className="today stack"
+      onSubmit={(e) => {
+        e.preventDefault();
+        pray();
+      }}
+    >
+      {greeting}
+      <h2 className="lede">What’s on your heart today?</h2>
+      <div>
+        {groups.map((g) => (
+          <ChoiceGroup key={g} title={GROUP_TITLES[g]}>
+            {CATEGORIES.filter((c) => c.group === g).map((c) => (
+              <Choice key={c.id} label={c.label} selected={picked.includes(c.id)} onToggle={() => toggle(c.id)} />
+            ))}
+          </ChoiceGroup>
+        ))}
+      </div>
+      <TextField
+        label="Anything else on your heart? (optional)"
+        hint="One sentence is plenty. It shapes today’s prayer and is not saved."
+        maxLength={280}
+        value={note}
+        onChange={(e) => setNote(e.target.value)}
+      />
+      <Button type="submit" block>
+        Pray with me
+      </Button>
+      <p className="today__links">
+        <Link to="/prayers" className="btn btn--quiet">
+          My saved prayers
+        </Link>
+      </p>
+    </form>
+  );
+}

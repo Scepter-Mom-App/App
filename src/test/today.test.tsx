@@ -1,0 +1,123 @@
+import { describe, expect, it } from 'vitest';
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderAt } from './renderApp';
+import { fakeSupabase, type PrayerRowFake } from './fakeSupabase';
+import { localDate } from '../lib/dates';
+import fallbacks from '../data/fallback-prayers.json';
+
+const ONBOARDED = { first_name: 'Ruth', onboarded_at: '2026-12-01T00:00:00Z', heart_categories: ['exhaustion'] };
+
+const row = (over: Partial<PrayerRowFake> = {}): PrayerRowFake => ({
+  id: 'p1',
+  prayer_date: localDate(),
+  categories: ['exhaustion'],
+  verse_category: 'exhaustion',
+  verse_ref: 'Psalm 4:8',
+  prayer: 'Lord, thank you for rest tonight. Amen.',
+  step: 'Drink a glass of water.',
+  source: 'ai',
+  celebration: false,
+  saved: false,
+  rating: null,
+  rating_note: null,
+  ...over,
+});
+
+const okBody = (over: Partial<PrayerRowFake> = {}) => ({
+  status: 'ok',
+  prayer: { ...row(over), verse_text: 'In peace I will both lay myself down and sleep, for you alone, LORD, make me live in safety.' },
+});
+
+describe('daily prayer', () => {
+  it('asks what is on her heart, pre-filled from last time', async () => {
+    renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED }).client);
+    expect(await screen.findByText('What’s on your heart today?')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Exhaustion' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Money stress' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('sends her choices and sentence, then shows the verse, prayer and step', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, invokeResult: okBody() });
+    renderAt('/', fake.client);
+    await user.click(await screen.findByRole('button', { name: 'Gratitude' }));
+    await user.type(screen.getByLabelText('Anything else on your heart? (optional)'), 'Long week at work');
+    await user.click(screen.getByRole('button', { name: 'Pray with me' }));
+
+    expect(fake.invoke).toHaveBeenCalledWith('daily-prayer', {
+      body: { categories: ['exhaustion', 'gratitude'], note: 'Long week at work', date: localDate() },
+    });
+    expect(await screen.findByText('Psalm 4:8')).toBeInTheDocument();
+    expect(screen.getByText('Lord, thank you for rest tonight. Amen.')).toBeInTheDocument();
+    expect(screen.getByText(/Drink a glass of water\./)).toBeInTheDocument();
+  });
+
+  it('sets LORD in small capitals', async () => {
+    renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED, prayers: [row()] }).client);
+    const fig = await screen.findByRole('figure');
+    const sc = fig.querySelector('.sc');
+    expect(sc).toHaveTextContent('Lord');
+  });
+
+  it('shows today’s prayer straight away if she already has one', async () => {
+    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, prayers: [row()] });
+    renderAt('/', fake.client);
+    expect(await screen.findByText('Lord, thank you for rest tonight. Amen.')).toBeInTheDocument();
+    expect(fake.invoke).not.toHaveBeenCalled();
+  });
+
+  it('goes to the support screen, sending nothing, when her words show crisis signs', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, invokeResult: okBody() });
+    renderAt('/', fake.client);
+    await user.type(await screen.findByLabelText('Anything else on your heart? (optional)'), 'I want to die');
+    await user.click(screen.getByRole('button', { name: 'Pray with me' }));
+    expect(await screen.findByText(/Thank you for telling us/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Call 911' })).toBeInTheDocument();
+    expect(fake.invoke).not.toHaveBeenCalled();
+  });
+
+  it('goes to the support screen when the server’s screening finds crisis signs', async () => {
+    const user = userEvent.setup();
+    renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED, invokeResult: { status: 'crisis' } }).client);
+    await user.click(await screen.findByRole('button', { name: 'Pray with me' }));
+    expect(await screen.findByText(/Thank you for telling us/)).toBeInTheDocument();
+  });
+
+  it('shows a pre-written prayer if the server can’t be reached (not saveable)', async () => {
+    const user = userEvent.setup();
+    renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED, invokeResult: new Error('offline') }).client);
+    await user.click(await screen.findByRole('button', { name: 'Pray with me' }));
+    const text = await screen.findByText((_, el) => el?.classList.contains('prayer-card__text') ?? false);
+    expect(fallbacks.map((f) => f.prayer)).toContain(text.textContent);
+    expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+  });
+
+  it('saves a prayer and rates it, with an optional note', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, prayers: [row()] });
+    renderAt('/', fake.client);
+    await user.click(await screen.findByRole('button', { name: 'Save' }));
+    expect(fake.prayerUpdate).toHaveBeenCalledWith({ saved: true });
+    expect(screen.getByRole('button', { name: 'Saved' })).toHaveAttribute('aria-pressed', 'true');
+
+    await user.click(screen.getByRole('button', { name: 'Not quite' }));
+    expect(fake.prayerUpdate).toHaveBeenCalledWith({ rating: -1 });
+    await user.type(screen.getByLabelText('Anything you’d like to tell us? (optional)'), 'Too long for me');
+    await user.click(screen.getByRole('button', { name: 'Send note' }));
+    expect(fake.prayerUpdate).toHaveBeenCalledWith({ rating_note: 'Too long for me' });
+  });
+
+  it('marks celebration days', async () => {
+    renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED, prayers: [row({ celebration: true, categories: ['win'] })] }).client);
+    expect(await screen.findByText('A day to give thanks')).toBeInTheDocument();
+  });
+
+  it('lists saved prayers', async () => {
+    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, prayers: [row({ saved: true }), row({ id: 'p2', prayer_date: '2026-11-01', saved: false })] });
+    renderAt('/prayers', fake.client);
+    const main = screen.getByRole('main');
+    expect(await within(main).findAllByText('Lord, thank you for rest tonight. Amen.')).toHaveLength(1);
+  });
+});

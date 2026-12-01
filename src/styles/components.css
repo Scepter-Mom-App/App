@@ -392,3 +392,9 @@
   padding: 40px 0;
   border-top: 1px solid var(--rule);
 }
+
+/* The divine name in small capitals, as in printed Bibles */
+.sc {
+  font-variant-caps: small-caps;
+  letter-spacing: 0.03em;
+}

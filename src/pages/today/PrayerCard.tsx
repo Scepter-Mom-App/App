@@ -1,0 +1,137 @@
+import { useState } from 'react';
+import { Leaf, Scripture, TextField, Button } from '../../components';
+import { BookmarkIcon, CopyIcon, ShareIcon, ThumbDownIcon, ThumbUpIcon } from '../../components/Icons';
+import { useAuth } from '../../auth/AuthProvider';
+import { CATEGORIES } from '../../data/categories';
+import { longDate } from '../../lib/dates';
+import { updatePrayer, type Prayer } from '../../lib/prayer';
+import { sharePrayerImage } from '../../lib/shareCard';
+import { forSpeech } from '../../../supabase/functions/_shared/scripture.ts';
+
+const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? 'Today';
+
+type Props = { prayer: Prayer; onChange?: (p: Prayer) => void; compact?: boolean };
+
+export function PrayerCard({ prayer, onChange, compact = false }: Props) {
+  const { client } = useAuth();
+  const [status, setStatus] = useState('');
+  const [note, setNote] = useState(prayer.rating_note ?? '');
+  const [noteSent, setNoteSent] = useState(Boolean(prayer.rating_note));
+  const stored = prayer.id !== null && client !== null;
+
+  async function patch(p: Partial<Pick<Prayer, 'saved' | 'rating' | 'rating_note'>>, done: string) {
+    if (!stored || !client || !prayer.id) return;
+    const next = { ...prayer, ...p };
+    onChange?.(next);
+    try {
+      await updatePrayer(client, prayer.id, p);
+      setStatus(done);
+    } catch {
+      onChange?.(prayer);
+      setStatus('That didn’t save. Please try again.');
+    }
+  }
+
+  async function copy() {
+    const text = `${forSpeech(prayer.verse_text)}\n${prayer.verse_ref} (World English Bible)\n\n${prayer.prayer}\n\nStep for today: ${prayer.step}\n\nScepter. Come boldly.`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus('Copied.');
+    } catch {
+      setStatus('Copying isn’t available here.');
+    }
+  }
+
+  async function share() {
+    setStatus('Preparing your image…');
+    try {
+      const r = await sharePrayerImage({ verseText: prayer.verse_text, verseRef: prayer.verse_ref, prayer: prayer.prayer });
+      setStatus(r === 'downloaded' ? 'Image saved.' : '');
+    } catch {
+      setStatus('Sharing isn’t available here.');
+    }
+  }
+
+  const meta: [string, string] = [longDate(prayer.prayer_date), prayer.categories.map(label).join(' · ') || label(prayer.verse_category)];
+
+  return (
+    <Leaf meta={meta} className={`prayer-card${prayer.celebration ? ' prayer-card--celebrate' : ''}`}>
+      {prayer.celebration ? <p className="prayer-card__celebrate">A day to give thanks</p> : null}
+      <Scripture text={prayer.verse_text} reference={prayer.verse_ref} />
+      <p className="prayer prayer-card__text">{prayer.prayer}</p>
+      <div className="prayer-card__step">
+        <b>Step for today.</b> {prayer.step}
+      </div>
+
+      {compact ? null : (
+        <>
+          <div className="prayer-card__actions">
+            <button
+              type="button"
+              className="icon-btn"
+              aria-pressed={prayer.saved}
+              disabled={!stored}
+              onClick={() => patch({ saved: !prayer.saved }, prayer.saved ? 'Removed from your saved prayers.' : 'Saved to your prayers.')}
+            >
+              <BookmarkIcon filled={prayer.saved} />
+              <span>{prayer.saved ? 'Saved' : 'Save'}</span>
+            </button>
+            <button type="button" className="icon-btn" onClick={copy}>
+              <CopyIcon />
+              <span>Copy</span>
+            </button>
+            <button type="button" className="icon-btn" onClick={share}>
+              <ShareIcon />
+              <span>Share</span>
+            </button>
+          </div>
+
+          {stored ? (
+            <div className="prayer-card__rate" role="group" aria-labelledby={`rate-${prayer.id}`}>
+              <p id={`rate-${prayer.id}`} className="fine">
+                Did this prayer help?
+              </p>
+              <div className="prayer-card__thumbs">
+                <button type="button" className="icon-btn" aria-pressed={prayer.rating === 1} onClick={() => patch({ rating: prayer.rating === 1 ? null : 1 }, 'Thank you.')}>
+                  <ThumbUpIcon filled={prayer.rating === 1} />
+                  <span>Yes</span>
+                </button>
+                <button type="button" className="icon-btn" aria-pressed={prayer.rating === -1} onClick={() => patch({ rating: prayer.rating === -1 ? null : -1 }, 'Thank you for telling us.')}>
+                  <ThumbDownIcon filled={prayer.rating === -1} />
+                  <span>Not quite</span>
+                </button>
+              </div>
+              {prayer.rating !== null && !noteSent ? (
+                <form
+                  className="stack prayer-card__note"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!note.trim()) return;
+                    setNoteSent(true);
+                    patch({ rating_note: note.trim().slice(0, 500) }, 'Thank you. Your note was sent.');
+                  }}
+                >
+                  <TextField
+                    multiline
+                    label="Anything you’d like to tell us? (optional)"
+                    hint="The Scepter team reads these notes to make prayers better."
+                    maxLength={500}
+                    rows={2}
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                  />
+                  <Button type="submit" variant="secondary" disabled={!note.trim()}>
+                    Send note
+                  </Button>
+                </form>
+              ) : null}
+            </div>
+          ) : null}
+          <p className="fine prayer-card__status" role="status" aria-live="polite">
+            {status}
+          </p>
+        </>
+      )}
+    </Leaf>
+  );
+}

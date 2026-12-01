@@ -205,3 +205,91 @@
   padding-left: 16px;
   word-break: break-word;
 }
+
+/* Prayer card */
+.prayer-card .scripture {
+  margin-bottom: 24px;
+}
+.prayer-card__celebrate {
+  font-size: var(--text-xs);
+  color: var(--tyrian);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-top: 1px solid var(--gilt);
+  padding-top: 10px;
+  margin-bottom: 20px;
+  display: inline-block;
+}
+.prayer-card--celebrate .scripture__text {
+  color: var(--ink);
+}
+.prayer-card__text {
+  margin-bottom: 22px;
+}
+.prayer-card__step {
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+.prayer-card__step b {
+  color: var(--tyrian);
+  font-weight: 700;
+}
+.prayer-card__actions,
+.prayer-card__thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.prayer-card__actions {
+  margin-top: 22px;
+  border-top: 1px solid var(--rule);
+  padding-top: 8px;
+}
+.prayer-card__rate {
+  margin-top: 12px;
+}
+.prayer-card__note {
+  margin-top: 12px;
+  --space: 12px;
+}
+.prayer-card__status {
+  min-height: 1.4em;
+  margin-top: 6px;
+}
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 8px 10px;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.icon-btn[aria-pressed='true'] {
+  color: var(--tyrian);
+}
+.icon-btn:disabled {
+  color: var(--grey);
+  cursor: not-allowed;
+}
+.icon-btn:first-child {
+  margin-left: -10px;
+}
+.today__links {
+  text-align: left;
+}
+.support__intro {
+  font-family: var(--serif);
+  font-size: var(--text-prayer);
+  line-height: 1.45;
+  margin: 16px 0 0;
+  max-width: 28em;
+}

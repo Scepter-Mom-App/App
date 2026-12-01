@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { CRISIS_RESOURCES } from '../data/crisisResources';
 
 /**
@@ -7,6 +7,7 @@ import { CRISIS_RESOURCES } from '../data/crisisResources';
  * and always reachable from the footer. No AI here, ever: only real people.
  */
 export function CrisisSupport() {
+  const fromCrisis = Boolean((useLocation().state as { fromCrisis?: boolean } | null)?.fromCrisis);
   const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     titleRef.current?.focus({ preventScroll: true });
@@ -17,6 +18,9 @@ export function CrisisSupport() {
       <h1 className="h-serif support__title" tabIndex={-1} ref={titleRef}>
         You don’t have to carry this alone.
       </h1>
+      {fromCrisis ? (
+        <p className="support__intro">Thank you for telling us. What you wrote matters, and so do you. Before we pray, please reach out to someone who can help right now.</p>
+      ) : null}
       <p className="support__lede">
         Real people are ready to help right now, any hour of the day or night. It’s free and confidential.
       </p>

@@ -134,6 +134,16 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
   911, 988, DV Hotline (call 1-800-799-7233, text START to 88788). Re-verify numbers before launch.
 - `src/pages/Gate.tsx` — `/` shows SignIn → Onboarding (6 steps) → Today. `Home` is the placeholder
   shown only while Supabase isn't configured. `Settings` (`/settings`), DesignPreview (`/design`), NotFound.
+- `scripts/build-verses.ts` — builds `src/data/verses.json` (+ server copies, review doc). Run
+  `node scripts/build-verses.ts` after editing `src/data/verse-library.json` or `fallback-prayers.json`.
+- `supabase/functions/_shared/` — shared by app and server (plain TS, `.ts` imports):
+  `scripture.ts`, `crisis.ts` (pattern check), `picker.ts` (least-used verse), `prompts.ts`,
+  `validate.ts` (rule checks), `generate.ts` (write → rules → review → 1 retry → fallback),
+  `ai.ts` (Anthropic SDK), `dailyPrayer.ts` (whole request; `Store` interface for tests).
+- `supabase/functions/daily-prayer/` — Deno entry + `deno.json` import map (pin npm versions ≥2 weeks old;
+  Deno refuses brand-new releases). Deployed with `--no-verify-jwt --use-api`; it verifies sessions itself.
+- `src/pages/today/` — Today (heart picker → prayer), PrayerCard (save/copy/share/rate). `/prayers` saved list.
+- `src/lib/prayer.ts` (client calls, offline fallback, 30 s timeout), `shareCard.ts` (canvas image).
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
@@ -147,6 +157,10 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
   then emails contain only the link, so the code box on the sign-in screen won't have a code to use.
 - 2026-12-01 — Migration 20261201000000_profiles applied to project lbyafoqqfougapkicbpv. Auth Site URL
   and redirect URL set to https://scepter-mom-app.github.io/App/.
+- 2026-12-01 — Milestone 3 built: WEB (engwebp) data, draft verse library (530 refs, all `reviewed: false`),
+  65 fallback prayers, prayers/ai_calls tables, daily-prayer function, Today screen. Network: this repo's
+  cloud environment `scepter-app` allows ebible.org. Waiting: Barbara's OK to publish, Anthropic key,
+  her verse review.
 - 2026-12-01 — Milestone 2 live and connected: Barbara signed in and finished onboarding on her iPad.
   Fixed: onboarding save used upsert (refused, see Supabase notes); old installs kept stale code, so
   the service worker is now registered in `src/lib/pwa.ts` and reloads on update. Waiting for her to
