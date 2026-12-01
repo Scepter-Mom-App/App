@@ -165,7 +165,7 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
 - 2026-12-01 — Migration 20261201000000_profiles applied to project lbyafoqqfougapkicbpv. Auth Site URL
   and redirect URL set to https://scepter-mom-app.github.io/App/.
 - 2026-12-01 — Milestone 4 built (journal, voice, highlighter, answered, lock, personalization themes).
-  "Answered" applies to journal entries (her own written requests). Not yet published; Barbara will
+  "Answered" applies to journal entries AND daily prayers (Barbara, 2026-12-01). Not yet published; Barbara will
   test M3 + M4 together after Resend SMTP is set up (built-in email rate limit blocked sign-in today).
 - 2026-12-01 — Milestone 3 published; Anthropic key set in Supabase secrets by Barbara.
 - 2026-12-01 — Milestone 3 built: WEB (engwebp) data, draft verse library (530 refs, all `reviewed: false`),

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Leaf, Scripture, TextField, Button } from '../../components';
 import { HighlightableText } from '../../components/HighlightableText';
-import { BookmarkIcon, CopyIcon, ShareIcon, ThumbDownIcon, ThumbUpIcon } from '../../components/Icons';
+import { AnsweredIcon, BookmarkIcon, CopyIcon, ShareIcon, ThumbDownIcon, ThumbUpIcon } from '../../components/Icons';
 import { useAuth } from '../../auth/AuthProvider';
 import { CATEGORIES } from '../../data/categories';
 import { longDate } from '../../lib/dates';
@@ -18,9 +18,11 @@ export function PrayerCard({ prayer, onChange, compact = false }: Props) {
   const [status, setStatus] = useState('');
   const [note, setNote] = useState(prayer.rating_note ?? '');
   const [noteSent, setNoteSent] = useState(Boolean(prayer.rating_note));
+  const [answering, setAnswering] = useState(false);
+  const [answerNote, setAnswerNote] = useState('');
   const stored = prayer.id !== null && client !== null;
 
-  async function patch(p: Partial<Pick<Prayer, 'saved' | 'rating' | 'rating_note' | 'highlights'>>, done: string) {
+  async function patch(p: Partial<Pick<Prayer, 'saved' | 'rating' | 'rating_note' | 'highlights' | 'answered_at' | 'answered_note'>>, done: string) {
     if (!stored || !client || !prayer.id) return;
     const next = { ...prayer, ...p };
     onChange?.(next);
@@ -94,7 +96,37 @@ export function PrayerCard({ prayer, onChange, compact = false }: Props) {
               <ShareIcon />
               <span>Share</span>
             </button>
+            {stored && !prayer.answered_at ? (
+              <button type="button" className="icon-btn" aria-expanded={answering} onClick={() => setAnswering((a) => !a)}>
+                <AnsweredIcon />
+                <span>Answered</span>
+              </button>
+            ) : null}
           </div>
+
+          {prayer.answered_at ? (
+            <div className="answered">
+              <p className="answered__label">
+                Answered · {new Date(prayer.answered_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+              </p>
+              {prayer.answered_note ? <p className="prayer">{prayer.answered_note}</p> : null}
+              <button type="button" className="btn btn--quiet" onClick={() => patch({ answered_at: null, answered_note: null }, 'No longer marked as answered.')}>
+                Unmark as answered
+              </button>
+            </div>
+          ) : answering ? (
+            <form
+              className="stack prayer-card__note"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setAnswering(false);
+                patch({ answered_at: new Date().toISOString(), answered_note: answerNote.trim().slice(0, 1000) || null }, 'Marked as answered. Thank you, Lord.');
+              }}
+            >
+              <TextField multiline rows={2} maxLength={1000} label="How was this prayer answered? (optional)" value={answerNote} onChange={(e) => setAnswerNote(e.target.value)} />
+              <Button type="submit">Mark as answered</Button>
+            </form>
+          ) : null}
 
           {stored ? (
             <div className="prayer-card__rate" role="group" aria-labelledby={`rate-${prayer.id}`}>

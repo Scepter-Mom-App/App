@@ -28,6 +28,8 @@ export type PrayerRowFake = {
   saved: boolean;
   rating: -1 | 1 | null;
   rating_note: string | null;
+  answered_at?: string | null;
+  answered_note?: string | null;
 };
 
 export const USER_ID = '00000000-0000-4000-8000-0000000000aa';
@@ -117,6 +119,7 @@ export function fakeSupabase(
           maybeSingle: async () => ({ data: prayers.find((p) => (p as Record<string, unknown>)[col] === val) ?? null, error: null }),
           order: async () => ({ data: prayers.filter((p) => (p as Record<string, unknown>)[col] === val), error: null }),
         }),
+        not: () => ({ order: async () => ({ data: prayers.filter((p) => (p as Record<string, unknown>).answered_at), error: null }) }),
       }),
     }),
     update: prayerUpdate,

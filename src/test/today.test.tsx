@@ -120,4 +120,21 @@ describe('daily prayer', () => {
     const main = screen.getByRole('main');
     expect(await within(main).findAllByText('Lord, thank you for rest tonight. Amen.')).toHaveLength(1);
   });
+
+  it('marks a daily prayer answered, and lists it with answered journal entries', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, prayers: [row()] });
+    renderAt('/', fake.client);
+    await user.click(await screen.findByRole('button', { name: 'Answered' }));
+    await user.type(screen.getByLabelText('How was this prayer answered? (optional)'), 'Got the job!');
+    await user.click(screen.getByRole('button', { name: 'Mark as answered' }));
+    expect(fake.prayerUpdate).toHaveBeenCalledWith({ answered_at: expect.any(String), answered_note: 'Got the job!' });
+    expect(await screen.findByText('Got the job!')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Answered' })).toBeNull();
+
+    await user.click(screen.getByRole('link', { name: 'Journal' }));
+    await user.click(await screen.findByRole('link', { name: 'Answered prayers' }));
+    expect(await screen.findByText('Got the job!')).toBeInTheDocument();
+    expect(screen.getByText(/From your prayer of/)).toBeInTheDocument();
+  });
 });

@@ -21,11 +21,13 @@ export type Prayer = {
   rating_note: string | null;
   /** Highlighted ranges in the prayer text (saved prayers). */
   highlights?: [number, number][];
+  answered_at?: string | null;
+  answered_note?: string | null;
 };
 
 export type PrayerResult = { status: 'ok'; prayer: Prayer } | { status: 'crisis' };
 
-const COLUMNS = 'id, prayer_date, categories, verse_category, verse_ref, prayer, step, source, celebration, saved, rating, rating_note, highlights';
+const COLUMNS = 'id, prayer_date, categories, verse_category, verse_ref, prayer, step, source, celebration, saved, rating, rating_note, highlights, answered_at, answered_note';
 const verses = versesFile.verses as Record<string, string>;
 
 const withText = (row: Omit<Prayer, 'verse_text'>): Prayer => ({ ...row, verse_text: lookup(row.verse_ref, verses) });
@@ -48,10 +50,21 @@ export async function fetchSavedPrayers(client: SupabaseClient, userId: string):
   return (data ?? []).map((r) => withText(r as Omit<Prayer, 'verse_text'>));
 }
 
+export async function fetchAnsweredPrayers(client: SupabaseClient, userId: string): Promise<Prayer[]> {
+  const { data, error } = await client
+    .from('prayers')
+    .select(COLUMNS)
+    .eq('user_id', userId)
+    .not('answered_at', 'is', null)
+    .order('answered_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map((r) => withText(r as Omit<Prayer, 'verse_text'>));
+}
+
 export async function updatePrayer(
   client: SupabaseClient,
   id: string,
-  patch: Partial<Pick<Prayer, 'saved' | 'rating' | 'rating_note' | 'highlights'>>,
+  patch: Partial<Pick<Prayer, 'saved' | 'rating' | 'rating_note' | 'highlights' | 'answered_at' | 'answered_note'>>,
 ): Promise<void> {
   const { error } = await client.from('prayers').update(patch).eq('id', id);
   if (error) throw error;

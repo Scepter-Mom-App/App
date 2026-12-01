@@ -29,3 +29,8 @@ export const ThumbDownIcon = ({ filled }: P) => (
     <path d="M7 10v10H4V10zM7 10l4-7c1.5 0 2.5 1 2.2 2.6L12.6 9H19a2 2 0 0 1 2 2.3l-1.2 7A2 2 0 0 1 17.8 20H7" strokeLinejoin="round" />
   </svg>
 );
+export const AnsweredIcon = () => (
+  <svg {...base}>
+    <path d="M4 12.5 9 17.5 20 6.5" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);

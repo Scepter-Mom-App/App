@@ -287,6 +287,22 @@ run('database privacy: journal', () => {
     await expect(asUser(client, null, () => client.query("select * from public.personalization_journal($1, '2026-01-01')", [A]))).rejects.toThrow(/permission denied/);
   });
 
+  it('a user can mark her own daily prayer answered, but not someone else’s', async () => {
+    for (const u of [A, B]) {
+      await client.query(
+        `insert into public.prayers (user_id, prayer_date, verse_category, verse_ref, prayer, step, source)
+         values ($1, '2026-12-03', 'rest', 'Psalm 4:8', $2, 'Rest a moment.', 'ai')`,
+        [u, 'Lord, ' + 'thank you. '.repeat(10) + 'Amen.'],
+      );
+    }
+    const mine = await asUser(client, A, async () =>
+      (await client.query("update public.prayers set answered_at = now(), answered_note = 'Got the job' where prayer_date = '2026-12-03' returning user_id, answered_note")).rows,
+    );
+    expect(mine).toEqual([{ user_id: A, answered_note: 'Got the job' }]);
+    const theirs = await asUser(client, A, async () => (await client.query('update public.prayers set answered_at = now() where user_id = $1', [B])).rowCount);
+    expect(theirs).toBe(0);
+  });
+
   it('a user can highlight her saved prayers but still not rewrite them', async () => {
     await client.query(
       `insert into public.prayers (user_id, prayer_date, verse_category, verse_ref, prayer, step, source)

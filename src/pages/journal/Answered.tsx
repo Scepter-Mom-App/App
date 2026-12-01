@@ -2,16 +2,41 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthProvider';
 import { longDate } from '../../lib/dates';
-import { listAnswered, type Entry } from '../../lib/journal';
+import { listAnswered } from '../../lib/journal';
+import { fetchAnsweredPrayers } from '../../lib/prayer';
 
-/** Answered prayers over time. */
+type Item = { key: string; answeredAt: string; note: string | null; from: string; to: string };
+
+const fmt = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+/** Answered prayers over time: from her journal and her daily prayers, newest first. */
 export function Answered() {
   const { client, ready, session } = useAuth();
-  const [items, setItems] = useState<Entry[] | null>(null);
+  const [items, setItems] = useState<Item[] | null>(null);
 
   useEffect(() => {
     if (!client || !session) return;
-    listAnswered(client, session.user.id).then(setItems, () => setItems([]));
+    const uid = session.user.id;
+    Promise.all([listAnswered(client, uid).catch(() => []), fetchAnsweredPrayers(client, uid).catch(() => [])]).then(([entries, prayers]) => {
+      const all: Item[] = [
+        ...entries.map((e) => ({
+          key: `j-${e.id}`,
+          answeredAt: e.answered_at!,
+          note: e.answered_note,
+          from: `From your journal, ${longDate(e.entry_date)}`,
+          to: `/journal/${e.entry_date}`,
+        })),
+        ...prayers.map((p) => ({
+          key: `p-${p.id}`,
+          answeredAt: p.answered_at!,
+          note: p.answered_note ?? null,
+          from: `From your prayer of ${longDate(p.prayer_date)} · ${p.verse_ref}`,
+          to: '/prayers',
+        })),
+      ];
+      all.sort((a, b) => b.answeredAt.localeCompare(a.answeredAt));
+      setItems(all);
+    });
   }, [client, session]);
 
   if (!client || (ready && !session)) return <Navigate to="/" replace />;
@@ -25,17 +50,15 @@ export function Answered() {
           One moment…
         </p>
       ) : items.length === 0 ? (
-        <p className="muted">When God answers a prayer you wrote about, open that entry and tap “Answered.” It will be kept here.</p>
+        <p className="muted">When God answers a prayer, tap “Answered” under that day’s prayer or journal entry. It will be kept here.</p>
       ) : (
         <ol className="answered-list">
-          {items.map((e) => (
-            <li key={e.id}>
-              <p className="answered__label">
-                {new Date(e.answered_at!).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
-              </p>
-              {e.answered_note ? <p className="prayer">{e.answered_note}</p> : null}
-              <Link to={`/journal/${e.entry_date}`} className="answered-list__from">
-                From your entry on {longDate(e.entry_date)}
+          {items.map((i) => (
+            <li key={i.key}>
+              <p className="answered__label">{fmt(i.answeredAt)}</p>
+              {i.note ? <p className="prayer">{i.note}</p> : null}
+              <Link to={i.to} className="answered-list__from">
+                {i.from}
               </Link>
             </li>
           ))}

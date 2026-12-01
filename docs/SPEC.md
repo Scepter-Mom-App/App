@@ -175,3 +175,5 @@ After Milestone 10, give me a pre-launch checklist: switching Stripe to live mod
   published, so it can be credited as the World English Bible. This replaces downloading `eng-web`
   and changing "Yahweh" to "the Lord" (eBible asks that changed text not be called the WEB).
   "LORD"/"GOD" are displayed in small capitals, and read aloud as "Lord"/"God".
+- 2026-12-01 — Barbara: daily prayers can also be marked "Answered" with an optional note. The
+  "Answered prayers" view shows answered journal entries and answered daily prayers together, newest first.
