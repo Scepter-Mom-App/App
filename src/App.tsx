@@ -6,12 +6,18 @@ import { NotFound } from './pages/NotFound';
 import { Settings } from './pages/Settings';
 import { CrisisSupport } from './pages/CrisisSupport';
 import { SavedPrayers } from './pages/SavedPrayers';
+import { Journal } from './pages/journal/Journal';
+import { EntryPage } from './pages/journal/EntryPage';
+import { Answered } from './pages/journal/Answered';
 
 export function App() {
   return (
     <Layout>
       <Routes>
         <Route path="/" element={<Gate />} />
+        <Route path="/journal" element={<Journal />} />
+        <Route path="/journal/answered" element={<Answered />} />
+        <Route path="/journal/:date" element={<EntryPage />} />
         <Route path="/prayers" element={<SavedPrayers />} />
         <Route path="/support" element={<CrisisSupport />} />
         <Route path="/settings" element={<Settings />} />

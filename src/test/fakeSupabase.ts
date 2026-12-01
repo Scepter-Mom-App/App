@@ -2,6 +2,18 @@ import { vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Profile } from '../lib/profile';
 
+export type JournalRowFake = {
+  id: string;
+  entry_date: string;
+  prompt: string | null;
+  verse_ref: string | null;
+  body: string;
+  locked: boolean;
+  highlights: [number, number][];
+  answered_at: string | null;
+  answered_note: string | null;
+};
+
 /** A stored prayer row as the database returns it (no verse_text). */
 export type PrayerRowFake = {
   id: string;
@@ -26,11 +38,13 @@ export function fakeSupabase(
     signedIn?: boolean;
     profile?: Partial<Profile> | null;
     prayers?: PrayerRowFake[];
+    journal?: JournalRowFake[];
     /** What the daily-prayer function returns: a body, or an Error to simulate failure. */
     invokeResult?: unknown;
   } = {},
 ) {
   const prayers: PrayerRowFake[] = opts.prayers ? [...opts.prayers] : [];
+  const journal: JournalRowFake[] = opts.journal ? [...opts.journal] : [];
   let profile: Profile | null =
     opts.profile === null
       ? null
@@ -77,7 +91,7 @@ export function fakeSupabase(
       verifyOtp: vi.fn(async () => ({ error: null })),
       signOut: vi.fn(async () => ({ error: null })),
     },
-    from: vi.fn((table: string) => (table === 'prayers' ? prayersTable : profilesTable)),
+    from: vi.fn((table: string) => (table === 'prayers' ? prayersTable : table === 'journal_entries' ? journalTable : profilesTable)),
     functions: { invoke },
   };
 
@@ -108,7 +122,46 @@ export function fakeSupabase(
     update: prayerUpdate,
   };
 
+  // journal_entries: the chains used by src/lib/journal.ts
+  const journalInsert = vi.fn((row: Partial<JournalRowFake> & { user_id: string }) => {
+    const { user_id: _u, ...rest } = row;
+    const saved: JournalRowFake = { id: `j${journal.length + 1}`, highlights: [], answered_at: null, answered_note: null, prompt: null, verse_ref: null, body: '', locked: false, entry_date: '', ...rest };
+    journal.push(saved);
+    return { select: () => ({ single: async () => ({ data: saved, error: null }) }) };
+  });
+  const journalUpdate = vi.fn((patch: Partial<JournalRowFake>) => ({
+    eq: (_c: string, id: string) => {
+      const i = journal.findIndex((e) => e.id === id);
+      if (i >= 0) journal[i] = { ...journal[i], ...patch };
+      return { select: () => ({ single: async () => ({ data: journal[i], error: null }) }) };
+    },
+  }));
+  const journalDelete = vi.fn(() => ({
+    eq: async (_c: string, id: string) => {
+      const i = journal.findIndex((e) => e.id === id);
+      if (i >= 0) journal.splice(i, 1);
+      return { error: null };
+    },
+  }));
+  const byDateDesc = (a: JournalRowFake, b: JournalRowFake) => b.entry_date.localeCompare(a.entry_date);
+  const journalTable = {
+    select: () => ({
+      eq: () => ({
+        eq: (_c: string, date: string) => ({ maybeSingle: async () => ({ data: journal.find((e) => e.entry_date === date) ?? null, error: null }) }),
+        order: () => ({ limit: async () => ({ data: [...journal].sort(byDateDesc), error: null }) }),
+        not: () => ({ order: async () => ({ data: journal.filter((e) => e.answered_at), error: null }) }),
+      }),
+    }),
+    insert: journalInsert,
+    update: journalUpdate,
+    delete: journalDelete,
+  };
+
   return {
+    journal,
+    journalInsert,
+    journalUpdate,
+    journalDelete,
     client: client as unknown as SupabaseClient,
     raw: client,
     upsert,

@@ -1,0 +1,199 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderAt } from './renderApp';
+import { fakeSupabase, type JournalRowFake, type PrayerRowFake } from './fakeSupabase';
+import { localDate } from '../lib/dates';
+import { addHighlight, normalize, removeHighlight, segments } from '../lib/highlights';
+import { JOURNAL_PROMPTS, promptFor } from '../data/journalPrompts';
+
+const ONBOARDED = { first_name: 'Ruth', onboarded_at: '2026-12-01T00:00:00Z' };
+const today = localDate();
+const prayerToday: PrayerRowFake = {
+  id: 'p1',
+  prayer_date: today,
+  categories: ['fear'],
+  verse_category: 'fear',
+  verse_ref: 'Psalm 56:3-4',
+  prayer: 'Lord, … Amen.',
+  step: 'Breathe.',
+  source: 'ai',
+  celebration: false,
+  saved: false,
+  rating: null,
+  rating_note: null,
+};
+const entry = (over: Partial<JournalRowFake> = {}): JournalRowFake => ({
+  id: 'j1',
+  entry_date: '2026-11-20',
+  prompt: 'What is on your heart right now?',
+  verse_ref: 'Psalm 46:1',
+  body: 'Prayed for a new job.',
+  locked: false,
+  highlights: [],
+  answered_at: null,
+  answered_note: null,
+  ...over,
+});
+
+afterEach(() => {
+  delete (window as unknown as Record<string, unknown>).webkitSpeechRecognition;
+});
+
+describe('journal', () => {
+  it('is one tap from the top of every screen once she is set up', async () => {
+    renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED }).client);
+    expect(await screen.findByRole('link', { name: 'Journal' })).toHaveAttribute('href', '/journal');
+  });
+
+  it('offers a gentle prompt tied to today’s verse and saves the entry', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, prayers: [prayerToday] });
+    renderAt('/journal', fake.client);
+    const prompt = promptFor('fear', today);
+    expect(JOURNAL_PROMPTS.fear).toContain(prompt);
+    const box = await screen.findByLabelText(prompt);
+    expect(await screen.findByText('Psalm 56:3-4')).toBeInTheDocument();
+    await user.type(box, 'Scared about the doctor visit.');
+    await user.click(screen.getByRole('button', { name: /^Lock this entry/ }));
+    await user.click(screen.getByRole('button', { name: 'Save entry' }));
+    expect(fake.journalInsert).toHaveBeenCalledWith({
+      user_id: expect.any(String),
+      entry_date: today,
+      prompt,
+      verse_ref: 'Psalm 56:3-4',
+      body: 'Scared about the doctor visit.',
+      locked: true,
+    });
+    expect(await screen.findByText('Saved.')).toBeInTheDocument();
+    expect(screen.getByText('Your journal is private. Only you can read it.')).toBeInTheDocument();
+  });
+
+  it('offers support after saving an unlocked entry with crisis signs, when personalization is on', async () => {
+    const user = userEvent.setup();
+    renderAt('/journal', fakeSupabase({ signedIn: true, profile: { ...ONBOARDED, personalization_enabled: true } }).client);
+    await user.type(await screen.findByRole('textbox'), 'I want to die');
+    await user.click(screen.getByRole('button', { name: 'Save entry' }));
+    expect(await screen.findByText(/Thank you for telling us/)).toBeInTheDocument();
+  });
+
+  it('does not scan the entry when personalization is off (spec)', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ signedIn: true, profile: { ...ONBOARDED, personalization_enabled: false } });
+    renderAt('/journal', fake.client);
+    await user.type(await screen.findByRole('textbox'), 'I want to die');
+    await user.click(screen.getByRole('button', { name: 'Save entry' }));
+    expect(await screen.findByText('Saved.')).toBeInTheDocument();
+    expect(screen.queryByText(/Thank you for telling us/)).toBeNull();
+  });
+
+  it('does not scan a locked entry', async () => {
+    const user = userEvent.setup();
+    renderAt('/journal', fakeSupabase({ signedIn: true, profile: { ...ONBOARDED, personalization_enabled: true } }).client);
+    await user.type(await screen.findByRole('textbox'), 'I want to die');
+    await user.click(screen.getByRole('button', { name: /^Lock this entry/ }));
+    await user.click(screen.getByRole('button', { name: 'Save entry' }));
+    expect(await screen.findByText('Saved.')).toBeInTheDocument();
+    expect(screen.queryByText(/Thank you for telling us/)).toBeNull();
+  });
+
+  it('turns speech into text with the phone’s speech recognition, never recording audio', async () => {
+    const user = userEvent.setup();
+    let instance: { onresult: (e: unknown) => void; onend: () => void } | null = null;
+    class FakeRecognition {
+      lang = '';
+      continuous = false;
+      interimResults = true;
+      onresult: ((e: unknown) => void) | null = null;
+      onend: (() => void) | null = null;
+      onerror = null;
+      start() {
+        instance = this as never;
+      }
+      stop() {
+        this.onend?.();
+      }
+    }
+    (window as unknown as Record<string, unknown>).webkitSpeechRecognition = FakeRecognition;
+    const getUserMedia = vi.fn();
+    Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia }, configurable: true });
+
+    renderAt('/journal', fakeSupabase({ signedIn: true, profile: ONBOARDED }).client);
+    await user.click(await screen.findByRole('button', { name: 'Speak instead' }));
+    expect(screen.getByText(/No audio is recorded/)).toBeInTheDocument();
+    instance!.onresult({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: 'thank you for today' } }] });
+    expect(await screen.findByDisplayValue('thank you for today')).toBeInTheDocument();
+    expect(getUserMedia).not.toHaveBeenCalled();
+  });
+
+  it('lists past entries with their lock and answered status', async () => {
+    renderAt(
+      '/journal',
+      fakeSupabase({
+        signedIn: true,
+        profile: ONBOARDED,
+        journal: [entry({ locked: true }), entry({ id: 'j2', entry_date: '2026-11-21', body: 'Grateful', answered_at: '2026-11-30T00:00:00Z' })],
+      }).client,
+    );
+    const list = await screen.findByRole('list');
+    expect(within(list).getByText('Locked')).toBeInTheDocument();
+    expect(within(list).getByText('Answered')).toBeInTheDocument();
+  });
+
+  it('marks an entry answered with a note, and shows it under Answered prayers', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, journal: [entry()] });
+    renderAt('/journal/2026-11-20', fake.client);
+    await user.click(await screen.findByRole('button', { name: 'Answered' }));
+    await user.type(screen.getByLabelText('How was this prayer answered? (optional)'), 'I got the job!');
+    await user.click(screen.getByRole('button', { name: 'Mark as answered' }));
+    expect(fake.journalUpdate).toHaveBeenCalledWith({ answered_at: expect.any(String), answered_note: 'I got the job!' });
+    expect(await screen.findByText('I got the job!')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: 'Back to journal' }));
+    await user.click(await screen.findByRole('link', { name: 'Answered prayers' }));
+    expect(await screen.findByText('I got the job!')).toBeInTheDocument();
+  });
+
+  it('locks and unlocks an entry', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, journal: [entry()] });
+    renderAt('/journal/2026-11-20', fake.client);
+    await user.click(await screen.findByRole('button', { name: 'Lock' }));
+    expect(fake.journalUpdate).toHaveBeenCalledWith({ locked: true });
+    expect(await screen.findByRole('button', { name: 'Unlock' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('deletes an entry only after she confirms', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, journal: [entry()] });
+    renderAt('/journal/2026-11-20', fake.client);
+    await user.click(await screen.findByRole('button', { name: 'Delete this entry' }));
+    expect(fake.journalDelete).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Delete entry' }));
+    expect(fake.journalDelete).toHaveBeenCalled();
+    expect(fake.journal).toHaveLength(0);
+  });
+
+  it('shows saved highlights', async () => {
+    renderAt('/journal/2026-11-20', fakeSupabase({ signedIn: true, profile: ONBOARDED, journal: [entry({ highlights: [[0, 6]] })] }).client);
+    const mark = await screen.findByText('Prayed');
+    expect(mark.tagName).toBe('MARK');
+  });
+});
+
+describe('highlight ranges', () => {
+  it('merges overlapping ranges and clamps to the text', () => {
+    expect(normalize([[5, 10], [0, 3], [8, 20], [-4, 1]], 15)).toEqual([[0, 3], [5, 15]]);
+  });
+  it('adds and removes highlights', () => {
+    const h = addHighlight([[0, 5]], [3, 8], 20);
+    expect(h).toEqual([[0, 8]]);
+    expect(removeHighlight(h, [2, 4], 20)).toEqual([[0, 2], [4, 8]]);
+  });
+  it('splits text into highlighted and plain segments without changing it', () => {
+    const segs = segments('Lord, help me today.', [[0, 4]]);
+    expect(segs.map((s) => s.text).join('')).toBe('Lord, help me today.');
+    expect(segs[0]).toEqual({ text: 'Lord', start: 0, highlighted: true });
+  });
+});

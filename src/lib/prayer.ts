@@ -19,11 +19,13 @@ export type Prayer = {
   saved: boolean;
   rating: -1 | 1 | null;
   rating_note: string | null;
+  /** Highlighted ranges in the prayer text (saved prayers). */
+  highlights?: [number, number][];
 };
 
 export type PrayerResult = { status: 'ok'; prayer: Prayer } | { status: 'crisis' };
 
-const COLUMNS = 'id, prayer_date, categories, verse_category, verse_ref, prayer, step, source, celebration, saved, rating, rating_note';
+const COLUMNS = 'id, prayer_date, categories, verse_category, verse_ref, prayer, step, source, celebration, saved, rating, rating_note, highlights';
 const verses = versesFile.verses as Record<string, string>;
 
 const withText = (row: Omit<Prayer, 'verse_text'>): Prayer => ({ ...row, verse_text: lookup(row.verse_ref, verses) });
@@ -49,7 +51,7 @@ export async function fetchSavedPrayers(client: SupabaseClient, userId: string):
 export async function updatePrayer(
   client: SupabaseClient,
   id: string,
-  patch: Partial<Pick<Prayer, 'saved' | 'rating' | 'rating_note'>>,
+  patch: Partial<Pick<Prayer, 'saved' | 'rating' | 'rating_note' | 'highlights'>>,
 ): Promise<void> {
   const { error } = await client.from('prayers').update(patch).eq('id', id);
   if (error) throw error;

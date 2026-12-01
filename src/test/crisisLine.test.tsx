@@ -3,7 +3,7 @@ import { screen, within } from '@testing-library/react';
 import { renderAt } from './renderApp';
 
 // Spec: a small "In crisis? Call or text 988" line in the footer at all times.
-const ROUTES = ['/', '/design', '/settings', '/support', '/a-page-that-does-not-exist'];
+const ROUTES = ['/', '/design', '/settings', '/support', '/journal', '/journal/answered', '/prayers', '/a-page-that-does-not-exist'];
 
 describe('crisis line', () => {
   it.each(ROUTES)('is in the footer on %s', (path) => {

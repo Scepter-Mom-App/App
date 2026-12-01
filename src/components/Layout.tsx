@@ -18,9 +18,14 @@ export function Layout({ children }: Props) {
         <div className="running__inner">
           <Wordmark />
           {profile?.onboarded_at ? (
-            <Link to="/settings" className="running__link">
-              Settings
-            </Link>
+            <nav className="running__nav" aria-label="Main">
+              <Link to="/journal" className="running__link">
+                Journal
+              </Link>
+              <Link to="/settings" className="running__link">
+                Settings
+              </Link>
+            </nav>
           ) : null}
         </div>
       </header>

@@ -49,7 +49,8 @@ every screen must work one-handed and load fast.
 
 - World English Bible, eBible.org's official **`engwebp`** edition ("the LORD" instead of "Yahweh",
   66 books, public domain), used **exactly as published** (Barbara, 2026-12-01; see SPEC change log).
-  `scripts/build-verses.mjs` downloads it, checks its SHA-256, and writes `src/data/verses.json`
+  `scripts/build-verses.ts` downloads it (cached in `.cache/`), records a SHA-256 of the source text,
+  separates Psalm titles using the published USFM (exact match only), and writes `src/data/verses.json`
   with the text of every library verse. **Never write verse text from memory. Never alter the text.**
 - "LORD"/"GOD" render in small capitals; speech reads them as "Lord"/"God". Credit: "World English Bible".
 - `src/data/verse-library.json` maps categories to references only; 40–60 per category;
@@ -144,6 +145,12 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
   Deno refuses brand-new releases). Deployed with `--no-verify-jwt --use-api`; it verifies sessions itself.
 - `src/pages/today/` — Today (heart picker → prayer), PrayerCard (save/copy/share/rate). `/prayers` saved list.
 - `src/lib/prayer.ts` (client calls, offline fallback, 30 s timeout), `shareCard.ts` (canvas image).
+- Journal: `supabase/migrations/20261203000000_journal.sql` (journal_entries, RLS owner-only, no admin
+  policy; `personalization_journal()` is the ONLY server read path: personalization on + unlocked only).
+  `src/pages/journal/` (Journal, EntryEditor with dictation + lock, EntryPage with highlight/answered/
+  delete, Answered). `src/lib/journal.ts`, `highlights.ts`, `dictation.ts` (Web Speech, no audio),
+  `src/components/HighlightableText.tsx` (also on saved prayers). `src/data/journalPrompts.ts`.
+- Running head: Journal and Settings links once onboarded.
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
@@ -157,6 +164,10 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
   then emails contain only the link, so the code box on the sign-in screen won't have a code to use.
 - 2026-12-01 — Migration 20261201000000_profiles applied to project lbyafoqqfougapkicbpv. Auth Site URL
   and redirect URL set to https://scepter-mom-app.github.io/App/.
+- 2026-12-01 — Milestone 4 built (journal, voice, highlighter, answered, lock, personalization themes).
+  "Answered" applies to journal entries (her own written requests). Not yet published; Barbara will
+  test M3 + M4 together after Resend SMTP is set up (built-in email rate limit blocked sign-in today).
+- 2026-12-01 — Milestone 3 published; Anthropic key set in Supabase secrets by Barbara.
 - 2026-12-01 — Milestone 3 built: WEB (engwebp) data, draft verse library (530 refs, all `reviewed: false`),
   65 fallback prayers, prayers/ai_calls tables, daily-prayer function, Today screen. Network: this repo's
   cloud environment `scepter-app` allows ebible.org. Waiting: Barbara's OK to publish, Anthropic key,

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Leaf, Scripture, TextField, Button } from '../../components';
+import { HighlightableText } from '../../components/HighlightableText';
 import { BookmarkIcon, CopyIcon, ShareIcon, ThumbDownIcon, ThumbUpIcon } from '../../components/Icons';
 import { useAuth } from '../../auth/AuthProvider';
 import { CATEGORIES } from '../../data/categories';
@@ -19,7 +20,7 @@ export function PrayerCard({ prayer, onChange, compact = false }: Props) {
   const [noteSent, setNoteSent] = useState(Boolean(prayer.rating_note));
   const stored = prayer.id !== null && client !== null;
 
-  async function patch(p: Partial<Pick<Prayer, 'saved' | 'rating' | 'rating_note'>>, done: string) {
+  async function patch(p: Partial<Pick<Prayer, 'saved' | 'rating' | 'rating_note' | 'highlights'>>, done: string) {
     if (!stored || !client || !prayer.id) return;
     const next = { ...prayer, ...p };
     onChange?.(next);
@@ -58,7 +59,16 @@ export function PrayerCard({ prayer, onChange, compact = false }: Props) {
     <Leaf meta={meta} className={`prayer-card${prayer.celebration ? ' prayer-card--celebrate' : ''}`}>
       {prayer.celebration ? <p className="prayer-card__celebrate">A day to give thanks</p> : null}
       <Scripture text={prayer.verse_text} reference={prayer.verse_ref} />
-      <p className="prayer prayer-card__text">{prayer.prayer}</p>
+      {prayer.saved && stored ? (
+        <HighlightableText
+          className="prayer prayer-card__text"
+          text={prayer.prayer}
+          highlights={prayer.highlights ?? []}
+          onChange={(h) => patch({ highlights: h }, 'Highlight saved.')}
+        />
+      ) : (
+        <p className="prayer prayer-card__text">{prayer.prayer}</p>
+      )}
       <div className="prayer-card__step">
         <b>Step for today.</b> {prayer.step}
       </div>

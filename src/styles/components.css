@@ -398,3 +398,34 @@
   font-variant-caps: small-caps;
   letter-spacing: 0.03em;
 }
+
+/* Highlighter */
+.hl__text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.hl__mark {
+  background: rgba(168, 133, 80, 0.28); /* gilt, softly */
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.hl__bar {
+  position: sticky;
+  bottom: calc(12px + var(--safe-bottom));
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  box-shadow: 0 8px 24px -12px rgba(27, 19, 32, 0.35);
+  width: max-content;
+  max-width: 100%;
+}
+.hl__btn {
+  min-height: 44px;
+  padding: 10px 16px;
+}
