@@ -4,6 +4,7 @@ import pg from 'pg';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CATEGORIES } from '../../src/data/categories';
+import { onboardingRow } from '../../src/lib/profile';
 import { DATABASE_URL, asUser, createUser, resetDatabase } from './db';
 
 const A = '00000000-0000-4000-8000-00000000000a';
@@ -64,6 +65,29 @@ run('database privacy (RLS)', () => {
       return (await client.query('select first_name, heart_categories, children_names from public.profiles')).rows[0];
     });
     expect(result).toEqual({ first_name: 'Ruth', heart_categories: ['exhaustion', 'gratitude'], children_names: ['Eli'] });
+  });
+
+  // Regression (2026-12-01): onboarding used an upsert, which rewrites the id and was refused.
+  it('the exact update the app sends at the end of onboarding is allowed', async () => {
+    const row = onboardingRow({
+      first_name: 'Ruth',
+      heart_categories: ['exhaustion', 'win'],
+      children_names: ['Eli'],
+      reminder_time: '06:30',
+      timezone: 'America/Chicago',
+      personalization_enabled: true,
+    });
+    const cols = Object.keys(row);
+    const sets = cols.map((c, i) => c + ' = $' + (i + 1)).join(', ');
+    const sql = 'update public.profiles set ' + sets + ' where id = $' + (cols.length + 1) + ' returning first_name, personalization_enabled';
+    const saved = await asUser(client, A, async () => (await client.query(sql, [...Object.values(row), A])).rows);
+    expect(saved).toEqual([{ first_name: 'Ruth', personalization_enabled: true }]);
+  });
+
+  it('an upsert that rewrites the id is refused (why the app uses update)', async () => {
+    const sql =
+      "insert into public.profiles (id, first_name) values ($1, 'Ruth') on conflict (id) do update set id = excluded.id, first_name = excluded.first_name";
+    await expect(asUser(client, A, () => client.query(sql, [A]))).rejects.toThrow(/permission denied/);
   });
 
   it("a user cannot change someone else's profile", async () => {

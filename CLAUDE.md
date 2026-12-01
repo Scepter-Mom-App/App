@@ -113,6 +113,8 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
 - RLS tests: `supabase/tests/rls.test.ts` run against plain Postgres with `supabase/tests/auth-shim.sql`
   (mimics Supabase roles and `auth.uid()`). Set `DATABASE_URL` to run locally; CI uses a postgres service.
   Every new table needs RLS and tests here. A test fails if any public table lacks RLS.
+- Profiles are written with UPDATE, never upsert: PostgREST upserts rewrite `id`, and `authenticated`
+  has no UPDATE privilege on `id` (by design). Every app write to a table needs a matching DB test.
 - Public Supabase URL and publishable key go in `src/config.ts` (public by design). Never a secret key.
 - Sign-in: email OTP via `signInWithOtp`; the email template must include both the link and
   `{{ .Token }}` so installed iPhone apps can sign in with the code.
@@ -127,7 +129,7 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
 - `src/data/categories.ts` — heart categories and groups.
 - `src/auth/AuthProvider.tsx` — session + profile context. `src/lib/supabase.ts`, `src/lib/profile.ts`.
 - `src/pages/CrisisSupport.tsx` (`/support`) + `src/data/crisisResources.ts` — one-tap call/text buttons, in order
-  911, 988, DV Hotline (call 1-800-799-7233, text START to 88788) and 911. Re-verify numbers before launch.
+  911, 988, DV Hotline (call 1-800-799-7233, text START to 88788). Re-verify numbers before launch.
 - `src/pages/Gate.tsx` — `/` shows SignIn → Onboarding (6 steps) → Today. `Home` is the placeholder
   shown only while Supabase isn't configured. `Settings` (`/settings`), DesignPreview (`/design`), NotFound.
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.

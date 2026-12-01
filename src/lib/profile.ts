@@ -28,15 +28,28 @@ export type OnboardingAnswers = {
   personalization_enabled: boolean;
 };
 
-/** Saves onboarding answers and marks onboarding complete. */
+/** The exact fields onboarding writes. Exported so the database test can run the same update. */
+export function onboardingRow(answers: OnboardingAnswers, now: Date = new Date()) {
+  return { ...answers, onboarded_at: now.toISOString() };
+}
+
+/**
+ * Saves onboarding answers and marks onboarding complete.
+ *
+ * Her profile row is created by the database the moment she signs up, so this is an
+ * UPDATE. (An upsert would also try to rewrite the row's id, which the database
+ * deliberately forbids, and the whole save would be refused.)
+ */
 export async function completeOnboarding(client: SupabaseClient, userId: string, answers: OnboardingAnswers): Promise<Profile> {
-  const { data, error } = await client
-    .from('profiles')
-    .upsert({ id: userId, ...answers, onboarded_at: new Date().toISOString() })
-    .select(COLUMNS)
-    .single();
+  const row = onboardingRow(answers);
+  const { data, error } = await client.from('profiles').update(row).eq('id', userId).select(COLUMNS).maybeSingle();
   if (error) throw error;
-  return data as Profile;
+  if (data) return data as Profile;
+
+  // Safety net: no profile row yet (should not happen). Create it with a plain insert.
+  const inserted = await client.from('profiles').insert({ id: userId, ...row }).select(COLUMNS).single();
+  if (inserted.error) throw inserted.error;
+  return inserted.data as Profile;
 }
 
 /** Her phone's time zone, e.g. "America/Chicago". */

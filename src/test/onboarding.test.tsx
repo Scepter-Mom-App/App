@@ -51,7 +51,8 @@ describe('onboarding', () => {
     await walkToLastStep(user);
     await user.click(screen.getByRole('button', { name: 'Yes, turn it on' }));
 
-    expect(fake.upsert).toHaveBeenCalledWith(
+    expect(fake.upsert).not.toHaveBeenCalled();
+    expect(fake.update).toHaveBeenCalledWith(
       expect.objectContaining({
         first_name: 'Ruth',
         heart_categories: ['exhaustion', 'gratitude'],
@@ -69,7 +70,7 @@ describe('onboarding', () => {
     renderAt('/', fake.client);
     await walkToLastStep(user);
     await user.click(screen.getByRole('button', { name: 'Not now' }));
-    expect(fake.upsert).toHaveBeenCalledWith(expect.objectContaining({ personalization_enabled: false }));
+    expect(fake.update).toHaveBeenCalledWith(expect.objectContaining({ personalization_enabled: false }));
   });
 
   it('lets her skip children and drops empty names', async () => {
@@ -83,12 +84,27 @@ describe('onboarding', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await user.click(screen.getByRole('button', { name: 'Not now' }));
-    expect(fake.upsert).toHaveBeenCalledWith(expect.objectContaining({ children_names: [], heart_categories: [] }));
+    expect(fake.update).toHaveBeenCalledWith(expect.objectContaining({ children_names: [], heart_categories: [] }));
   });
 
   it('will not continue without a first name', async () => {
     renderAt('/', fakeSupabase({ signedIn: true }).client);
     expect(await screen.findByRole('button', { name: 'Continue' })).toBeDisabled();
+  });
+});
+
+describe('onboarding save safety net', () => {
+  it('creates the profile with a plain insert if the row is somehow missing', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ signedIn: true });
+    renderAt('/', fake.client);
+    await screen.findByLabelText('Your first name');
+    const empty = async () => ({ data: null, error: null });
+    fake.update.mockImplementation(() => ({ eq: () => ({ select: () => ({ maybeSingle: empty, single: empty }) }) }));
+    await walkToLastStep(user);
+    await user.click(screen.getByRole('button', { name: 'Not now' }));
+    expect(fake.insert).toHaveBeenCalledWith(expect.objectContaining({ first_name: 'Ruth' }));
+    expect(fake.upsert).not.toHaveBeenCalled();
   });
 });
 

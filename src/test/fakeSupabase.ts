@@ -22,13 +22,18 @@ export function fakeSupabase(opts: { signedIn?: boolean; profile?: Partial<Profi
         };
   const session = opts.signedIn ? { user: { id: USER_ID } } : null;
 
-  const upsert = vi.fn((row: Partial<Profile>) => {
-    profile = { ...(profile as Profile), ...row };
-    return { select: () => ({ single: async () => ({ data: profile, error: null }) }) };
-  });
+  // Like the real database, an upsert is refused (it would rewrite the id).
+  const upsert = vi.fn(() => ({
+    select: () => ({ single: async () => ({ data: null, error: { message: 'permission denied for table profiles' } }) }),
+  }));
   const update = vi.fn((row: Partial<Profile>) => {
-    profile = { ...(profile as Profile), ...row };
-    return { eq: () => ({ select: () => ({ single: async () => ({ data: profile, error: null }) }) }) };
+    if (profile) profile = { ...profile, ...row };
+    const result = async () => ({ data: profile, error: null });
+    return { eq: () => ({ select: () => ({ single: result, maybeSingle: result }) }) };
+  });
+  const insert = vi.fn((row: Partial<Profile>) => {
+    profile = { ...(row as Profile) };
+    return { select: () => ({ single: async () => ({ data: profile, error: null }) }) };
   });
 
   const client = {
@@ -43,8 +48,9 @@ export function fakeSupabase(opts: { signedIn?: boolean; profile?: Partial<Profi
       select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: profile, error: null }) }) }),
       upsert,
       update,
+      insert,
     })),
   };
 
-  return { client: client as unknown as SupabaseClient, raw: client, upsert, update, getProfile: () => profile };
+  return { client: client as unknown as SupabaseClient, raw: client, upsert, update, insert, getProfile: () => profile };
 }
