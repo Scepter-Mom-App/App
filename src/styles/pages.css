@@ -199,3 +199,9 @@
     grid-template-columns: 1fr 1fr;
   }
 }
+
+.error-detail {
+  margin-top: 6px;
+  padding-left: 16px;
+  word-break: break-word;
+}

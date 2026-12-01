@@ -16,6 +16,8 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // We register it in src/lib/pwa.ts so new versions reload the page automatically.
+      injectRegister: false,
       includeAssets: ['icons/favicon-32.png', 'icons/apple-touch-icon.png'],
       manifest: {
         name: 'Scepter',

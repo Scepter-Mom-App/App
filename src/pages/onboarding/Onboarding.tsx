@@ -3,6 +3,32 @@ import { Button, Choice, ChoiceGroup, TextField } from '../../components';
 import { useAuth } from '../../auth/AuthProvider';
 import { CATEGORIES, GROUP_TITLES, type CategoryGroup } from '../../data/categories';
 import { completeOnboarding, deviceTimeZone, type OnboardingAnswers } from '../../lib/profile';
+import { errorDetail } from '../../lib/errors';
+
+const DRAFT_KEY = 'scepter.onboarding-draft';
+
+function readDraft(): { step: number; answers: OnboardingAnswers } | null {
+  try {
+    const raw = sessionStorage.getItem(DRAFT_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+function writeDraft(step: number, answers: OnboardingAnswers) {
+  try {
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ step, answers }));
+  } catch {
+    // Private browsing or storage full: onboarding still works, just without the draft.
+  }
+}
+function clearDraft() {
+  try {
+    sessionStorage.removeItem(DRAFT_KEY);
+  } catch {
+    /* ignore */
+  }
+}
 
 const TOTAL = 6;
 
@@ -59,8 +85,10 @@ function Step({ step, title, children, onBack, onSubmit, submitLabel, submitDisa
 
 export function Onboarding() {
   const { client, session, profile, setProfile } = useAuth();
-  const [step, setStep] = useState(1);
-  const [answers, setAnswers] = useState<OnboardingAnswers>(() => ({
+  // If the page reloads (for example, to pick up an app update), she keeps her place.
+  const [draft] = useState(readDraft);
+  const [step, setStep] = useState(draft?.step ?? 1);
+  const [answers, setAnswers] = useState<OnboardingAnswers>(() => draft?.answers ?? ({
     first_name: profile?.first_name ?? '',
     heart_categories: profile?.heart_categories ?? [],
     children_names: profile?.children_names?.length ? profile.children_names : [''],
@@ -68,8 +96,10 @@ export function Onboarding() {
     timezone: deviceTimeZone(),
     personalization_enabled: false,
   }));
+  useEffect(() => writeDraft(step, answers), [step, answers]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [detail, setDetail] = useState<string | null>(null);
 
   const set = (patch: Partial<OnboardingAnswers>) => setAnswers((a) => ({ ...a, ...patch }));
   const next = () => setStep((s) => Math.min(TOTAL, s + 1));
@@ -79,6 +109,7 @@ export function Onboarding() {
     if (!client || !session) return;
     setSaving(true);
     setError(null);
+    setDetail(null);
     try {
       const saved = await completeOnboarding(client, session.user.id, {
         ...answers,
@@ -86,9 +117,11 @@ export function Onboarding() {
         first_name: answers.first_name.trim(),
         children_names: answers.children_names.map((n) => n.trim()).filter(Boolean),
       });
+      clearDraft();
       setProfile(saved);
-    } catch {
+    } catch (e) {
       setError('We couldn’t save that just now. Please check your connection and tap again.');
+      setDetail(errorDetail(e));
       setSaving(false);
     }
   }
@@ -227,9 +260,10 @@ export function Onboarding() {
       </ul>
       <p className="muted">You can change this anytime in Settings.</p>
       {error ? (
-        <p className="notice" role="alert">
-          {error}
-        </p>
+        <div role="alert">
+          <p className="notice">{error}</p>
+          {detail ? <p className="fine error-detail">Details: {detail}</p> : null}
+        </div>
       ) : null}
     </Step>
   );

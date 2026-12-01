@@ -3,6 +3,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { Button, Choice } from '../components';
 import { useAuth } from '../auth/AuthProvider';
 import { setPersonalization } from '../lib/profile';
+import { errorDetail } from '../lib/errors';
 
 /** Settings. Kept deliberately short; more arrives in later milestones. */
 export function Settings() {
@@ -25,8 +26,8 @@ export function Settings() {
     setError(null);
     try {
       setProfile(await setPersonalization(client, session.user.id, !profile.personalization_enabled));
-    } catch {
-      setError('We couldn’t save that just now. Please try again.');
+    } catch (e) {
+      setError(`We couldn’t save that just now. Please try again. (Details: ${errorDetail(e)})`);
     } finally {
       setSaving(false);
     }

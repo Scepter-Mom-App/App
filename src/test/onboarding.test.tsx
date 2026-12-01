@@ -93,6 +93,32 @@ describe('onboarding', () => {
   });
 });
 
+describe('onboarding errors and reloads', () => {
+  it('shows a short technical code when saving fails', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ signedIn: true });
+    renderAt('/', fake.client);
+    await screen.findByLabelText('Your first name');
+    const fail = async () => ({ data: null, error: { code: '42501', message: 'permission denied for table profiles' } });
+    fake.update.mockImplementation(() => ({ eq: () => ({ select: () => ({ maybeSingle: fail, single: fail }) }) }));
+    await walkToLastStep(user);
+    await user.click(screen.getByRole('button', { name: 'Yes, turn it on' }));
+    expect(await screen.findByText('Details: 42501 permission denied for table profiles')).toBeInTheDocument();
+  });
+
+  it('keeps her place and answers if the page reloads mid-way', async () => {
+    const user = userEvent.setup();
+    const first = renderAt('/', fakeSupabase({ signedIn: true }).client);
+    await user.type(await screen.findByLabelText('Your first name'), 'Ruth');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    first.unmount();
+    renderAt('/', fakeSupabase({ signedIn: true }).client);
+    expect(await screen.findByRole('heading', { name: 'What’s on your heart today?' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByLabelText('Your first name')).toHaveValue('Ruth');
+  });
+});
+
 describe('onboarding save safety net', () => {
   it('creates the profile with a plain insert if the row is somehow missing', async () => {
     const user = userEvent.setup();

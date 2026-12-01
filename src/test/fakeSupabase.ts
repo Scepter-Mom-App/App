@@ -28,7 +28,10 @@ export function fakeSupabase(opts: { signedIn?: boolean; profile?: Partial<Profi
   }));
   const update = vi.fn((row: Partial<Profile>) => {
     if (profile) profile = { ...profile, ...row };
-    const result = async () => ({ data: profile, error: null });
+    const result = async (): Promise<{ data: Profile | null; error: { code?: string; message: string } | null }> => ({
+      data: profile,
+      error: null,
+    });
     return { eq: () => ({ select: () => ({ single: result, maybeSingle: result }) }) };
   });
   const insert = vi.fn((row: Partial<Profile>) => {
