@@ -54,3 +54,98 @@
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+/* Notices (errors, gentle warnings) */
+.notice {
+  border-left: 2px solid var(--tyrian);
+  padding: 4px 0 4px 14px;
+  color: var(--ink);
+  max-width: 30em;
+}
+
+/* Sign in */
+.signin {
+  --space: 22px;
+}
+.signin .h1 {
+  margin-top: 8px;
+}
+.signin__alt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+}
+
+/* Onboarding */
+.onboarding {
+  --space: 22px;
+}
+.onboarding__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--tap);
+}
+.onboarding__title:focus {
+  outline: none;
+}
+.onboarding__actions {
+  padding-top: 12px;
+}
+.promises {
+  list-style: none;
+  counter-reset: n;
+  border-top: 1px solid var(--rule);
+}
+.promises li {
+  counter-increment: n;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 0 12px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.promises li::before {
+  content: counter(n);
+  grid-row: span 2;
+  font-weight: 700;
+  font-size: 2.25rem;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  color: var(--tyrian);
+}
+.promises strong {
+  font-weight: 500;
+  font-size: var(--text-lg);
+}
+.promises span {
+  color: var(--grey);
+}
+
+/* Today */
+.today__greeting {
+  margin-top: 8px;
+}
+
+/* Simple list with thin rules */
+.plain-list {
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.plain-list li {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Running head link */
+.running__link {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--tyrian);
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+  padding: 12px 0 1px;
+}
+.onboarding__actions > * + * {
+  margin-top: 12px;
+}

@@ -1,0 +1,116 @@
+import { describe, expect, it } from 'vitest';
+import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { renderAt } from './renderApp';
+import { fakeSupabase } from './fakeSupabase';
+
+async function walkToLastStep(user: ReturnType<typeof userEvent.setup>) {
+  await user.type(await screen.findByLabelText('Your first name'), 'Ruth');
+  await user.click(screen.getByRole('button', { name: 'Continue' }));
+  await user.click(screen.getByRole('button', { name: 'Exhaustion' }));
+  await user.click(screen.getByRole('button', { name: 'Gratitude' }));
+  await user.click(screen.getByRole('button', { name: 'Continue' }));
+  await user.type(screen.getByLabelText('Child’s first name'), 'Eli');
+  await user.click(screen.getByRole('button', { name: 'Add another child' }));
+  await user.type(screen.getByLabelText('Child’s first name (2)'), 'Naomi');
+  await user.click(screen.getByRole('button', { name: 'Continue' }));
+  expect(screen.getByLabelText('Reminder time')).toHaveValue('06:30');
+  await user.click(screen.getByRole('button', { name: 'Continue' }));
+  expect(screen.getByRole('heading', { name: 'Our promise to you.' })).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: 'Continue' }));
+  expect(screen.getByText('6')).toBeInTheDocument();
+}
+
+describe('sign in', () => {
+  it('sends a magic link, then accepts the code from the email', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase();
+    renderAt('/', fake.client);
+    await user.type(await screen.findByLabelText('Your email'), 'ruth@example.com');
+    await user.click(screen.getByRole('button', { name: 'Email me a sign-in link' }));
+    expect(fake.raw.auth.signInWithOtp).toHaveBeenCalledWith(
+      expect.objectContaining({ email: 'ruth@example.com', options: expect.objectContaining({ shouldCreateUser: true }) }),
+    );
+    await user.type(await screen.findByLabelText('Code from the email'), '123456');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(fake.raw.auth.verifyOtp).toHaveBeenCalledWith({ email: 'ruth@example.com', token: '123456', type: 'email' });
+  });
+
+  it('keeps the send button off until the email looks real', async () => {
+    renderAt('/', fakeSupabase().client);
+    await userEvent.type(await screen.findByLabelText('Your email'), 'ruth@');
+    expect(screen.getByRole('button', { name: 'Email me a sign-in link' })).toBeDisabled();
+  });
+});
+
+describe('onboarding', () => {
+  it('asks one question per screen and saves everything, with personalization on when she says yes', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ signedIn: true });
+    renderAt('/', fake.client);
+    await walkToLastStep(user);
+    await user.click(screen.getByRole('button', { name: 'Yes, turn it on' }));
+
+    expect(fake.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({
+        first_name: 'Ruth',
+        heart_categories: ['exhaustion', 'gratitude'],
+        children_names: ['Eli', 'Naomi'],
+        reminder_time: '06:30',
+        personalization_enabled: true,
+      }),
+    );
+    expect(await screen.findByRole('heading', { name: /, Ruth\.$/ })).toBeInTheDocument();
+  });
+
+  it('leaves personalization off when she taps "Not now"', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ signedIn: true });
+    renderAt('/', fake.client);
+    await walkToLastStep(user);
+    await user.click(screen.getByRole('button', { name: 'Not now' }));
+    expect(fake.upsert).toHaveBeenCalledWith(expect.objectContaining({ personalization_enabled: false }));
+  });
+
+  it('lets her skip children and drops empty names', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ signedIn: true });
+    renderAt('/', fake.client);
+    await user.type(await screen.findByLabelText('Your first name'), 'Ruth');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.click(screen.getByRole('button', { name: 'Skip for now' }));
+    await user.click(screen.getByRole('button', { name: 'Skip' }));
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.click(screen.getByRole('button', { name: 'Not now' }));
+    expect(fake.upsert).toHaveBeenCalledWith(expect.objectContaining({ children_names: [], heart_categories: [] }));
+  });
+
+  it('will not continue without a first name', async () => {
+    renderAt('/', fakeSupabase({ signedIn: true }).client);
+    expect(await screen.findByRole('button', { name: 'Continue' })).toBeDisabled();
+  });
+});
+
+describe('settings', () => {
+  it('turns personalization on and off', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ signedIn: true, profile: { first_name: 'Ruth', onboarded_at: '2026-12-01T00:00:00Z' } });
+    renderAt('/settings', fake.client);
+    const toggle = await screen.findByRole('button', { name: /Shape my prayers with my journal/ });
+    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await user.click(toggle);
+    expect(fake.update).toHaveBeenCalledWith({ personalization_enabled: true });
+    expect(await screen.findByRole('button', { name: /Shape my prayers/ })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('is linked from the top of the screen once she is set up', async () => {
+    renderAt('/', fakeSupabase({ signedIn: true, profile: { first_name: 'Ruth', onboarded_at: '2026-12-01T00:00:00Z' } }).client);
+    expect(await screen.findByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings');
+  });
+
+  it('sends signed-out visitors back to sign in', async () => {
+    renderAt('/settings', fakeSupabase().client);
+    expect(await screen.findByLabelText('Your email')).toBeInTheDocument();
+  });
+});

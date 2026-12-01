@@ -239,9 +239,15 @@
 .btn--block {
   width: 100%;
 }
-.btn:disabled {
-  opacity: 0.45;
+.btn:disabled,
+.btn:disabled:hover {
+  background: transparent;
+  border-color: var(--rule);
+  color: var(--grey);
   cursor: not-allowed;
+}
+.btn--quiet:disabled {
+  border-color: transparent;
 }
 
 /* ---------- Choices ---------- */

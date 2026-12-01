@@ -159,3 +159,9 @@ After Milestone 10, give me a pre-launch checklist: switching Stripe to live mod
 ## Change log
 
 - 2026-12-01 — Spec saved from the founder's original brief.
+- 2026-12-01 — Barbara: onboarding gets a 6th screen after the privacy promise asking her to turn on
+  journal personalization, with a one-tap "Yes, turn it on" (and an equally visible "Not now").
+  Personalization is still off unless she says yes. She can change it anytime in Settings
+  (a minimal Settings page now exists, linked from the running head).
+- 2026-12-01 — Sign-in emails contain both a magic link and a 6-digit code, because links from email
+  open in Safari rather than the installed home-screen app on iPhone.

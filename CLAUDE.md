@@ -105,17 +105,34 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
 - The repo is public (Pages is free). Never commit secrets.
 - Publishing happens only from `main`; tests run on every branch.
 
+## Supabase notes
+
+- Migrations live in `supabase/migrations/`. `.github/workflows/supabase.yml` applies them to the live
+  project on push to `main` (needs GitHub secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD` and
+  the project ref in the workflow's env).
+- RLS tests: `supabase/tests/rls.test.ts` run against plain Postgres with `supabase/tests/auth-shim.sql`
+  (mimics Supabase roles and `auth.uid()`). Set `DATABASE_URL` to run locally; CI uses a postgres service.
+  Every new table needs RLS and tests here. A test fails if any public table lacks RLS.
+- Public Supabase URL and publishable key go in `src/config.ts` (public by design). Never a secret key.
+- Sign-in: email OTP via `signInWithOtp`; the email template must include both the link and
+  `{{ .Token }}` so installed iPhone apps can sign in with the code.
+- Supabase's built-in email sender only delivers to the project's team members and is heavily rate
+  limited. Before launch, custom SMTP is required (a service decision Barbara must approve).
+
 ## Code map
 
 - `src/styles/tokens.css` — all colors, fonts, sizes. `components.css`, `pages.css`.
 - `src/components/` — Wordmark, Button, Choice/ChoiceGroup, TextField, Scripture, Leaf, Marker,
   CrisisLine, Layout (running head + footer with 988 line).
 - `src/data/categories.ts` — heart categories and groups.
-- `src/pages/` — Home (placeholder), DesignPreview (`/design`), NotFound.
+- `src/auth/AuthProvider.tsx` — session + profile context. `src/lib/supabase.ts`, `src/lib/profile.ts`.
+- `src/pages/Gate.tsx` — `/` shows SignIn → Onboarding (6 steps) → Today. `Home` is the placeholder
+  shown only while Supabase isn't configured. `Settings` (`/settings`), DesignPreview (`/design`), NotFound.
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
 
 - 2026-12-01 — Spec and CLAUDE.md created.
-- 2026-12-01 — Milestone 1 built (setup, design system, PWA shell, Pages workflow). Awaiting
-  Barbara's phone test and OK.
+- 2026-12-01 — Milestone 1 built and approved. Live at scepter-mom-app.github.io/App/.
+- 2026-12-01 — Milestone 2 code built (auth, onboarding incl. personalization step, Settings, profiles
+  table with RLS + tests). Waiting on Barbara to create the Supabase project and connect it.
