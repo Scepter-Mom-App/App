@@ -94,6 +94,28 @@ every screen must work one-handed and load fast.
 After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS for
 `app.scepter.mom`, phone test script).
 
+## Hosting notes
+
+- For now the app is served at `https://scepter-mom-app.github.io/App/` (Barbara's choice,
+  2026-12-01; she is buying `scepter.mom` subdomain DNS at **Porkbun**). The deploy workflow sets
+  `BASE_PATH=/App/`. To move to `app.scepter.mom`: set `BASE_PATH: /` in
+  `.github/workflows/deploy.yml`, add `public/CNAME` containing `app.scepter.mom`, add a Porkbun
+  CNAME record `app` → `scepter-mom-app.github.io`, then set the custom domain in Pages settings.
+- Deep links: `scripts/spa-fallback.mjs` copies `index.html` to `404.html` after build.
+- The repo is public (Pages is free). Never commit secrets.
+- Publishing happens only from `main`; tests run on every branch.
+
+## Code map
+
+- `src/styles/tokens.css` — all colors, fonts, sizes. `components.css`, `pages.css`.
+- `src/components/` — Wordmark, Button, Choice/ChoiceGroup, TextField, Scripture, Leaf, Marker,
+  CrisisLine, Layout (running head + footer with 988 line).
+- `src/data/categories.ts` — heart categories and groups.
+- `src/pages/` — Home (placeholder), DesignPreview (`/design`), NotFound.
+- `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
+
 ## Progress
 
-- 2026-12-01 — Spec and CLAUDE.md created. Milestone 1 plan shown; awaiting Barbara's "go".
+- 2026-12-01 — Spec and CLAUDE.md created.
+- 2026-12-01 — Milestone 1 built (setup, design system, PWA shell, Pages workflow). Awaiting
+  Barbara's phone test and OK.

@@ -1,0 +1,46 @@
+/*
+  Scepter design tokens. Matches scepter.mom (Scepter-Mom-App/Website).
+  Every color, font and spacing value used in the app comes from here.
+*/
+:root {
+  /* Brand colors */
+  --paper: #f5f4f2;
+  --white: #ffffff;
+  --ink: #1b1320;
+  --ink-soft: #3e3542; /* body copy on white "leaf" surfaces, from the landing page */
+  --tyrian: #66023c; /* primary */
+  --tyrian-2: #7e1250; /* secondary */
+  --gilt: #a88550; /* sparingly: thin rules and small ornaments only, never text */
+  --grey: #6e6672;
+  --rule: #d8d3d6;
+
+  /* Type */
+  --sans: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --serif: 'EB Garamond', Garamond, 'Times New Roman', serif;
+
+  /* Sizes in rem so text grows with the phone's text-size setting */
+  --text-xs: 0.8125rem; /* 13px: references, fine print */
+  --text-sm: 0.9375rem; /* 15px */
+  --text-md: 1rem; /* 16px: interface */
+  --text-lg: 1.125rem; /* 18px: list titles */
+  --text-scripture: 1.25rem; /* 20px */
+  --text-prayer: 1.3125rem; /* 21px */
+  --text-h2: clamp(2.125rem, 9vw, 3.5rem);
+  --text-h1: clamp(2.75rem, 13vw, 5rem);
+
+  /* Layout */
+  --m: 22px; /* page margin, as on the landing page */
+  --measure: 34em; /* comfortable line length */
+  --tap: 48px; /* minimum touch target */
+  --head-h: 52px;
+
+  /* Phone notches and home bars */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (min-width: 820px) {
+  :root {
+    --m: 40px;
+  }
+}

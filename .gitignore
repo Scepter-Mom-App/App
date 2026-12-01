@@ -1,0 +1,18 @@
+# Dependencies and build output
+node_modules/
+dist/
+dev-dist/
+coverage/
+
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Editor and OS clutter
+.DS_Store
+.vscode/
+.idea/
+*.log

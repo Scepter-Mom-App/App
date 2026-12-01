@@ -1,0 +1,56 @@
+/* Home placeholder */
+.home__title {
+  margin-top: 28px;
+}
+.home__bar {
+  margin: 22px 0 26px;
+}
+.home__soon {
+  margin: 20px 0 32px;
+  max-width: 26em;
+}
+
+/* Design preview */
+.preview__title {
+  margin: 16px 0 32px;
+}
+.preview .section > .marker {
+  margin-bottom: 18px;
+}
+.preview__wordmark {
+  padding: 8px 0;
+}
+.preview__question {
+  margin-bottom: 24px;
+}
+.preview__step {
+  color: var(--tyrian);
+  font-weight: 700;
+}
+.swatches {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px 14px;
+}
+.swatch {
+  display: flex;
+  flex-direction: column;
+}
+.swatch__chip {
+  height: 56px;
+  border: 1px solid var(--rule);
+  margin-bottom: 8px;
+}
+.swatch__name {
+  font-weight: 500;
+}
+.swatch__hex {
+  font-size: var(--text-xs);
+  color: var(--grey);
+}
+@media (min-width: 560px) {
+  .swatches {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
