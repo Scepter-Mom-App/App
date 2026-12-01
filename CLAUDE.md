@@ -145,6 +145,7 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
   then emails contain only the link, so the code box on the sign-in screen won't have a code to use.
 - 2026-12-01 — Migration 20261201000000_profiles applied to project lbyafoqqfougapkicbpv. Auth Site URL
   and redirect URL set to https://scepter-mom-app.github.io/App/.
-- 2026-12-01 — Milestone 2 code built (auth, onboarding incl. personalization step, Settings, profiles
-  table with RLS + tests). Supabase project created; connecting it (URL + publishable key → src/config.ts,
-  secrets → GitHub Actions, Auth URL config, email template with {{ .Token }}).
+- 2026-12-01 — Milestone 2 live and connected: Barbara signed in and finished onboarding on her iPad.
+  Fixed: onboarding save used upsert (refused, see Supabase notes); old installs kept stale code, so
+  the service worker is now registered in `src/lib/pwa.ts` and reloads on update. Waiting for her to
+  finish the rest of the M2 phone test (Settings toggle, reopen, More help, sign out) and give OK.
