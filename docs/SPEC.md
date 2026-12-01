@@ -165,3 +165,7 @@ After Milestone 10, give me a pre-launch checklist: switching Stripe to live mod
   (a minimal Settings page now exists, linked from the running head).
 - 2026-12-01 — Sign-in emails contain both a magic link and a 6-digit code, because links from email
   open in Safari rather than the installed home-screen app on iPhone.
+- 2026-12-01 — Barbara: on the crisis support screen, every number is a one-tap button to call or
+  text: Call/Text 988, Call 1-800-799-7233 / Text START to 88788 (the DV Hotline's text line), and
+  Call/Text 911 (with a note that text-to-911 isn't available everywhere). The screen lives at
+  `/support` and the footer adds a "More help" link to it.

@@ -4,12 +4,14 @@ import { Gate } from './pages/Gate';
 import { DesignPreview } from './pages/DesignPreview';
 import { NotFound } from './pages/NotFound';
 import { Settings } from './pages/Settings';
+import { CrisisSupport } from './pages/CrisisSupport';
 
 export function App() {
   return (
     <Layout>
       <Routes>
         <Route path="/" element={<Gate />} />
+        <Route path="/support" element={<CrisisSupport />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/design" element={<DesignPreview />} />
         <Route path="*" element={<NotFound />} />

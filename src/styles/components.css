@@ -84,6 +84,10 @@
   /* generous tap area without changing the look */
   padding: 12px 2px;
 }
+.crisis-line__sep {
+  margin: 0 8px;
+  color: var(--grey);
+}
 .crisis-line b {
   color: var(--tyrian);
 }

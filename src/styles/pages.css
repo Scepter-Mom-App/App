@@ -149,3 +149,53 @@
 .onboarding__actions > * + * {
   margin-top: 12px;
 }
+
+/* Crisis support */
+.support__title {
+  margin-top: 8px;
+}
+.support__title:focus {
+  outline: none;
+}
+.support__lede {
+  margin: 16px 0 28px;
+  font-size: var(--text-lg);
+  max-width: 28em;
+}
+.support__list {
+  list-style: none;
+  border-top: 1px solid var(--rule);
+}
+.support__item {
+  padding: 24px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.support__name {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.support__desc {
+  color: var(--grey);
+  margin: 2px 0 16px;
+}
+.support__actions {
+  display: grid;
+  gap: 12px;
+}
+.support__btn {
+  min-height: 56px;
+  font-size: 1.0625rem;
+}
+.support__note {
+  margin-top: 12px;
+  max-width: 34em;
+}
+.support__back {
+  margin-top: 24px;
+}
+@media (min-width: 560px) {
+  .support__actions {
+    grid-template-columns: 1fr 1fr;
+  }
+}

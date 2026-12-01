@@ -126,6 +126,8 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
   CrisisLine, Layout (running head + footer with 988 line).
 - `src/data/categories.ts` — heart categories and groups.
 - `src/auth/AuthProvider.tsx` — session + profile context. `src/lib/supabase.ts`, `src/lib/profile.ts`.
+- `src/pages/CrisisSupport.tsx` (`/support`) + `src/data/crisisResources.ts` — one-tap call/text buttons for
+  988, DV Hotline (call 1-800-799-7233, text START to 88788) and 911. Re-verify numbers before launch.
 - `src/pages/Gate.tsx` — `/` shows SignIn → Onboarding (6 steps) → Today. `Home` is the placeholder
   shown only while Supabase isn't configured. `Settings` (`/settings`), DesignPreview (`/design`), NotFound.
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
