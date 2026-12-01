@@ -61,7 +61,9 @@ describe('onboarding', () => {
         personalization_enabled: true,
       }),
     );
-    expect(await screen.findByRole('heading', { name: /, Ruth\.$/ })).toBeInTheDocument();
+    // Lands on Today: wait for the question screen (after the brief "One moment…"), then check the greeting.
+    expect(await screen.findByText('What’s on your heart today?')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/, Ruth\.$/);
   });
 
   it('leaves personalization off when she taps "Not now"', async () => {
