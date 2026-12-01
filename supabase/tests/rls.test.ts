@@ -203,6 +203,107 @@ run('database privacy: prayers and AI usage', () => {
   });
 });
 
+run('database privacy: journal', () => {
+  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const write = (userId: string, date: string, body: string, locked = false) =>
+    client.query('insert into public.journal_entries (user_id, entry_date, body, locked) values ($1, $2, $3, $4) returning id', [userId, date, body, locked]);
+  const setPersonalization = (userId: string, on: boolean) =>
+    client.query('update public.profiles set personalization_enabled = $2 where id = $1', [userId, on]);
+  const serverRead = async (userId: string) => {
+    await client.query('begin');
+    try {
+      await client.query('set local role service_role');
+      return (await client.query("select body from public.personalization_journal($1, '2026-01-01') order by body", [userId])).rows.map((r) => r.body);
+    } finally {
+      await client.query('rollback');
+    }
+  };
+
+  beforeAll(async () => {
+    await client.connect();
+  });
+  afterAll(async () => {
+    await client.end();
+  });
+  beforeEach(async () => {
+    await resetDatabase(client);
+    await createUser(client, A, 'a@example.com');
+    await createUser(client, B, 'b@example.com');
+    await write(A, '2026-12-01', 'A open entry');
+    await write(A, '2026-12-02', 'A locked secret', true);
+    await write(B, '2026-12-01', 'B entry');
+  });
+
+  it('a user reads only her own entries', async () => {
+    const rows = await asUser(client, A, async () => (await client.query('select body from public.journal_entries order by body')).rows);
+    expect(rows.map((r) => r.body)).toEqual(['A locked secret', 'A open entry']);
+  });
+
+  it('a signed-out visitor cannot read the journal', async () => {
+    await expect(asUser(client, null, () => client.query('select * from public.journal_entries'))).rejects.toThrow(/permission denied/);
+  });
+
+  it("a user cannot read, edit or delete someone else's entry", async () => {
+    await asUser(client, A, async () => {
+      expect((await client.query('select * from public.journal_entries where user_id = $1', [B])).rows).toEqual([]);
+      expect((await client.query("update public.journal_entries set body = 'x' where user_id = $1", [B])).rowCount).toBe(0);
+      expect((await client.query('delete from public.journal_entries where user_id = $1', [B])).rowCount).toBe(0);
+    });
+    expect((await client.query('select body from public.journal_entries where user_id = $1', [B])).rows[0].body).toBe('B entry');
+  });
+
+  it('a user cannot write an entry into someone else’s journal', async () => {
+    await expect(asUser(client, A, () => write(B, '2026-12-05', 'sneaky'))).rejects.toThrow(/row-level security/);
+  });
+
+  it('a user can write, edit, lock, highlight, mark answered and delete her own entries', async () => {
+    await asUser(client, A, async () => {
+      await write(A, '2026-12-03', 'New entry');
+      const r = await client.query(
+        `update public.journal_entries set body = 'Edited', locked = true, highlights = '[[0,6]]', answered_at = now(), answered_note = 'He provided'
+         where entry_date = '2026-12-03' returning body, locked, highlights, answered_note`,
+      );
+      expect(r.rows[0]).toEqual({ body: 'Edited', locked: true, highlights: [[0, 6]], answered_note: 'He provided' });
+      expect((await client.query("delete from public.journal_entries where entry_date = '2026-12-03'")).rowCount).toBe(1);
+    });
+  });
+
+  it('a user cannot move an entry to another person', async () => {
+    await expect(asUser(client, A, () => client.query('update public.journal_entries set user_id = $1', [B]))).rejects.toThrow(/permission denied/);
+  });
+
+  it('personalization reads nothing at all while personalization is off', async () => {
+    await setPersonalization(A, false);
+    expect(await serverRead(A)).toEqual([]);
+  });
+
+  it('personalization never returns a locked entry', async () => {
+    await setPersonalization(A, true);
+    expect(await serverRead(A)).toEqual(['A open entry']);
+  });
+
+  it('only the server can use the personalization door; users and visitors cannot', async () => {
+    await expect(asUser(client, A, () => client.query("select * from public.personalization_journal($1, '2026-01-01')", [A]))).rejects.toThrow(/permission denied/);
+    await expect(asUser(client, null, () => client.query("select * from public.personalization_journal($1, '2026-01-01')", [A]))).rejects.toThrow(/permission denied/);
+  });
+
+  it('a user can highlight her saved prayers but still not rewrite them', async () => {
+    await client.query(
+      `insert into public.prayers (user_id, prayer_date, verse_category, verse_ref, prayer, step, source)
+       values ($1, '2026-12-02', 'rest', 'Psalm 4:8', $2, 'Rest a moment.', 'ai')`,
+      [A, 'Lord, ' + 'thank you. '.repeat(10) + 'Amen.'],
+    );
+    const r = await asUser(client, A, async () => (await client.query(`update public.prayers set highlights = '[[0,5]]' returning highlights`)).rows);
+    expect(r).toEqual([{ highlights: [[0, 5]] }]);
+    await expect(asUser(client, A, () => client.query("update public.prayers set prayer = 'x'"))).rejects.toThrow(/permission denied/);
+  });
+
+  it('deleting her account deletes her journal', async () => {
+    await client.query('delete from auth.users where id = $1', [A]);
+    expect((await client.query('select count(*)::int as n from public.journal_entries where user_id = $1', [A])).rows[0].n).toBe(0);
+  });
+});
+
 describe('database and app agree', () => {
   it('the allowed heart categories match src/data/categories.ts', () => {
     const sql = readFileSync(join(import.meta.dirname, '..', 'migrations', '20261201000000_profiles.sql'), 'utf8');

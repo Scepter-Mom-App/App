@@ -9,14 +9,19 @@ const USER = 'user-1';
 const TODAY = '2026-12-02';
 const NOW = new Date('2026-12-02T13:00:00Z');
 
-function memoryStore(opts: { aiCalls?: number } = {}) {
+function memoryStore(opts: { aiCalls?: number; personalization?: boolean; journal?: { body: string; locked?: boolean }[] } = {}) {
   const prayers: (PrayerRow & { user_id: string })[] = [];
   let aiCalls = opts.aiCalls ?? 0;
-  const profile = { first_name: 'Ruth', children_names: ['Eli'], heart_categories: [] as string[] };
+  const profile = { first_name: 'Ruth', children_names: ['Eli'], heart_categories: [] as string[], personalization_enabled: opts.personalization ?? false };
+  // Mirrors personalization_journal(): nothing unless personalization is on, never locked entries.
+  const journalForPersonalization = vi.fn(async () =>
+    profile.personalization_enabled ? (opts.journal ?? []).filter((e) => !e.locked).map((e) => e.body) : [],
+  );
   const store: Store = {
     userFromToken: async (t) => (t === 'good-token' ? USER : null),
     findPrayer: async (u, d) => prayers.find((p) => p.user_id === u && p.prayer_date === d) ?? null,
     profile: async () => profile,
+    journalForPersonalization,
     rememberCategories: async (_u, c) => {
       profile.heart_categories = c;
     },
@@ -31,7 +36,7 @@ function memoryStore(opts: { aiCalls?: number } = {}) {
       return saved;
     },
   };
-  return { store, prayers, profile, aiCalls: () => aiCalls };
+  return { store, prayers, profile, aiCalls: () => aiCalls, journalForPersonalization };
 }
 
 const goodDraft = {
@@ -44,6 +49,7 @@ function fakeAi(over: Partial<NonNullable<Deps['ai']>> = {}) {
     write: vi.fn(async () => goodDraft),
     review: vi.fn(async () => ({ pass: true, problems: [] })),
     crisis: vi.fn(async () => false),
+    themes: vi.fn(async () => ({ themes: ['worry about work'], crisis: false })),
     ...over,
   };
 }
@@ -151,5 +157,60 @@ describe('daily-prayer function', () => {
     const { store } = memoryStore();
     const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['win'] }), deps(store, fakeAi()))).json();
     expect(body.prayer.celebration).toBe(true);
+  });
+
+  describe('journal personalization', () => {
+    it('does not read the journal at all while personalization is off', async () => {
+      const m = memoryStore({ personalization: false, journal: [{ body: 'Hard week at work' }] });
+      const ai = fakeAi();
+      await handleDailyPrayer(post({ date: TODAY, categories: ['fear'] }), deps(m.store, ai));
+      expect(m.journalForPersonalization).not.toHaveBeenCalled();
+      expect(ai.themes).not.toHaveBeenCalled();
+    });
+
+    it('passes only broad themes (never her words) to the prayer writer', async () => {
+      const m = memoryStore({ personalization: true, journal: [{ body: 'My manager yelled at me in front of Sam on Tuesday' }] });
+      const ai = fakeAi();
+      await handleDailyPrayer(post({ date: TODAY, categories: ['fear'] }), deps(m.store, ai));
+      expect(ai.themes).toHaveBeenCalledWith(['My manager yelled at me in front of Sam on Tuesday']);
+      const input = vi.mocked(ai.write).mock.calls[0][0];
+      expect(input.themes).toEqual(['worry about work']);
+      expect(JSON.stringify(input)).not.toContain('manager');
+    });
+
+    it('never sends a locked entry to the AI', async () => {
+      const m = memoryStore({ personalization: true, journal: [{ body: 'open entry' }, { body: 'LOCKED secret', locked: true }] });
+      const ai = fakeAi();
+      await handleDailyPrayer(post({ date: TODAY, categories: ['fear'] }), deps(m.store, ai));
+      expect(ai.themes).toHaveBeenCalledWith(['open entry']);
+      for (const call of [...vi.mocked(ai.themes).mock.calls, ...vi.mocked(ai.write).mock.calls, ...vi.mocked(ai.review).mock.calls]) {
+        expect(JSON.stringify(call)).not.toContain('LOCKED secret');
+      }
+    });
+
+    it('shows support when an unlocked entry shows crisis signs', async () => {
+      const m = memoryStore({ personalization: true, journal: [{ body: 'Some nights I want to die' }] });
+      const ai = fakeAi();
+      const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['fear'] }), deps(m.store, ai))).json();
+      expect(body).toEqual({ status: 'crisis' });
+      expect(ai.themes).not.toHaveBeenCalled();
+      expect(ai.write).not.toHaveBeenCalled();
+    });
+
+    it('shows support when the theme reader notices crisis signs', async () => {
+      const m = memoryStore({ personalization: true, journal: [{ body: 'I am not sure I can keep going like this' }] });
+      const ai = fakeAi({ themes: vi.fn(async () => ({ themes: [], crisis: true })) });
+      const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['fear'] }), deps(m.store, ai))).json();
+      expect(body.status).toBe('crisis');
+      expect(ai.write).not.toHaveBeenCalled();
+    });
+
+    it('still writes the prayer if the theme reader is unavailable', async () => {
+      const m = memoryStore({ personalization: true, journal: [{ body: 'Tired' }] });
+      const ai = fakeAi({ themes: vi.fn(async () => Promise.reject(new Error('down'))) });
+      const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['fear'] }), deps(m.store, ai))).json();
+      expect(body.prayer.source).toBe('ai');
+      expect(vi.mocked(ai.write).mock.calls[0][0].themes).toEqual([]);
+    });
   });
 });

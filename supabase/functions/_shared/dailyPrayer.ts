@@ -11,6 +11,8 @@ import { generatePrayer, withTimeout, type AiDeps } from './generate.ts';
 import { pickVerse, usableCategories, type Library, type Used } from './picker.ts';
 import { lookup, type VerseMap } from './scripture.ts';
 
+export type AiKind = 'prayer' | 'check' | 'crisis' | 'themes';
+
 export type Fallback = { category: string; ref: string; prayer: string; step: string };
 
 export type PrayerRow = {
@@ -33,17 +35,22 @@ export type NewPrayer = Omit<PrayerRow, 'id' | 'saved' | 'rating' | 'rating_note
 export type Store = {
   userFromToken(token: string): Promise<string | null>;
   findPrayer(userId: string, date: string): Promise<PrayerRow | null>;
-  profile(userId: string): Promise<{ first_name: string | null; children_names: string[] } | null>;
+  profile(userId: string): Promise<{ first_name: string | null; children_names: string[]; personalization_enabled: boolean } | null>;
+  /**
+   * Her recent UNLOCKED journal entries, and only if personalization is on. Backed by the
+   * personalization_journal() database function, which enforces both rules itself.
+   */
+  journalForPersonalization(userId: string, since: string): Promise<string[]>;
   rememberCategories(userId: string, categories: string[]): Promise<void>;
   history(userId: string): Promise<Used[]>;
   aiCallsSince(userId: string, since: Date): Promise<number>;
-  logAiCalls(userId: string, kinds: ('prayer' | 'check' | 'crisis')[]): Promise<void>;
+  logAiCalls(userId: string, kinds: AiKind[]): Promise<void>;
   insertPrayer(row: NewPrayer): Promise<PrayerRow>;
 };
 
 export type Deps = {
   store: Store;
-  ai: (AiDeps & { crisis(note: string): Promise<boolean> }) | null;
+  ai: (AiDeps & { crisis(note: string): Promise<boolean>; themes(entries: string[]): Promise<{ themes: string[]; crisis: boolean }> }) | null;
   library: Library;
   verses: VerseMap;
   fallbacks: Fallback[];
@@ -99,7 +106,7 @@ export async function handleDailyPrayer(req: Request, deps: Deps, cors: Record<s
   // Crisis check on her words, before anything else happens. Her note is never stored.
   if (note && detectCrisis(note)) return json(200, { status: 'crisis' }, cors);
 
-  const used: ('prayer' | 'check' | 'crisis')[] = [];
+  const used: AiKind[] = [];
   const since = new Date(now().getTime() - 24 * 3600 * 1000);
   const aiAllowed = deps.ai !== null && (await deps.store.aiCallsSince(userId, since)) < (deps.dailyAiLimit ?? 20);
 
@@ -118,6 +125,32 @@ export async function handleDailyPrayer(req: Request, deps: Deps, cors: Record<s
   const categories = usableCategories(requested, deps.library);
   await deps.store.rememberCategories(userId, requested.filter((c) => deps.library.categories[c]));
   const profile = await deps.store.profile(userId);
+
+  // Personalization (only if she turned it on): broad themes from her UNLOCKED recent entries.
+  // Her entries are also checked for crisis signs, as the spec requires when personalization is on.
+  let themes: string[] = [];
+  if (profile?.personalization_enabled) {
+    const since = new Date(now().getTime() - 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+    const entries = await deps.store.journalForPersonalization(userId, since);
+    if (entries.some((e) => detectCrisis(e))) {
+      if (used.length) await deps.store.logAiCalls(userId, used);
+      return json(200, { status: 'crisis' }, cors);
+    }
+    if (entries.length && aiAllowed && deps.ai) {
+      try {
+        used.push('themes');
+        const t = await withTimeout(deps.ai.themes(entries), 8000, 'themes');
+        if (t.crisis) {
+          await deps.store.logAiCalls(userId, used);
+          return json(200, { status: 'crisis' }, cors);
+        }
+        themes = t.themes;
+      } catch {
+        themes = []; // No personalization today; the prayer is still written.
+      }
+    }
+  }
+
   const pick = pickVerse(categories, deps.library, await deps.store.history(userId), random);
 
   let row: NewPrayer | null = null;
@@ -135,6 +168,7 @@ export async function handleDailyPrayer(req: Request, deps: Deps, cors: Record<s
       verseRef: pick.ref,
       verseText: lookup(pick.ref, deps.verses),
       celebration: pick.celebration,
+      themes,
     };
     const outcome = await withTimeout(generatePrayer(input, counted), deps.aiBudgetMs ?? 25000, 'prayer').catch(() => null);
     if (outcome?.source === 'ai') {
@@ -189,9 +223,20 @@ export function supabaseStore(admin: SupabaseClient): Store {
       return data as PrayerRow | null;
     },
     async profile(userId) {
-      const { data, error } = await admin.from('profiles').select('first_name, children_names').eq('id', userId).maybeSingle();
+      const { data, error } = await admin
+        .from('profiles')
+        .select('first_name, children_names, personalization_enabled')
+        .eq('id', userId)
+        .maybeSingle();
       if (error) throw error;
       return data;
+    },
+    async journalForPersonalization(userId, since) {
+      // Never select from journal_entries directly: this function excludes locked entries
+      // and returns nothing unless personalization is on.
+      const { data, error } = await admin.rpc('personalization_journal', { p_user: userId, p_since: since });
+      if (error) throw error;
+      return ((data ?? []) as { body: string }[]).map((r) => r.body);
     },
     async rememberCategories(userId, categories) {
       if (!categories.length) return;

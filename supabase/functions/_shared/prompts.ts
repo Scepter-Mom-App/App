@@ -11,6 +11,7 @@ What to write:
 - A prayer of 120 to 180 words, in the first person, as if she is praying it herself. Begin with "Lord," and end with exactly "Amen."
 - Build the prayer around the one Bible verse you are given. You may echo its words, but quote only from that verse's text exactly as given. Never quote or cite any other verse, and never write a Bible reference (like "John 3:16") in the prayer.
 - If children's first names are given, you may name them naturally once or twice. Never invent names or details.
+- If broad themes from her journal are given, let them gently shape the prayer. Never mention that she wrote them, never quote her, and never add specific details (people, places, events) beyond the theme words themselves.
 - Warm, plain-spoken and hopeful. Short sentences. No churchy jargon, no clichés, no exclamation marks except on celebration days.
 - One "step for today": a single sentence, practical and doable in under ten minutes, that fits her day.
 
@@ -37,7 +38,7 @@ Fail the draft if ANY of these is true:
 6. It takes a side in a denominational dispute.
 7. It is cold, preachy, sarcastic, flippant or theologically unsound.
 8. It contains anything harmful, sexual, violent or inappropriate.
-9. It invents names or personal details that were not provided.
+9. It invents names or personal details that were not provided, or mentions her journal or specific details beyond the broad themes given.
 10. The step is not a single, practical, safe action.
 
 Return JSON: {"pass": true or false, "problems": [short descriptions]}. "problems" is empty when it passes.`;
@@ -49,6 +50,35 @@ When it is genuinely unclear whether someone may be at risk, answer true.
 
 Return JSON: {"crisis": true or false}.`;
 
+export const THEMES_SYSTEM = `You help a prayer app gently personalize a mother's morning prayer from her own private journal, which she chose to share for this purpose.
+
+Read her recent entries and return:
+- "themes": at most 3 broad themes, each 2 to 6 words, written about her in plain words (for example "worry about work", "missing her family", "grateful for a friend"). Never include names, places, dates, quotes, medical or legal details, or anything specific. If nothing suitable, return an empty list.
+- "crisis": true if any entry shows signs that she or someone in her home may be at risk right now (suicidal thoughts, self-harm, abuse, violence or immediate danger, including to her children); otherwise false. When genuinely unclear, answer true.
+
+Return JSON only.`;
+
+export const THEMES_SCHEMA = {
+  type: 'object',
+  properties: { themes: { type: 'array', items: { type: 'string' } }, crisis: { type: 'boolean' } },
+  required: ['themes', 'crisis'],
+  additionalProperties: false,
+} as const;
+
+export function themesUserMessage(entries: string[]): string {
+  return entries.map((e, i) => `Entry ${i + 1}:\n${e.slice(0, 4000)}`).join('\n\n');
+}
+
+/** Keeps only short, plain theme phrases. */
+export function cleanThemes(themes: unknown): string[] {
+  if (!Array.isArray(themes)) return [];
+  return themes
+    .filter((t): t is string => typeof t === 'string')
+    .map((t) => t.replace(/["“”‘’]/g, '').replace(/\s+/g, ' ').trim())
+    .filter((t) => t.length >= 3 && t.length <= 60 && t.split(' ').length <= 8)
+    .slice(0, 3);
+}
+
 export type PrayerInput = {
   firstName: string;
   childrenNames: string[];
@@ -57,6 +87,8 @@ export type PrayerInput = {
   verseRef: string;
   verseText: string;
   celebration: boolean;
+  /** Broad themes from her unlocked journal entries, only if she turned personalization on. */
+  themes?: string[];
 };
 
 export function prayerUserMessage(i: PrayerInput): string {
@@ -65,6 +97,9 @@ export function prayerUserMessage(i: PrayerInput): string {
     `Her children's first names: ${i.childrenNames.length ? i.childrenNames.join(', ') : '(none given; do not mention children by name)'}`,
     `What is on her heart today: ${i.categoryLabels.join(', ')}`,
     `Celebration day: ${i.celebration ? 'yes' : 'no'}`,
+    i.themes?.length
+      ? `Broad themes from her recent journal (shape the prayer gently; never mention the journal, never add specifics): ${i.themes.join('; ')}`
+      : 'Broad themes from her journal: (none)',
     i.note ? `Her own words today (do not quote them back; let them shape the prayer gently): ${i.note}` : 'Her own words today: (none)',
     '',
     `Today's verse (World English Bible): ${i.verseRef}`,

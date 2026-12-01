@@ -3,7 +3,7 @@ import { detectCrisis } from '../functions/_shared/crisis.ts';
 import { pickVerse, isCelebration, type Used } from '../functions/_shared/picker.ts';
 import { validateDraft } from '../functions/_shared/validate.ts';
 import { generatePrayer, withTimeout, type AiDeps } from '../functions/_shared/generate.ts';
-import { prayerUserMessage, type PrayerInput } from '../functions/_shared/prompts.ts';
+import { cleanThemes, prayerUserMessage, type PrayerInput } from '../functions/_shared/prompts.ts';
 import library from '../../src/data/verse-library.json';
 
 describe('crisis detection (first pass)', () => {
@@ -159,5 +159,13 @@ describe('prayer pipeline', () => {
   it('tells the AI about children only by the names provided', () => {
     expect(prayerUserMessage(INPUT)).toContain("Her children's first names: Eli");
     expect(prayerUserMessage({ ...INPUT, childrenNames: [] })).toContain('do not mention children by name');
+  });
+
+  it('passes journal themes only as broad phrases', () => {
+    expect(cleanThemes(['worry about work', '"quoted"', 'x', 'a'.repeat(80), 7, 'one two three four five six seven eight nine'])).toEqual([
+      'worry about work',
+      'quoted',
+    ]);
+    expect(prayerUserMessage({ ...INPUT, themes: ['worry about work'] })).toContain('worry about work');
   });
 });

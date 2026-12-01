@@ -12,8 +12,12 @@ import {
   CRISIS_SYSTEM,
   PRAYER_SCHEMA,
   PRAYER_SYSTEM,
+  THEMES_SCHEMA,
+  THEMES_SYSTEM,
   checkUserMessage,
+  cleanThemes,
   prayerUserMessage,
+  themesUserMessage,
 } from './prompts.ts';
 import type { Draft } from './validate.ts';
 
@@ -35,7 +39,12 @@ function parseJson<T>(text: string, what: string): T {
   }
 }
 
-export type Ai = AiDeps & { crisis: (note: string) => Promise<boolean> };
+export type Themes = { themes: string[]; crisis: boolean };
+
+export type Ai = AiDeps & {
+  crisis: (note: string) => Promise<boolean>;
+  themes: (entries: string[]) => Promise<Themes>;
+};
 
 export function makeAi(client: Anthropic, models: Models): Ai {
   return {
@@ -82,6 +91,20 @@ export function makeAi(client: Anthropic, models: Models): Ai {
       // If the screen can't give a clear answer, err toward showing support.
       if (res.stop_reason !== 'end_turn') return true;
       return parseJson<{ crisis: boolean }>(textOf(res.content), 'crisis').crisis !== false;
+    },
+
+    async themes(entries): Promise<Themes> {
+      const res = await client.messages.create({
+        model: models.check,
+        max_tokens: 1500,
+        system: THEMES_SYSTEM,
+        messages: [{ role: 'user', content: themesUserMessage(entries) }],
+        output_config: { effort: 'low', format: { type: 'json_schema', schema: THEMES_SCHEMA } },
+      });
+      // No clear answer: no personalization, and err toward showing support.
+      if (res.stop_reason !== 'end_turn') return { themes: [], crisis: true };
+      const out = parseJson<{ themes: unknown; crisis: boolean }>(textOf(res.content), 'themes');
+      return { themes: cleanThemes(out.themes), crisis: out.crisis !== false };
     },
   };
 }
