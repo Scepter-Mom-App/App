@@ -158,15 +158,16 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
 - 2026-12-01 — Spec and CLAUDE.md created.
 - 2026-12-01 — Milestone 1 built and approved. Live at scepter-mom-app.github.io/App/.
 - 2026-12-01 — Crisis support screen live (911 → 988 → DV Hotline), footer "More help" link.
-- TODO (blocked on custom SMTP): Barbara is buying scepter.mom and setting up Resend (free tier) for
-  Supabase custom SMTP. Then do onboarding step 6: edit "Confirm signup" and "Magic Link" templates to
-  include {{ .Token }} (HTML drafted in the session on 2026-12-01; Scepter-styled, link + code). Until
-  then emails contain only the link, so the code box on the sign-in screen won't have a code to use.
+- 2026-12-01 — Custom SMTP live: Resend (free), domain scepter.mom verified (DNS at Porkbun: DKIM TXT
+  resend._domainkey, CNAME rsend + send -> *.forge.rmta.net, TXT _dmarc p=none). Supabase SMTP: host
+  smtp.resend.com:465, user resend, sender no-reply@scepter.mom "Scepter". Supabase email limit now 30/hour.
+  Magic Link template has a plain line with {{ .Token }} (typed on iPad; the styled HTML version can be
+  pasted later from a computer). Confirm-signup template: check it also includes {{ .Token }}.
 - 2026-12-01 — Migration 20261201000000_profiles applied to project lbyafoqqfougapkicbpv. Auth Site URL
   and redirect URL set to https://scepter-mom-app.github.io/App/.
 - 2026-12-01 — Milestone 4 built (journal, voice, highlighter, answered, lock, personalization themes).
-  "Answered" applies to journal entries AND daily prayers (Barbara, 2026-12-01). Not yet published; Barbara will
-  test M3 + M4 together after Resend SMTP is set up (built-in email rate limit blocked sign-in today).
+  "Answered" applies to journal entries AND daily prayers (Barbara, 2026-12-01). Published 2026-12-01.
+  Barbara to test M3 + M4 together now that Resend SMTP works.
 - 2026-12-01 — Milestone 3 published; Anthropic key set in Supabase secrets by Barbara.
 - 2026-12-01 — Milestone 3 built: WEB (engwebp) data, draft verse library (530 refs, all `reviewed: false`),
   65 fallback prayers, prayers/ai_calls tables, daily-prayer function, Today screen. Network: this repo's
