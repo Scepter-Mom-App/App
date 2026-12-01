@@ -96,15 +96,15 @@ export function offlinePrayer(categories: string[], date: string, celebration: b
 
 /** How long to wait for the prayer service before checking whether the prayer was saved anyway. */
 export const PRAYER_TIMEOUT_MS = 60_000;
-const RECHECKS = 4;
+const RECHECKS = 12; // about 45 s: the service may still finish after the browser drops the request
 const RECHECK_EVERY_MS = 4_000;
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Short, non-personal description of why the service call failed. */
 async function describe(error: unknown): Promise<string> {
-  const e = error as { name?: string; message?: string; context?: Response };
-  if (e?.context && typeof e.context.status === 'number') {
+  const e = error as { name?: string; message?: string; context?: Response | { message?: string } };
+  if (e?.context && 'status' in e.context && typeof e.context.status === 'number') {
     let detail = '';
     try {
       detail = JSON.stringify(await e.context.clone().json()).slice(0, 80);
@@ -113,6 +113,9 @@ async function describe(error: unknown): Promise<string> {
     }
     return `service ${e.context.status} ${detail}`.trim();
   }
+  // A fetch that never got an answer (offline, blocked, or the service crashed before replying).
+  const inner = e?.context && 'message' in e.context ? e.context.message : '';
+  if (inner) return `${e?.name ?? 'Error'}: ${inner}`.slice(0, 80);
   return (e?.name || e?.message || 'unknown').slice(0, 80);
 }
 

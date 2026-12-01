@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { handleDailyPrayer, type Deps, type NewPrayer, type PrayerRow, type Store } from '../functions/_shared/dailyPrayer.ts';
+import { handleDailyPrayer, safely, type Deps, type NewPrayer, type PrayerRow, type Store } from '../functions/_shared/dailyPrayer.ts';
 import library from '../../src/data/verse-library.json';
 import versesFile from '../../src/data/verses.json';
 import fallbacks from '../../src/data/fallback-prayers.json';
@@ -212,5 +212,20 @@ describe('daily-prayer function', () => {
       expect(body.prayer.source).toBe('ai');
       expect(vi.mocked(ai.write).mock.calls[0][0].themes).toEqual([]);
     });
+  });
+
+  it('answers an unexpected error with JSON and CORS headers, logging no request content', async () => {
+    const { store } = memoryStore();
+    store.findPrayer = async () => {
+      throw Object.assign(new Error('db down'), { code: 'PGRST000' });
+    };
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const cors = { 'Access-Control-Allow-Origin': 'https://scepter-mom-app.github.io' };
+    const res = await safely(cors, () => handleDailyPrayer(post({ date: TODAY, categories: ['fear'], note: 'my secret words' }), deps(store, fakeAi()), cors));
+    expect(res.status).toBe(500);
+    expect(res.headers.get('Access-Control-Allow-Origin')).toBe('https://scepter-mom-app.github.io');
+    expect(await res.json()).toEqual({ error: 'server', code: 'PGRST000' });
+    expect(JSON.stringify(log.mock.calls)).not.toContain('my secret words');
+    log.mockRestore();
   });
 });

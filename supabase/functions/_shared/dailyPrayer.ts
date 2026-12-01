@@ -197,6 +197,21 @@ export async function handleDailyPrayer(req: Request, deps: Deps, cors: Record<s
   return json(200, { status: 'ok', prayer: withText(saved) }, cors);
 }
 
+/**
+ * Runs a handler so that any unexpected error still returns a proper JSON response with CORS
+ * headers (otherwise the browser reports only a vague network error). Logs the error's name and
+ * message only: never request bodies, notes or journal text.
+ */
+export async function safely(cors: Record<string, string>, run: () => Promise<Response>): Promise<Response> {
+  try {
+    return await run();
+  } catch (e) {
+    const err = e as { name?: string; message?: string; code?: string };
+    console.error('daily-prayer failed:', err?.name ?? 'Error', err?.code ?? '', String(err?.message ?? e).slice(0, 300));
+    return json(500, { error: 'server', code: err?.code ?? err?.name ?? 'Error' }, cors);
+  }
+}
+
 const COLUMNS = 'id, prayer_date, categories, verse_category, verse_ref, prayer, step, source, celebration, saved, rating, rating_note';
 
 /** The real Store, using a Supabase client with the service role (server only). */

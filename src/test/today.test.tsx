@@ -90,7 +90,7 @@ describe('daily prayer', () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED, invokeResult: new Error('offline') }).client);
     await user.click(await screen.findByRole('button', { name: 'Pray with me' }));
-    await vi.advanceTimersByTimeAsync(20_000); // the brief re-checks for a saved prayer
+    await vi.advanceTimersByTimeAsync(60_000); // the re-checks for a saved prayer
     const text = await screen.findByText((_, el) => el?.classList.contains('prayer-card__text') ?? false);
     expect(fallbacks.map((f) => f.prayer)).toContain(text.textContent);
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
