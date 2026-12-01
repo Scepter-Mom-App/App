@@ -137,6 +137,12 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
 - 2026-12-01 — Spec and CLAUDE.md created.
 - 2026-12-01 — Milestone 1 built and approved. Live at scepter-mom-app.github.io/App/.
 - 2026-12-01 — Crisis support screen live (911 → 988 → DV Hotline), footer "More help" link.
+- TODO (blocked on custom SMTP): Barbara is buying scepter.mom and setting up Resend (free tier) for
+  Supabase custom SMTP. Then do onboarding step 6: edit "Confirm signup" and "Magic Link" templates to
+  include {{ .Token }} (HTML drafted in the session on 2026-12-01; Scepter-styled, link + code). Until
+  then emails contain only the link, so the code box on the sign-in screen won't have a code to use.
+- 2026-12-01 — Migration 20261201000000_profiles applied to project lbyafoqqfougapkicbpv. Auth Site URL
+  and redirect URL set to https://scepter-mom-app.github.io/App/.
 - 2026-12-01 — Milestone 2 code built (auth, onboarding incl. personalization step, Settings, profiles
   table with RLS + tests). Supabase project created; connecting it (URL + publishable key → src/config.ts,
   secrets → GitHub Actions, Auth URL config, email template with {{ .Token }}).
