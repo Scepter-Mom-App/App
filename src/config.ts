@@ -8,5 +8,6 @@
  * Fill in after creating the Supabase project. VITE_ variables in a local .env
  * override these for development.
  */
-export const SUPABASE_URL: string = import.meta.env.VITE_SUPABASE_URL ?? '';
-export const SUPABASE_PUBLISHABLE_KEY: string = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '';
+export const SUPABASE_URL: string = import.meta.env.VITE_SUPABASE_URL ?? 'https://lbyafoqqfougapkicbpv.supabase.co';
+export const SUPABASE_PUBLISHABLE_KEY: string =
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? 'sb_publishable_zXWfq6ns43z7n_wWaCR_Fg_8q30NevZ';

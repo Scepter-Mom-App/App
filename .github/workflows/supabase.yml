@@ -16,7 +16,7 @@ concurrency:
 
 env:
   # The project's reference id (the part before ".supabase.co" in its URL).
-  SUPABASE_PROJECT_REF: ''
+  SUPABASE_PROJECT_REF: lbyafoqqfougapkicbpv
 
 jobs:
   migrate:
