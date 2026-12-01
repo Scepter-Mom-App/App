@@ -38,7 +38,7 @@ export function SignIn() {
     if (error) {
       setMessage(
         error.status === 429
-          ? 'We’ve sent a few emails already. Please wait a minute, then try again.'
+          ? 'We’ve sent a few sign-in emails already. Please wait a little while, then try again. Only the newest email’s link will work.'
           : 'We couldn’t send the email. Please check the address and try again.',
       );
       return;
