@@ -110,45 +110,34 @@ export async function handleDailyPrayer(req: Request, deps: Deps, cors: Record<s
   const since = new Date(now().getTime() - 24 * 3600 * 1000);
   const aiAllowed = deps.ai !== null && (await deps.store.aiCallsSince(userId, since)) < (deps.dailyAiLimit ?? 20);
 
-  if (note && aiAllowed && deps.ai) {
-    try {
-      used.push('crisis');
-      if (await withTimeout(deps.ai.crisis(note), 8000, 'crisis screen')) {
-        await deps.store.logAiCalls(userId, used);
-        return json(200, { status: 'crisis' }, cors);
-      }
-    } catch {
-      // Screening unavailable: the pattern check above already ran; continue gently.
-    }
-  }
-
   const categories = usableCategories(requested, deps.library);
   await deps.store.rememberCategories(userId, requested.filter((c) => deps.library.categories[c]));
   const profile = await deps.store.profile(userId);
 
-  // Personalization (only if she turned it on): broad themes from her UNLOCKED recent entries.
-  // Her entries are also checked for crisis signs, as the spec requires when personalization is on.
-  let themes: string[] = [];
+  // Personalization (only if she turned it on): her recent UNLOCKED entries, checked for crisis signs.
+  let entries: string[] = [];
   if (profile?.personalization_enabled) {
-    const since = new Date(now().getTime() - 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
-    const entries = await deps.store.journalForPersonalization(userId, since);
-    if (entries.some((e) => detectCrisis(e))) {
-      if (used.length) await deps.store.logAiCalls(userId, used);
+    const sinceDay = new Date(now().getTime() - 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+    entries = await deps.store.journalForPersonalization(userId, sinceDay);
+    if (entries.some((e) => detectCrisis(e))) return json(200, { status: 'crisis' }, cors);
+  }
+
+  // The AI crisis screen of her note and the journal theme summary run at the same time.
+  let themes: string[] = [];
+  if (aiAllowed && deps.ai) {
+    const ai = deps.ai;
+    const screenNote = note
+      ? (used.push('crisis'), withTimeout(ai.crisis(note), 8000, 'crisis screen').catch(() => false)) // unavailable: pattern check already ran
+      : Promise.resolve(false);
+    const readThemes = entries.length
+      ? (used.push('themes'), withTimeout(ai.themes(entries), 8000, 'themes').catch(() => ({ themes: [] as string[], crisis: false })))
+      : Promise.resolve({ themes: [] as string[], crisis: false });
+    const [noteCrisis, t] = await Promise.all([screenNote, readThemes]);
+    if (noteCrisis || t.crisis) {
+      await deps.store.logAiCalls(userId, used);
       return json(200, { status: 'crisis' }, cors);
     }
-    if (entries.length && aiAllowed && deps.ai) {
-      try {
-        used.push('themes');
-        const t = await withTimeout(deps.ai.themes(entries), 8000, 'themes');
-        if (t.crisis) {
-          await deps.store.logAiCalls(userId, used);
-          return json(200, { status: 'crisis' }, cors);
-        }
-        themes = t.themes;
-      } catch {
-        themes = []; // No personalization today; the prayer is still written.
-      }
-    }
+    themes = t.themes;
   }
 
   const pick = pickVerse(categories, deps.library, await deps.store.history(userId), random);

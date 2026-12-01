@@ -23,6 +23,8 @@ export type Prayer = {
   highlights?: [number, number][];
   answered_at?: string | null;
   answered_note?: string | null;
+  /** Only on a prepared prayer shown because the service couldn't be reached: a short reason. */
+  offlineReason?: string;
 };
 
 export type PrayerResult = { status: 'ok'; prayer: Prayer } | { status: 'crisis' };
@@ -71,7 +73,7 @@ export async function updatePrayer(
 }
 
 /** A pre-written prayer, used when the server can't be reached. Not stored. */
-export function offlinePrayer(categories: string[], date: string, celebration: boolean, random = Math.random): Prayer {
+export function offlinePrayer(categories: string[], date: string, celebration: boolean, random = Math.random, reason?: string): Prayer {
   const cat = categories.length ? categories[Math.floor(random() * categories.length)] : 'something-else';
   const options = fallbacks.filter((f) => f.category === cat);
   const f = (options.length ? options : fallbacks.filter((x) => x.category === 'something-else'))[Math.floor(random() * 5)];
@@ -88,35 +90,68 @@ export function offlinePrayer(categories: string[], date: string, celebration: b
     saved: false,
     rating: null,
     rating_note: null,
+    offlineReason: reason,
   });
 }
 
-/** How long to wait for the AI before showing a pre-written prayer instead. */
-export const PRAYER_TIMEOUT_MS = 30_000;
+/** How long to wait for the prayer service before checking whether the prayer was saved anyway. */
+export const PRAYER_TIMEOUT_MS = 60_000;
+const RECHECKS = 4;
+const RECHECK_EVERY_MS = 4_000;
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Short, non-personal description of why the service call failed. */
+async function describe(error: unknown): Promise<string> {
+  const e = error as { name?: string; message?: string; context?: Response };
+  if (e?.context && typeof e.context.status === 'number') {
+    let detail = '';
+    try {
+      detail = JSON.stringify(await e.context.clone().json()).slice(0, 80);
+    } catch {
+      /* not JSON */
+    }
+    return `service ${e.context.status} ${detail}`.trim();
+  }
+  return (e?.name || e?.message || 'unknown').slice(0, 80);
+}
 
 /**
  * Asks the server for today's prayer. Her words are checked for crisis signs on her phone first,
- * so nothing is sent if she may be in danger.
+ * so nothing is sent if she may be in danger. If the service is slow or unreachable, the app checks
+ * whether today's prayer was saved anyway before showing a prepared prayer.
  */
 export async function requestPrayer(
   client: SupabaseClient,
-  args: { categories: string[]; note: string; date: string; celebration: boolean },
-  timeoutMs = PRAYER_TIMEOUT_MS,
+  args: { userId: string; categories: string[]; note: string; date: string; celebration: boolean },
+  opts: { timeoutMs?: number; recheckEveryMs?: number } = {},
 ): Promise<PrayerResult> {
   if (detectCrisis(args.note)) return { status: 'crisis' };
 
-  const call = client.functions.invoke<{ status: 'ok'; prayer: Prayer } | { status: 'crisis' }>('daily-prayer', {
-    body: { categories: args.categories, note: args.note.trim() || undefined, date: args.date },
-  });
-  const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs));
+  let reason = 'timed out';
   try {
-    const res = await Promise.race([call, timeout]);
+    const call = client.functions.invoke<{ status: 'ok'; prayer: Prayer } | { status: 'crisis' }>('daily-prayer', {
+      body: { categories: args.categories, note: args.note.trim() || undefined, date: args.date },
+    });
+    const res = await Promise.race([call, sleep(opts.timeoutMs ?? PRAYER_TIMEOUT_MS).then(() => null)]);
     if (res && !res.error && res.data) {
       if (res.data.status === 'crisis') return { status: 'crisis' };
       if (res.data.status === 'ok') return { status: 'ok', prayer: res.data.prayer };
     }
-  } catch {
-    // fall through to the offline prayer
+    if (res?.error) reason = await describe(res.error);
+  } catch (e) {
+    reason = await describe(e);
   }
-  return { status: 'ok', prayer: offlinePrayer(args.categories, args.date, args.celebration) };
+
+  // The service may still have finished and saved today's prayer: look for it before falling back.
+  for (let i = 0; i < RECHECKS; i++) {
+    try {
+      const saved = await fetchPrayerFor(client, args.userId, args.date);
+      if (saved) return { status: 'ok', prayer: saved };
+    } catch {
+      /* keep trying briefly */
+    }
+    if (i < RECHECKS - 1) await sleep(opts.recheckEveryMs ?? RECHECK_EVERY_MS);
+  }
+  return { status: 'ok', prayer: offlinePrayer(args.categories, args.date, args.celebration, Math.random, reason) };
 }

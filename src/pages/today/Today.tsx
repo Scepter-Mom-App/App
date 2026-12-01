@@ -40,9 +40,9 @@ export function Today() {
   const celebration = picked.some((id) => CATEGORIES.find((c) => c.id === id)?.group === 'celebrating');
 
   async function pray() {
-    if (!client) return;
+    if (!client || !session) return;
     setPhase('praying');
-    const result = await requestPrayer(client, { categories: picked, note, date, celebration });
+    const result = await requestPrayer(client, { userId: session.user.id, categories: picked, note, date, celebration });
     if (result.status === 'crisis') {
       navigate('/support', { state: { fromCrisis: true } });
       return;
@@ -76,7 +76,7 @@ export function Today() {
         <p className="lede" role="status" aria-live="polite">
           Preparing your prayer…
         </p>
-        <p className="muted">Take a slow breath while you wait.</p>
+        <p className="muted">Take a slow breath while you wait. This can take up to a minute.</p>
       </div>
     );
   }

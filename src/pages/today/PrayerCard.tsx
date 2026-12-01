@@ -169,6 +169,12 @@ export function PrayerCard({ prayer, onChange, compact = false }: Props) {
               ) : null}
             </div>
           ) : null}
+          {prayer.offlineReason ? (
+            <p className="fine prayer-card__offline">
+              This is one of Scepter’s prepared prayers, because we couldn’t reach today’s prayer service. It can’t be saved.
+              Tomorrow’s prayer will be written for you as usual. (Details: {prayer.offlineReason})
+            </p>
+          ) : null}
           <p className="fine prayer-card__status" role="status" aria-live="polite">
             {status}
           </p>

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderAt } from './renderApp';
@@ -85,13 +85,30 @@ describe('daily prayer', () => {
     expect(await screen.findByText(/Thank you for telling us/)).toBeInTheDocument();
   });
 
-  it('shows a pre-written prayer if the server can’t be reached (not saveable)', async () => {
-    const user = userEvent.setup();
+  it('shows a prepared prayer, and why, if the server can’t be reached (not saveable)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED, invokeResult: new Error('offline') }).client);
     await user.click(await screen.findByRole('button', { name: 'Pray with me' }));
+    await vi.advanceTimersByTimeAsync(20_000); // the brief re-checks for a saved prayer
     const text = await screen.findByText((_, el) => el?.classList.contains('prayer-card__text') ?? false);
     expect(fallbacks.map((f) => f.prayer)).toContain(text.textContent);
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
+    expect(screen.getByText(/couldn’t reach today’s prayer service/)).toHaveTextContent('Details: Error');
+    vi.useRealTimers();
+  });
+
+  it('finds today’s prayer if the service was slow but saved it anyway', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, invokeResult: new Error('timeout') });
+    renderAt('/', fake.client);
+    await user.click(await screen.findByRole('button', { name: 'Pray with me' }));
+    fake.prayers.push(row()); // the server finished in the background
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(await screen.findByText('Lord, thank you for rest tonight. Amen.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
+    vi.useRealTimers();
   });
 
   it('saves a prayer and rates it, with an optional note', async () => {
