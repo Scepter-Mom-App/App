@@ -148,7 +148,8 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
 - `supabase/functions/daily-prayer/` — Deno entry + `deno.json` import map (pin npm versions ≥2 weeks old;
   Deno refuses brand-new releases). Deployed with `--no-verify-jwt --use-api`; it verifies sessions itself.
 - `src/pages/today/` — Today (heart picker → prayer), PrayerCard (save/copy/share/rate). `/prayers` saved list.
-- `src/lib/prayer.ts` (client calls, offline fallback, 30 s timeout), `shareCard.ts` (canvas image).
+- `src/lib/prayer.ts` (client calls; waits 60 s, then re-checks ~45 s for a saved prayer before an
+  offline fallback that shows its reason), `shareCard.ts` (canvas image).
 - Journal: `supabase/migrations/20261203000000_journal.sql` (journal_entries, RLS owner-only, no admin
   policy; `personalization_journal()` is the ONLY server read path: personalization on + unlocked only).
   `src/pages/journal/` (Journal, EntryEditor with dictation + lock, EntryPage with highlight/answered/
@@ -169,6 +170,9 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
   pasted later from a computer). Confirm-signup template: check it also includes {{ .Token }}.
 - 2026-12-01 — Migration 20261201000000_profiles applied to project lbyafoqqfougapkicbpv. Auth Site URL
   and redirect URL set to https://scepter-mom-app.github.io/App/.
+- 2026-12-01 — **Milestones 3 and 4 tested and approved by Barbara on her iPad** ("It's all working").
+  Fixes on the way: service_role grants (42501), longer client wait + re-check for a saved prayer,
+  CORS/500 hardening, today's journal entry shown in the list. Next: Milestone 5 (payments).
 - 2026-12-01 — Milestone 4 built (journal, voice, highlighter, answered, lock, personalization themes).
   "Answered" applies to journal entries AND daily prayers (Barbara, 2026-12-01). Published 2026-12-01.
   Barbara to test M3 + M4 together now that Resend SMTP works.
