@@ -124,6 +124,85 @@ run('database privacy (RLS)', () => {
   });
 });
 
+run('database privacy: prayers and AI usage', () => {
+  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const insertPrayer = (userId: string, date = '2026-12-02') =>
+    client.query(
+      `insert into public.prayers (user_id, prayer_date, categories, verse_category, verse_ref, prayer, step, source)
+       values ($1, $2, '{exhaustion}', 'exhaustion', 'Psalm 4:8', $3, 'Drink a glass of water.', 'ai') returning id`,
+      [userId, date, 'Lord, ' + 'thank you for this day. '.repeat(6) + 'Amen.'],
+    );
+
+  beforeAll(async () => {
+    await client.connect();
+  });
+  afterAll(async () => {
+    await client.end();
+  });
+  beforeEach(async () => {
+    await resetDatabase(client);
+    await createUser(client, A, 'a@example.com');
+    await createUser(client, B, 'b@example.com');
+    await insertPrayer(A);
+    await insertPrayer(B);
+  });
+
+  it('a user reads only her own prayers', async () => {
+    const rows = await asUser(client, A, async () => (await client.query('select user_id from public.prayers')).rows);
+    expect(rows).toEqual([{ user_id: A }]);
+  });
+
+  it('a signed-out visitor cannot read prayers', async () => {
+    await expect(asUser(client, null, () => client.query('select * from public.prayers'))).rejects.toThrow(/permission denied/);
+  });
+
+  it('a user can save and rate her own prayer', async () => {
+    const row = await asUser(client, A, async () =>
+      (await client.query("update public.prayers set saved = true, rating = 1, rating_note = 'Lovely' returning saved, rating, rating_note")).rows,
+    );
+    expect(row).toEqual([{ saved: true, rating: 1, rating_note: 'Lovely' }]);
+  });
+
+  it("a user cannot save or rate someone else's prayer", async () => {
+    const n = await asUser(client, A, async () => (await client.query('update public.prayers set saved = true where user_id = $1', [B])).rowCount);
+    expect(n).toBe(0);
+  });
+
+  it('a user cannot rewrite the prayer text, verse or owner', async () => {
+    await expect(asUser(client, A, () => client.query("update public.prayers set prayer = 'x'"))).rejects.toThrow(/permission denied/);
+    await expect(asUser(client, A, () => client.query("update public.prayers set verse_ref = 'John 3:16'"))).rejects.toThrow(/permission denied/);
+    await expect(asUser(client, A, () => client.query('update public.prayers set user_id = $1', [B]))).rejects.toThrow(/permission denied/);
+  });
+
+  it('a user cannot create or delete prayers directly (only the server can)', async () => {
+    await expect(asUser(client, A, () => insertPrayer(A, '2026-12-03'))).rejects.toThrow(/permission denied/);
+    await expect(asUser(client, A, () => client.query('delete from public.prayers'))).rejects.toThrow(/permission denied/);
+  });
+
+  it('only one prayer per user per day', async () => {
+    await expect(insertPrayer(A)).rejects.toThrow(/duplicate key/);
+  });
+
+  it('ratings are only thumbs up or down', async () => {
+    await expect(asUser(client, A, () => client.query('update public.prayers set rating = 5'))).rejects.toThrow(/check constraint/);
+  });
+
+  it('AI usage records are invisible to users', async () => {
+    await client.query("insert into public.ai_calls (user_id, kind) values ($1, 'prayer')", [A]);
+    await expect(asUser(client, A, () => client.query('select * from public.ai_calls'))).rejects.toThrow(/permission denied/);
+    await expect(asUser(client, A, () => client.query("insert into public.ai_calls (user_id, kind) values ($1, 'prayer')", [A]))).rejects.toThrow(
+      /permission denied/,
+    );
+  });
+
+  it('deleting an account removes her prayers and usage records', async () => {
+    await client.query("insert into public.ai_calls (user_id, kind) values ($1, 'prayer')", [A]);
+    await client.query('delete from auth.users where id = $1', [A]);
+    expect((await client.query('select count(*)::int as n from public.prayers where user_id = $1', [A])).rows[0].n).toBe(0);
+    expect((await client.query('select count(*)::int as n from public.ai_calls where user_id = $1', [A])).rows[0].n).toBe(0);
+  });
+});
+
 describe('database and app agree', () => {
   it('the allowed heart categories match src/data/categories.ts', () => {
     const sql = readFileSync(join(import.meta.dirname, '..', 'migrations', '20261201000000_profiles.sql'), 'utf8');
