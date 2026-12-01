@@ -37,5 +37,9 @@ grant execute on function auth.uid() to anon, authenticated, service_role;
 
 -- Supabase grants broad table privileges by default; RLS and our explicit
 -- revokes are what actually protect data. Reproduce that so tests are honest.
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+alter default privileges in schema public grant all on tables to anon, authenticated;
+alter default privileges in schema public grant all on functions to anon, authenticated;
+-- Like newer Supabase projects, service_role gets NO automatic table privileges: every server
+-- permission must be granted explicitly in a migration (this hid a real bug once).
+-- service_role bypasses RLS, as on Supabase.
+alter role service_role bypassrls;

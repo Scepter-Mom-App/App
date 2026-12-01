@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CATEGORIES } from '../../src/data/categories';
 import { onboardingRow } from '../../src/lib/profile';
-import { DATABASE_URL, asUser, createUser, resetDatabase } from './db';
+import { DATABASE_URL, asServer, asUser, createUser, resetDatabase } from './db';
 
 const A = '00000000-0000-4000-8000-00000000000a';
 const B = '00000000-0000-4000-8000-00000000000b';
@@ -317,6 +317,45 @@ run('database privacy: journal', () => {
   it('deleting her account deletes her journal', async () => {
     await client.query('delete from auth.users where id = $1', [A]);
     expect((await client.query('select count(*)::int as n from public.journal_entries where user_id = $1', [A])).rows[0].n).toBe(0);
+  });
+});
+
+run('server permissions (what the daily-prayer function does)', () => {
+  const client = new pg.Client({ connectionString: DATABASE_URL });
+  beforeAll(async () => {
+    await client.connect();
+  });
+  afterAll(async () => {
+    await client.end();
+  });
+  beforeEach(async () => {
+    await resetDatabase(client);
+    await createUser(client, A, 'a@example.com');
+    await client.query("insert into public.journal_entries (user_id, entry_date, body) values ($1, '2026-12-01', 'private words')", [A]);
+  });
+
+  // Regression (2026-12-01): newer Supabase projects grant service_role nothing by default; the
+  // function was refused with 42501 on its first query.
+  it('can do every step of making a prayer', async () => {
+    await asServer(client, async () => {
+      await client.query('select first_name, children_names, personalization_enabled from public.profiles where id = $1', [A]);
+      await client.query("update public.profiles set heart_categories = '{fear}' where id = $1", [A]);
+      await client.query('select verse_category, verse_ref from public.prayers where user_id = $1', [A]);
+      await client.query("select count(*) from public.ai_calls where user_id = $1 and created_at >= now() - interval '1 day'", [A]);
+      await client.query("insert into public.ai_calls (user_id, kind) values ($1, 'prayer'), ($1, 'check'), ($1, 'themes')", [A]);
+      const r = await client.query(
+        `insert into public.prayers (user_id, prayer_date, categories, verse_category, verse_ref, prayer, step, source, celebration)
+         values ($1, '2026-12-01', '{fear}', 'fear', 'Psalm 56:3-4', $2, 'Breathe slowly.', 'ai', false)
+         returning id, prayer_date, saved, rating, highlights, answered_at`,
+        [A, 'Lord, ' + 'you are near. '.repeat(10) + 'Amen.'],
+      );
+      expect(r.rowCount).toBe(1);
+      await client.query("select * from public.personalization_journal($1, '2026-01-01')", [A]);
+    });
+  });
+
+  it('cannot read journal entries directly (only through the personalization function)', async () => {
+    await expect(asServer(client, () => client.query('select body from public.journal_entries'))).rejects.toThrow(/permission denied/);
   });
 });
 

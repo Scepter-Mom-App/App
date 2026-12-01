@@ -118,6 +118,10 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
   Every new table needs RLS and tests here. A test fails if any public table lacks RLS.
 - Profiles are written with UPDATE, never upsert: PostgREST upserts rewrite `id`, and `authenticated`
   has no UPDATE privilege on `id` (by design). Every app write to a table needs a matching DB test.
+- **This project grants `service_role` NOTHING by default** (newer Supabase). Every server table
+  privilege must be granted in a migration (see `20261205000000_server_grants.sql`); the test shim
+  mirrors this, and `rls.test.ts` runs each server step as service_role. Never grant service_role on
+  `journal_entries`.
 - Public Supabase URL and publishable key go in `src/config.ts` (public by design). Never a secret key.
 - Sign-in: email OTP via `signInWithOtp`; the email template must include both the link and
   `{{ .Token }}` so installed iPhone apps can sign in with the code.

@@ -37,3 +37,14 @@ export async function asUser<T>(client: pg.Client, userId: string | null, fn: ()
 export async function createUser(client: pg.Client, id: string, email: string) {
   await client.query('insert into auth.users (id, email) values ($1, $2)', [id, email]);
 }
+
+/** Run queries as the server (service_role, which bypasses RLS), then roll back. */
+export async function asServer<T>(client: pg.Client, fn: () => Promise<T>): Promise<T> {
+  await client.query('begin');
+  try {
+    await client.query('set local role service_role');
+    return await fn();
+  } finally {
+    await client.query('rollback');
+  }
+}
