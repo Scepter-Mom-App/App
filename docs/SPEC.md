@@ -194,3 +194,9 @@ After Milestone 10, give me a pre-launch checklist: switching Stripe to live mod
 - 2026-12-02 — Barbara: the journal export is Scepter-branded. "Export my journal" opens
   /journal/export, a print-ready page (wordmark, Tyrian bar, EB Garamond, highlights, answered notes);
   "Save as PDF" uses the phone's print screen. The plain text file remains as a second option.
+- 2026-12-02 — Barbara approved (to build in a new session): AI-personalized journal prompts.
+  Level 1 (everyone): a fresh daily prompt shaped by today's chosen categories and her optional typed
+  sentence. Level 2 (only if "Shape my prayers with my journal" is on): also uses the same broad journal
+  themes as prayers (personalization_journal(): unlocked entries only), never quoting or naming specifics.
+  Same safeguards as prayers: AI_MODEL_CHECK review, crisis words -> support screen, fallback to the
+  hand-written prompts in src/data/journalPrompts.ts. Her typed sentence is never stored.

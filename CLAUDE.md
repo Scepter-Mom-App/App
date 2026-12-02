@@ -182,6 +182,14 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
   pasted later from a computer). Confirm-signup template: check it also includes {{ .Token }}.
 - 2026-12-01 — Migration 20261201000000_profiles applied to project lbyafoqqfougapkicbpv. Auth Site URL
   and redirect URL set to https://scepter-mom-app.github.io/App/.
+- **NEXT (start here in a new session):** build AI-personalized journal prompts, as approved in the
+  SPEC change log (2026-12-02): level 1 for everyone, level 2 only with personalization on. Suggested
+  shape: generate the prompt in the daily-prayer function alongside the prayer (one extra Haiku call,
+  reviewed, fallback to journalPrompts.ts), store it on the prayers row (new column, server-written),
+  and have the Journal page use it for today. Needs DB + server + UI tests; publish only with
+  Barbara's "yes, publish". Then ask Barbara to confirm the Milestone 5 membership test (join with
+  4242 card, journal opens, cancel in portal) and move to Milestone 6 (gifts and church codes).
+- 2026-12-02 — Branded journal export (Save as PDF) published; Barbara confirmed it works.
 - 2026-12-02 — Milestone 5 published and connected in Stripe TEST mode: STRIPE_SECRET_KEY and
   STRIPE_WEBHOOK_SECRET set in Supabase; webhook destination .../functions/v1/stripe-webhook with the 7
   subscription/checkout events; Customer Portal saved (cancel at period end, no plan switching).
