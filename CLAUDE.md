@@ -156,6 +156,8 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
   `src/pages/journal/` (Journal, EntryEditor with dictation + lock, EntryPage with highlight/answered/
   delete, Answered). `src/lib/journal.ts`, `highlights.ts`, `dictation.ts` (Web Speech, no audio),
   `src/components/HighlightableText.tsx` (also on saved prayers). `src/data/journalPrompts.ts`.
+  Export: `src/lib/journalExport.ts` (Settings button for members + former members; text file built
+  on the device, share sheet or download; never sent to a server).
 - Payments: `supabase/functions/_shared/plans.ts` (ALL prices, founding switch, FREE_PRAYERS,
   `mayReceivePrayer`), `billing.ts` (checkout/portal/webhook, `rowFromSubscription` reads period end from
   subscription items), functions `billing/` and `stripe-webhook/` (Stripe 23.1.0, deployed

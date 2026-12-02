@@ -166,7 +166,10 @@ export function fakeSupabase(
     select: () => ({
       eq: () => ({
         eq: (_c: string, date: string) => ({ maybeSingle: async () => ({ data: journal.find((e) => e.entry_date === date) ?? null, error: null }) }),
-        order: () => ({ limit: async () => ({ data: [...journal].sort(byDateDesc), error: null }) }),
+        order: () => ({
+          limit: async () => ({ data: [...journal].sort(byDateDesc), error: null }),
+          range: vi.fn(async (from: number, to: number) => ({ data: [...journal].sort(byDateDesc).reverse().slice(from, to + 1), error: null })),
+        }),
         not: () => ({ order: async () => ({ data: journal.filter((e) => e.answered_at), error: null }) }),
       }),
     }),

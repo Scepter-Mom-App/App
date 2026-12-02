@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { setPersonalization } from '../lib/profile';
 import { errorDetail } from '../lib/errors';
 import { describeMembership, fetchMembership, isMember, openPortal, type Membership } from '../lib/membership';
+import { exportJournal } from '../lib/journalExport';
 
 /** Settings. Kept deliberately short; more arrives in later milestones. */
 export function Settings() {
@@ -14,6 +15,8 @@ export function Settings() {
   const [membership, setMembership] = useState<Membership | null>(null);
   const [billingError, setBillingError] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
+  const [exportStatus, setExportStatus] = useState('');
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     if (!client || !session) return;
@@ -61,6 +64,36 @@ export function Settings() {
           <p className="notice" role="alert">
             {error}
           </p>
+        ) : null}
+        {/* Members and former members can take their journal with them. */}
+        {membership && (isMember(membership) || membership.status !== 'none') ? (
+          <>
+            <Button
+              variant="secondary"
+              block
+              disabled={exporting}
+              onClick={async () => {
+                if (!client || !session) return;
+                setExporting(true);
+                setExportStatus('');
+                try {
+                  const r = await exportJournal(client, session.user.id);
+                  setExportStatus(
+                    r === 'empty' ? 'There are no entries to export yet.' : r === 'downloaded' ? 'Your journal was downloaded.' : r === 'shared' ? 'Done.' : '',
+                  );
+                } catch {
+                  setExportStatus('We couldn’t export your journal just now. Please try again.');
+                } finally {
+                  setExporting(false);
+                }
+              }}
+            >
+              {exporting ? 'Preparing…' : 'Export my journal'}
+            </Button>
+            <p className="fine" role="status" aria-live="polite">
+              {exportStatus || 'A text file of every entry, made on your phone. Nothing is sent anywhere.'}
+            </p>
+          </>
         ) : null}
       </section>
       <section className="stack section" aria-labelledby="set-membership">
