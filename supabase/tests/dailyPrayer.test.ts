@@ -9,7 +9,9 @@ const USER = 'user-1';
 const TODAY = '2026-12-02';
 const NOW = new Date('2026-12-02T13:00:00Z');
 
-function memoryStore(opts: { aiCalls?: number; personalization?: boolean; journal?: { body: string; locked?: boolean }[] } = {}) {
+function memoryStore(
+  opts: { aiCalls?: number; personalization?: boolean; journal?: { body: string; locked?: boolean }[]; status?: string | null; priorPrayers?: number } = {},
+) {
   const prayers: (PrayerRow & { user_id: string })[] = [];
   let aiCalls = opts.aiCalls ?? 0;
   const profile = { first_name: 'Ruth', children_names: ['Eli'], heart_categories: [] as string[], personalization_enabled: opts.personalization ?? false };
@@ -22,6 +24,7 @@ function memoryStore(opts: { aiCalls?: number; personalization?: boolean; journa
     findPrayer: async (u, d) => prayers.find((p) => p.user_id === u && p.prayer_date === d) ?? null,
     profile: async () => profile,
     journalForPersonalization,
+    membership: async () => ({ status: opts.status ?? null, prayersCount: (opts.priorPrayers ?? 0) + prayers.length }),
     rememberCategories: async (_u, c) => {
       profile.heart_categories = c;
     },
@@ -227,5 +230,46 @@ describe('daily-prayer function', () => {
     expect(await res.json()).toEqual({ error: 'server', code: 'PGRST000' });
     expect(JSON.stringify(log.mock.calls)).not.toContain('my secret words');
     log.mockRestore();
+  });
+
+  describe('membership', () => {
+    it('gives her first 3 prayers free', async () => {
+      const { store } = memoryStore({ priorPrayers: 2 });
+      const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['fear'] }), deps(store, fakeAi()))).json();
+      expect(body.status).toBe('ok');
+    });
+
+    it('shows the paywall for a 4th prayer without a membership, without calling the AI', async () => {
+      const { store } = memoryStore({ priorPrayers: 3 });
+      const ai = fakeAi();
+      const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['fear'] }), deps(store, ai))).json();
+      expect(body).toEqual({ status: 'paywall' });
+      expect(ai.write).not.toHaveBeenCalled();
+    });
+
+    it.each(['trialing', 'active', 'past_due'])('keeps praying with a %s membership', async (status) => {
+      const { store } = memoryStore({ priorPrayers: 50, status });
+      const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['fear'] }), deps(store, fakeAi()))).json();
+      expect(body.status).toBe('ok');
+    });
+
+    it.each(['canceled', 'unpaid', 'incomplete'])('shows the paywall when the membership is %s', async (status) => {
+      const { store } = memoryStore({ priorPrayers: 10, status });
+      const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['fear'] }), deps(store, fakeAi()))).json();
+      expect(body.status).toBe('paywall');
+    });
+
+    it('still shows today’s prayer if she already has it, even after the free ones', async () => {
+      const m = memoryStore({ priorPrayers: 2 });
+      const first = await (await handleDailyPrayer(post({ date: TODAY, categories: ['fear'] }), deps(m.store, fakeAi()))).json();
+      const again = await (await handleDailyPrayer(post({ date: TODAY, categories: ['fear'] }), deps(m.store, fakeAi()))).json();
+      expect(again.prayer.id).toBe(first.prayer.id);
+    });
+
+    it('checks for crisis before the paywall', async () => {
+      const { store } = memoryStore({ priorPrayers: 10 });
+      const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['fear'], note: 'I want to die' }), deps(store, fakeAi()))).json();
+      expect(body.status).toBe('crisis');
+    });
   });
 });

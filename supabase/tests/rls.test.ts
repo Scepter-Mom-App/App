@@ -351,7 +351,27 @@ run('server permissions (what the daily-prayer function does)', () => {
       );
       expect(r.rowCount).toBe(1);
       await client.query("select * from public.personalization_journal($1, '2026-01-01')", [A]);
+      // Membership check before a new prayer, and the Stripe webhook / billing writes.
+      await client.query('select status from public.subscriptions where user_id = $1', [A]);
+      await client.query('select count(id) from public.prayers where user_id = $1', [A]);
+      await client.query(
+        `insert into public.subscriptions (user_id, stripe_customer_id, stripe_subscription_id, plan, status, trial_end, current_period_end, cancel_at_period_end, had_trial)
+         values ($1, 'cus_1', 'sub_1', 'yearly', 'trialing', now() + interval '7 days', now() + interval '7 days', false, true)
+         on conflict (user_id) do update set status = excluded.status, plan = excluded.plan, had_trial = excluded.had_trial`,
+        [A],
+      );
     });
+  });
+
+  it('a user can read her own membership but never change it', async () => {
+    await client.query("insert into public.subscriptions (user_id, status, plan) values ($1, 'active', 'yearly')", [A]);
+    await createUser(client, B, 'b@example.com');
+    await client.query("insert into public.subscriptions (user_id, status, plan) values ($1, 'active', 'monthly')", [B]);
+    const rows = await asUser(client, A, async () => (await client.query('select user_id, status from public.subscriptions')).rows);
+    expect(rows).toEqual([{ user_id: A, status: 'active' }]);
+    await expect(asUser(client, A, () => client.query("update public.subscriptions set status = 'active' where user_id = $1", [A]))).rejects.toThrow(/permission denied/);
+    await expect(asUser(client, A, () => client.query("insert into public.subscriptions (user_id, status) values ($1, 'active')", [A]))).rejects.toThrow(/permission denied/);
+    await expect(asUser(client, null, () => client.query('select * from public.subscriptions'))).rejects.toThrow(/permission denied/);
   });
 
   it('cannot read journal entries directly (only through the personalization function)', async () => {

@@ -421,3 +421,10 @@ enabled = true
 [functions.daily-prayer]
 # The function verifies the session itself (supports Supabase's newer signing keys).
 verify_jwt = false
+
+[functions.billing]
+verify_jwt = false
+
+[functions.stripe-webhook]
+# Stripe calls this; it verifies the Stripe signature itself.
+verify_jwt = false

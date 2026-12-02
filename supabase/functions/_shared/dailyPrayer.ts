@@ -10,6 +10,7 @@ import { detectCrisis } from './crisis.ts';
 import { generatePrayer, withTimeout, type AiDeps } from './generate.ts';
 import { pickVerse, usableCategories, type Library, type Used } from './picker.ts';
 import { lookup, type VerseMap } from './scripture.ts';
+import { mayReceivePrayer } from './plans.ts';
 
 export type AiKind = 'prayer' | 'check' | 'crisis' | 'themes';
 
@@ -46,6 +47,8 @@ export type Store = {
   aiCallsSince(userId: string, since: Date): Promise<number>;
   logAiCalls(userId: string, kinds: AiKind[]): Promise<void>;
   insertPrayer(row: NewPrayer): Promise<PrayerRow>;
+  /** Her membership status (null if none) and how many daily prayers she has received. */
+  membership(userId: string): Promise<{ status: string | null; prayersCount: number }>;
 };
 
 export type Deps = {
@@ -105,6 +108,10 @@ export async function handleDailyPrayer(req: Request, deps: Deps, cors: Record<s
 
   // Crisis check on her words, before anything else happens. Her note is never stored.
   if (note && detectCrisis(note)) return json(200, { status: 'crisis' }, cors);
+
+  // After her free prayers, a new prayer needs a membership (or trial).
+  const m = await deps.store.membership(userId);
+  if (!mayReceivePrayer(m.status, m.prayersCount)) return json(200, { status: 'paywall' }, cors);
 
   const used: AiKind[] = [];
   const since = new Date(now().getTime() - 24 * 3600 * 1000);
@@ -264,6 +271,13 @@ export function supabaseStore(admin: SupabaseClient): Store {
     async logAiCalls(userId, kinds) {
       const { error } = await admin.from('ai_calls').insert(kinds.map((kind) => ({ user_id: userId, kind })));
       if (error) throw error;
+    },
+    async membership(userId) {
+      const sub = await admin.from('subscriptions').select('status').eq('user_id', userId).maybeSingle();
+      if (sub.error) throw sub.error;
+      const { count, error } = await admin.from('prayers').select('id', { count: 'exact', head: true }).eq('user_id', userId);
+      if (error) throw error;
+      return { status: (sub.data?.status as string | undefined) ?? null, prayersCount: count ?? 0 };
     },
     async insertPrayer(row) {
       const { data, error } = await admin.from('prayers').insert(row).select(COLUMNS).single();
