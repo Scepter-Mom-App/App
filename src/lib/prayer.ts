@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import versesFile from '../data/verses.json';
 import fallbacks from '../data/fallback-prayers.json';
 import { lookup } from '../../supabase/functions/_shared/scripture.ts';
-import { detectCrisis } from '../../supabase/functions/_shared/crisis.ts';
+import { fallbackLevel } from '../../supabase/functions/_shared/safety.ts';
 
 export type Prayer = {
   /** null for a prayer shown offline (not stored, so it can't be saved or rated) */
@@ -23,13 +23,15 @@ export type Prayer = {
   highlights?: [number, number][];
   answered_at?: string | null;
   answered_note?: string | null;
+  /** Safety level of the sentence she typed: 1 shows the quiet support line (once a week). */
+  safety_level?: 0 | 1 | null;
   /** Only on a prepared prayer shown because the service couldn't be reached: a short reason. */
   offlineReason?: string;
 };
 
 export type PrayerResult = { status: 'ok'; prayer: Prayer } | { status: 'crisis' } | { status: 'paywall' };
 
-const COLUMNS = 'id, prayer_date, categories, verse_category, verse_ref, prayer, step, source, celebration, saved, rating, rating_note, highlights, answered_at, answered_note';
+const COLUMNS = 'id, prayer_date, categories, verse_category, verse_ref, prayer, step, source, celebration, saved, rating, rating_note, highlights, answered_at, answered_note, safety_level';
 const verses = versesFile.verses as Record<string, string>;
 
 const withText = (row: Omit<Prayer, 'verse_text'>): Prayer => ({ ...row, verse_text: lookup(row.verse_ref, verses) });
@@ -120,17 +122,16 @@ async function describe(error: unknown): Promise<string> {
 }
 
 /**
- * Asks the server for today's prayer. Her words are checked for crisis signs on her phone first,
- * so nothing is sent if she may be in danger. If the service is slow or unreachable, the app checks
- * whether today's prayer was saved anyway before showing a prepared prayer.
+ * Asks the server for today's prayer. The server runs the safety-only check on her sentence first
+ * (status "crisis" = Level 2: show the support screen). If the service is slow or unreachable, the
+ * app checks whether today's prayer was saved anyway before showing a prepared prayer; her sentence
+ * is then checked for clear danger phrases on her phone.
  */
 export async function requestPrayer(
   client: SupabaseClient,
   args: { userId: string; categories: string[]; note: string; date: string; celebration: boolean },
   opts: { timeoutMs?: number; recheckEveryMs?: number } = {},
 ): Promise<PrayerResult> {
-  if (detectCrisis(args.note)) return { status: 'crisis' };
-
   let reason = 'timed out';
   try {
     const call = client.functions.invoke<PrayerResult>('daily-prayer', {
@@ -146,6 +147,9 @@ export async function requestPrayer(
   } catch (e) {
     reason = await describe(e);
   }
+
+  // Couldn't reach the safety check on the server: clear danger phrases decide on her phone.
+  if (fallbackLevel(args.note) === 2) return { status: 'crisis' };
 
   // The service may still have finished and saved today's prayer: look for it before falling back.
   for (let i = 0; i < RECHECKS; i++) {

@@ -12,6 +12,7 @@ export type JournalRowFake = {
   highlights: [number, number][];
   answered_at: string | null;
   answered_note: string | null;
+  safety_level?: 0 | 1 | 2 | null;
 };
 
 /** A stored prayer row as the database returns it (no verse_text). */
@@ -30,6 +31,7 @@ export type PrayerRowFake = {
   rating_note: string | null;
   answered_at?: string | null;
   answered_note?: string | null;
+  safety_level?: 0 | 1 | null;
 };
 
 export const USER_ID = '00000000-0000-4000-8000-0000000000aa';
@@ -47,6 +49,8 @@ export function fakeSupabase(
     subscription?: Record<string, unknown> | null;
     /** What the billing function returns (default: a Stripe URL), or an Error with a status. */
     billingResult?: unknown;
+    /** Level the safety-check function returns (default 0), or an Error to simulate failure. */
+    safetyResult?: 0 | 1 | 2 | Error;
     /** Founding places left (default 500). */
     foundingSpotsLeft?: number;
   } = {},
@@ -87,7 +91,14 @@ export function fakeSupabase(
   });
 
   const invoke = vi.fn(async (name: string, _args?: unknown) => {
-    const result = name === 'billing' ? (opts.billingResult ?? { url: 'https://checkout.stripe.com/test' }) : opts.invokeResult;
+    const result =
+      name === 'billing'
+        ? (opts.billingResult ?? { url: 'https://checkout.stripe.com/test' })
+        : name === 'safety-check'
+          ? opts.safetyResult instanceof Error
+            ? opts.safetyResult
+            : { level: opts.safetyResult ?? 0 }
+          : opts.invokeResult;
     if (result instanceof Error) return { data: null, error: result };
     return { data: result ?? null, error: null };
   });

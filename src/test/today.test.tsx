@@ -67,22 +67,46 @@ describe('daily prayer', () => {
     expect(fake.invoke).not.toHaveBeenCalled();
   });
 
-  it('goes to the support screen, sending nothing, when her words show crisis signs', async () => {
+  it('Level 2: pauses for the support screen; “I’m safe, take me back” continues to her prayer without those words', async () => {
     const user = userEvent.setup();
-    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, invokeResult: okBody() });
+    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, invokeResult: { status: 'crisis' } });
     renderAt('/', fake.client);
     await user.type(await screen.findByLabelText('Anything else on your heart? (optional)'), 'I want to die');
     await user.click(screen.getByRole('button', { name: 'Pray with me' }));
     expect(await screen.findByText(/Thank you for telling us/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Call 911' })).toBeInTheDocument();
-    expect(fake.invoke).not.toHaveBeenCalled();
+    expect(fake.raw.rpc).toHaveBeenCalledWith('record_support_shown');
+
+    fake.raw.functions.invoke.mockImplementation(async () => ({ data: okBody(), error: null }));
+    await user.click(screen.getByRole('button', { name: 'I’m safe, take me back' }));
+    expect(await screen.findByText('Lord, thank you for rest tonight. Amen.')).toBeInTheDocument();
+    const last = fake.invoke.mock.calls.at(-1) as unknown as [string, { body: { note?: string } }];
+    expect(last[0]).toBe('daily-prayer');
+    expect(last[1].body.note).toBeUndefined();
   });
 
-  it('goes to the support screen when the server’s screening finds crisis signs', async () => {
+  it('Level 1: the prayer, plus one quiet line at the end (once a week)', async () => {
     const user = userEvent.setup();
-    renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED, invokeResult: { status: 'crisis' } }).client);
+    const body = okBody({ safety_level: 1 });
+    renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED, invokeResult: body }).client);
     await user.click(await screen.findByRole('button', { name: 'Pray with me' }));
-    expect(await screen.findByText(/Thank you for telling us/)).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Help is one tap away.' })).toHaveAttribute('href', '/support');
+    expect(screen.getByText(/you don’t have to carry it alone/)).toBeInTheDocument();
+  });
+
+  it('Level 0: no quiet line', async () => {
+    const user = userEvent.setup();
+    renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED, invokeResult: okBody() }).client);
+    await user.click(await screen.findByRole('button', { name: 'Pray with me' }));
+    expect(await screen.findByText('Lord, thank you for rest tonight. Amen.')).toBeInTheDocument();
+    expect(screen.queryByText(/Help is one tap away/)).toBeNull();
+  });
+
+  it('marks AI-written prayers “Written with AI, grounded in Scripture.”', async () => {
+    const user = userEvent.setup();
+    renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED, invokeResult: okBody() }).client);
+    await user.click(await screen.findByRole('button', { name: 'Pray with me' }));
+    expect(await screen.findByText('Written with AI, grounded in Scripture.')).toBeInTheDocument();
   });
 
   it('shows a prepared prayer, and why, if the server can’t be reached (not saveable)', async () => {

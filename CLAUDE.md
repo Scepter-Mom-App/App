@@ -97,7 +97,8 @@ every screen must work one-handed and load fast.
 10. Admin area, privacy and terms pages, account deletion, final polish.
 
 After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS for
-`app.scepter.mom`, phone test script).
+`app.scepter.mom`, phone test script, and the safety gate: `ANTHROPIC_API_KEY=... node scripts/eval-safety.ts`
+must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`; lawyer review of legal text).
 
 ## Hosting notes
 
@@ -139,15 +140,23 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
 - `src/auth/AuthProvider.tsx` — session + profile context. `src/lib/supabase.ts`, `src/lib/profile.ts`.
 - `src/pages/CrisisSupport.tsx` (`/support`) + `src/data/crisisResources.ts` — one-tap call/text buttons, in order
   911, 988, DV Hotline (call 1-800-799-7233, text START to 88788). Re-verify numbers before launch.
+  Arrived at for Level 2 with state `{ fromCrisis, returnTo }`: "I'm safe, take me back" returns with
+  `{ safeReturn }` (Today then continues to her prayer without the sentence); counts the screen via
+  `record_support_shown()` (anonymous monthly count).
+- Safety check: `supabase/functions/_shared/safety.ts` (`riskScreen` stage a, `fallbackLevel` clear phrases,
+  `checkSafety`), `safetyCheck.ts` + function `safety-check/` (POST {text} → {level}; never stores/logs text),
+  test set `_shared/data/safety-phrases.json`. App: `src/lib/safety.ts` (`checkText`, once-a-week
+  `claimSupportLine` in localStorage), `src/components/SupportLine.tsx` (Level 1 quiet line). Levels stored only
+  in `journal_entries.safety_level` / `prayers.safety_level`. Safety checks are NOT logged in `ai_calls`.
 - `src/pages/Gate.tsx` — `/` shows SignIn → Onboarding (6 steps) → Today. `Home` is the placeholder
   shown only while Supabase isn't configured. `Settings` (`/settings`), DesignPreview (`/design`), NotFound.
 - `scripts/build-verses.ts` — builds `src/data/verses.json` (+ server copies, review doc). Run
   `node scripts/build-verses.ts` after editing `src/data/verse-library.json` or `fallback-prayers.json`.
 - `supabase/functions/_shared/` — shared by app and server (plain TS, `.ts` imports):
-  `scripture.ts`, `crisis.ts` (pattern check), `picker.ts` (least-used verse), `prompts.ts`,
+  `scripture.ts`, `safety.ts` (safety-only check), `picker.ts` (least-used verse), `prompts.ts`,
   `validate.ts` (rule checks), `generate.ts` (write → rules → review → 1 retry → fallback),
   `ai.ts` (Anthropic SDK), `dailyPrayer.ts` (whole request; `Store` interface for tests).
-- `supabase/functions/daily-prayer/` — Deno entry + `deno.json` import map (pin npm versions ≥2 weeks old;
+- `supabase/functions/daily-prayer/`, `safety-check/` — Deno entries + `deno.json` import map (pin npm versions ≥2 weeks old;
   Deno refuses brand-new releases). Deployed with `--no-verify-jwt --use-api`; it verifies sessions itself.
 - `src/pages/today/` — Today (heart picker → prayer), PrayerCard (save/copy/share/rate). `/prayers` saved list.
 - `src/lib/prayer.ts` (client calls; waits 60 s, then re-checks ~45 s for a saved prayer before an
@@ -172,6 +181,11 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
+
+- 2026-12-02 — Safety check built (SAFETY AND LEGAL 1 + CRISIS CALIBRATION): three levels, every entry checked
+  (locked or not), "I'm safe, take me back", Level 1 quiet line, anonymous Level 2 count, "Written with AI,
+  grounded in Scripture." on AI prayers. Old pattern check (`crisis.ts`) removed. Next: Barbara's phone test
+  (with M5's payment test), then 18+ and consent screens (waiting for the rest of point 4), then the journal.
 
 - 2026-12-01 — Spec and CLAUDE.md created.
 - 2026-12-01 — Milestone 1 built and approved. Live at scepter-mom-app.github.io/App/.
@@ -216,7 +230,10 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
     "I'm safe, take me back", which returns her to where she was. No nagging. Not re-shown that day
     for the same entry.
   - Unsure 0 vs 1 → 0. Unsure 1 vs 2 → 1, unless she mentions harming herself or others, or danger.
-  - Never show her the words "crisis", "concerning", "flagged" or "detected".
+  - Never show her the words "crisis", "concerning", "flagged" or "detected" in messages about her
+    (support screens, recaps, prayers). Exceptions: the footer "In crisis? Call or text 988" and the
+    official name "988 Suicide & Crisis Lifeline".
+- **Journal:** more than one entry per day is allowed; the recap counts days she showed up.
   - Test set of ≥40 phrases (≥25 L0, ≥8 L1, ≥7 L2) must all pass before launch; L0 never triggers a screen.
 - **Lock rule (changed 2026-12-02, replaces "locked entries never leave the database"):** locked
   entries are never used for personalization, My Story prompts or recaps. They ARE included in her own

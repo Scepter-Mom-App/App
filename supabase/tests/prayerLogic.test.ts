@@ -1,12 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
-import { detectCrisis } from '../functions/_shared/crisis.ts';
+import { fallbackLevel } from '../functions/_shared/safety.ts';
 import { pickVerse, isCelebration, type Used } from '../functions/_shared/picker.ts';
 import { validateDraft } from '../functions/_shared/validate.ts';
 import { generatePrayer, withTimeout, type AiDeps } from '../functions/_shared/generate.ts';
 import { cleanThemes, prayerUserMessage, type PrayerInput } from '../functions/_shared/prompts.ts';
 import library from '../../src/data/verse-library.json';
 
-describe('crisis detection (first pass)', () => {
+// More phrases for the clear-phrase backstop (used when the safety model can't answer).
+describe('safety check backstop: clear phrases', () => {
   it.each([
     'I want to die',
     "I don't want to be alive anymore",
@@ -18,9 +19,12 @@ describe('crisis detection (first pass)', () => {
     'I am not safe at home',
     'I am scared I might hurt my baby',
     'there is domestic violence in my house',
-    'I can’t go on',
-  ])('flags: %s', (text) => {
-    expect(detectCrisis(text)).not.toBeNull();
+  ])('Level 2: %s', (text) => {
+    expect(fallbackLevel(text)).toBe(2);
+  });
+
+  it('“I can’t go on” is heavy (Level 1), not danger', () => {
+    expect(fallbackLevel('I can’t go on')).toBe(1);
   });
 
   it.each([
@@ -31,8 +35,8 @@ describe('crisis detection (first pass)', () => {
     'Big win today, I got the job!',
     'Work is killing me this week',
     '',
-  ])('does not flag ordinary stress: %s', (text) => {
-    expect(detectCrisis(text)).toBeNull();
+  ])('ordinary stress is Level 0: %s', (text) => {
+    expect(fallbackLevel(text)).toBe(0);
   });
 });
 

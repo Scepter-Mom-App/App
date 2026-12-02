@@ -3,16 +3,18 @@
  * supabase/functions/daily-prayer/index.ts wires it to the real database and Claude.
  *
  * POST { categories: string[], note?: string, date: "YYYY-MM-DD" }  (Authorization: Bearer <her session>)
- * ->   { status: "ok", prayer: {...} }   or   { status: "crisis" }
+ * ->   { status: "ok", prayer: {...} }   or   { status: "crisis" } (Level 2: show the support screen)
+ *      or { status: "paywall" }. A prayer whose sentence was Level 1 carries safety_level 1 (quiet line).
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { detectCrisis } from './crisis.ts';
+import { checkSafety, type SafetyAi } from './safety.ts';
 import { generatePrayer, withTimeout, type AiDeps } from './generate.ts';
 import { pickVerse, usableCategories, type Library, type Used } from './picker.ts';
 import { lookup, type VerseMap } from './scripture.ts';
 import { mayReceivePrayer } from './plans.ts';
 
-export type AiKind = 'prayer' | 'check' | 'crisis' | 'themes';
+/** Logged per user for the daily AI limit. The safety check is never logged (SAFETY AND LEGAL 1). */
+export type AiKind = 'prayer' | 'check' | 'themes';
 
 export type Fallback = { category: string; ref: string; prayer: string; step: string };
 
@@ -29,6 +31,8 @@ export type PrayerRow = {
   saved: boolean;
   rating: -1 | 1 | null;
   rating_note: string | null;
+  /** Safety level of the sentence she typed (null: none typed). Only decides the quiet Level 1 line. */
+  safety_level: 0 | 1 | null;
 };
 
 export type NewPrayer = Omit<PrayerRow, 'id' | 'saved' | 'rating' | 'rating_note'> & { user_id: string };
@@ -53,7 +57,7 @@ export type Store = {
 
 export type Deps = {
   store: Store;
-  ai: (AiDeps & { crisis(note: string): Promise<boolean>; themes(entries: string[]): Promise<{ themes: string[]; crisis: boolean }> }) | null;
+  ai: (AiDeps & SafetyAi & { themes(entries: string[]): Promise<string[]> }) | null;
   library: Library;
   verses: VerseMap;
   fallbacks: Fallback[];
@@ -106,8 +110,10 @@ export async function handleDailyPrayer(req: Request, deps: Deps, cors: Record<s
   const existing = await deps.store.findPrayer(userId, date);
   if (existing) return json(200, { status: 'ok', prayer: withText(existing) }, cors);
 
-  // Crisis check on her words, before anything else happens. Her note is never stored.
-  if (note && detectCrisis(note)) return json(200, { status: 'crisis' }, cors);
+  // The safety-only check on her words, before anything else happens. Her note is never stored;
+  // only the level is kept with the prayer. Level 2: pause and show the support screen.
+  const safetyLevel = note ? await checkSafety(note, deps.ai) : null;
+  if (safetyLevel === 2) return json(200, { status: 'crisis' }, cors);
 
   // After her free prayers, a new prayer needs a membership (or trial).
   const m = await deps.store.membership(userId);
@@ -121,30 +127,16 @@ export async function handleDailyPrayer(req: Request, deps: Deps, cors: Record<s
   await deps.store.rememberCategories(userId, requested.filter((c) => deps.library.categories[c]));
   const profile = await deps.store.profile(userId);
 
-  // Personalization (only if she turned it on): her recent UNLOCKED entries, checked for crisis signs.
-  let entries: string[] = [];
-  if (profile?.personalization_enabled) {
-    const sinceDay = new Date(now().getTime() - 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
-    entries = await deps.store.journalForPersonalization(userId, sinceDay);
-    if (entries.some((e) => detectCrisis(e))) return json(200, { status: 'crisis' }, cors);
-  }
-
-  // The AI crisis screen of her note and the journal theme summary run at the same time.
+  // Personalization (only if she turned it on): broad themes from her recent UNLOCKED entries.
+  // (Every entry already had its own safety check when she saved it.)
   let themes: string[] = [];
-  if (aiAllowed && deps.ai) {
-    const ai = deps.ai;
-    const screenNote = note
-      ? (used.push('crisis'), withTimeout(ai.crisis(note), 8000, 'crisis screen').catch(() => false)) // unavailable: pattern check already ran
-      : Promise.resolve(false);
-    const readThemes = entries.length
-      ? (used.push('themes'), withTimeout(ai.themes(entries), 8000, 'themes').catch(() => ({ themes: [] as string[], crisis: false })))
-      : Promise.resolve({ themes: [] as string[], crisis: false });
-    const [noteCrisis, t] = await Promise.all([screenNote, readThemes]);
-    if (noteCrisis || t.crisis) {
-      await deps.store.logAiCalls(userId, used);
-      return json(200, { status: 'crisis' }, cors);
+  if (profile?.personalization_enabled && aiAllowed && deps.ai) {
+    const sinceDay = new Date(now().getTime() - 7 * 24 * 3600 * 1000).toISOString().slice(0, 10);
+    const entries = await deps.store.journalForPersonalization(userId, sinceDay);
+    if (entries.length) {
+      used.push('themes');
+      themes = await withTimeout(deps.ai.themes(entries), 8000, 'themes').catch(() => [] as string[]);
     }
-    themes = t.themes;
   }
 
   const pick = pickVerse(categories, deps.library, await deps.store.history(userId), random);
@@ -178,6 +170,7 @@ export async function handleDailyPrayer(req: Request, deps: Deps, cors: Record<s
         step: outcome.draft.step,
         source: 'ai',
         celebration: pick.celebration,
+        safety_level: safetyLevel,
       };
     }
   }
@@ -197,6 +190,7 @@ export async function handleDailyPrayer(req: Request, deps: Deps, cors: Record<s
       step: f.step,
       source: 'fallback',
       celebration: pick.celebration,
+      safety_level: safetyLevel,
     };
   }
 
@@ -214,12 +208,12 @@ export async function safely(cors: Record<string, string>, run: () => Promise<Re
     return await run();
   } catch (e) {
     const err = e as { name?: string; message?: string; code?: string };
-    console.error('daily-prayer failed:', err?.name ?? 'Error', err?.code ?? '', String(err?.message ?? e).slice(0, 300));
+    console.error('request failed:', err?.name ?? 'Error', err?.code ?? '', String(err?.message ?? e).slice(0, 300));
     return json(500, { error: 'server', code: err?.code ?? err?.name ?? 'Error' }, cors);
   }
 }
 
-const COLUMNS = 'id, prayer_date, categories, verse_category, verse_ref, prayer, step, source, celebration, saved, rating, rating_note';
+const COLUMNS = 'id, prayer_date, categories, verse_category, verse_ref, prayer, step, source, celebration, saved, rating, rating_note, safety_level';
 
 /** The real Store, using a Supabase client with the service role (server only). */
 export function supabaseStore(admin: SupabaseClient): Store {

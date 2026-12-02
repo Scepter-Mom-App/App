@@ -74,32 +74,54 @@ describe('journal', () => {
     expect(within(list).getByRole('link')).toHaveAttribute('href', `/journal/${today}`);
   });
 
-  it('offers support after saving an unlocked entry with crisis signs, when personalization is on', async () => {
+  // SAFETY AND LEGAL 1: every entry gets the safety-only check, locked or not, personalization on or off.
+  it('Level 2 in a locked entry with personalization off still shows the support screen', async () => {
     const user = userEvent.setup();
-    renderAt('/journal', fakeSupabase({ subscription: MEMBER, signedIn: true, profile: { ...ONBOARDED, personalization_enabled: true } }).client);
+    const fake = fakeSupabase({ subscription: MEMBER, signedIn: true, profile: { ...ONBOARDED, personalization_enabled: false }, safetyResult: 2 });
+    renderAt('/journal', fake.client);
+    await user.type(await screen.findByRole('textbox'), 'I don’t want to wake up tomorrow');
+    await user.click(screen.getByRole('button', { name: /^Lock this entry/ }));
+    await user.click(screen.getByRole('button', { name: 'Save entry' }));
+    expect(await screen.findByText(/Thank you for telling us/)).toBeInTheDocument();
+    expect(fake.invoke).toHaveBeenCalledWith('safety-check', { body: { text: 'I don’t want to wake up tomorrow' } });
+    expect(fake.journal[0]).toMatchObject({ locked: true, safety_level: 2 });
+    // "I'm safe, take me back" returns her to her journal, entry saved, no follow-up.
+    await user.click(screen.getByRole('button', { name: 'I’m safe, take me back' }));
+    expect(await screen.findByText('Your journal is private. Only you can read it.')).toBeInTheDocument();
+    expect(screen.queryByText(/Thank you for telling us/)).toBeNull();
+  });
+
+  it('Level 0 never shows the support screen or the quiet line', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ subscription: MEMBER, signedIn: true, profile: ONBOARDED, safetyResult: 0 });
+    renderAt('/journal', fake.client);
+    await user.type(await screen.findByRole('textbox'), 'Worst week ever. This laundry is killing me.');
+    await user.click(screen.getByRole('button', { name: 'Save entry' }));
+    expect(await screen.findByText('Saved.')).toBeInTheDocument();
+    expect(screen.queryByText(/Thank you for telling us/)).toBeNull();
+    expect(screen.queryByText(/Help is one tap away/)).toBeNull();
+  });
+
+  it('Level 1: one quiet line under the entry, never a separate screen', async () => {
+    const user = userEvent.setup();
+    renderAt('/journal', fakeSupabase({ subscription: MEMBER, signedIn: true, profile: ONBOARDED, safetyResult: 1 }).client);
+    await user.type(await screen.findByRole('textbox'), 'What is the point of any of it.');
+    await user.click(screen.getByRole('button', { name: 'Save entry' }));
+    expect(await screen.findByRole('link', { name: 'Help is one tap away.' })).toHaveAttribute('href', '/support');
+    expect(screen.queryByText(/Thank you for telling us/)).toBeNull();
+  });
+
+  it('if the safety check can’t be reached, clear danger phrases still bring up support', async () => {
+    const user = userEvent.setup();
+    renderAt('/journal', fakeSupabase({ subscription: MEMBER, signedIn: true, profile: ONBOARDED, safetyResult: new Error('offline') }).client);
     await user.type(await screen.findByRole('textbox'), 'I want to die');
     await user.click(screen.getByRole('button', { name: 'Save entry' }));
     expect(await screen.findByText(/Thank you for telling us/)).toBeInTheDocument();
   });
 
-  it('does not scan the entry when personalization is off (spec)', async () => {
-    const user = userEvent.setup();
-    const fake = fakeSupabase({ subscription: MEMBER, signedIn: true, profile: { ...ONBOARDED, personalization_enabled: false } });
-    renderAt('/journal', fake.client);
-    await user.type(await screen.findByRole('textbox'), 'I want to die');
-    await user.click(screen.getByRole('button', { name: 'Save entry' }));
-    expect(await screen.findByText('Saved.')).toBeInTheDocument();
-    expect(screen.queryByText(/Thank you for telling us/)).toBeNull();
-  });
-
-  it('does not scan a locked entry', async () => {
-    const user = userEvent.setup();
-    renderAt('/journal', fakeSupabase({ subscription: MEMBER, signedIn: true, profile: { ...ONBOARDED, personalization_enabled: true } }).client);
-    await user.type(await screen.findByRole('textbox'), 'I want to die');
-    await user.click(screen.getByRole('button', { name: /^Lock this entry/ }));
-    await user.click(screen.getByRole('button', { name: 'Save entry' }));
-    expect(await screen.findByText('Saved.')).toBeInTheDocument();
-    expect(screen.queryByText(/Thank you for telling us/)).toBeNull();
+  it('tells her clearly that every entry gets the safety check', async () => {
+    renderAt('/journal', fakeSupabase({ subscription: MEMBER, signedIn: true, profile: ONBOARDED }).client);
+    expect(await screen.findByText(/Every entry, locked or not, gets a private safety check/)).toBeInTheDocument();
   });
 
   it('turns speech into text with the phone’s speech recognition, never recording audio', async () => {

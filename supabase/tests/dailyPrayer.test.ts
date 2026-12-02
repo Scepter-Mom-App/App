@@ -51,8 +51,8 @@ function fakeAi(over: Partial<NonNullable<Deps['ai']>> = {}) {
   return {
     write: vi.fn(async () => goodDraft),
     review: vi.fn(async () => ({ pass: true, problems: [] })),
-    crisis: vi.fn(async () => false),
-    themes: vi.fn(async () => ({ themes: ['worry about work'], crisis: false })),
+    safety: vi.fn(async (): Promise<0 | 1 | 2> => 0),
+    themes: vi.fn(async () => ['worry about work']),
     ...over,
   };
 }
@@ -103,21 +103,59 @@ describe('daily-prayer function', () => {
     expect(ai.write).toHaveBeenCalledTimes(1);
   });
 
-  it('stops for a crisis in her words, without calling the AI or storing anything', async () => {
+  it('Level 2 in her words: pauses for the support screen, writes no prayer and stores nothing', async () => {
     const { store, prayers } = memoryStore();
-    const ai = fakeAi();
+    const ai = fakeAi({ safety: vi.fn(async (): Promise<0 | 1 | 2> => 2) });
     const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['fear'], note: 'I want to die' }), deps(store, ai))).json();
     expect(body).toEqual({ status: 'crisis' });
     expect(ai.write).not.toHaveBeenCalled();
     expect(prayers).toHaveLength(0);
   });
 
-  it('stops for a crisis the AI screen notices', async () => {
+  it('Level 2 still pauses when the safety model is down (clear phrases decide)', async () => {
     const { store, prayers } = memoryStore();
-    const ai = fakeAi({ crisis: vi.fn(async () => true) });
-    const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['fear'], note: 'I just want it all to stop' }), deps(store, ai))).json();
+    const ai = fakeAi({ safety: vi.fn(async () => Promise.reject(new Error('down'))) });
+    const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['fear'], note: 'I want to die' }), deps(store, ai))).json();
     expect(body.status).toBe('crisis');
     expect(prayers).toHaveLength(0);
+  });
+
+  it('Level 0 ("this laundry is killing me"): a normal prayer, no support line', async () => {
+    const { store } = memoryStore();
+    const ai = fakeAi();
+    const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['exhaustion'], note: 'This laundry is killing me' }), deps(store, ai))).json();
+    expect(ai.safety).toHaveBeenCalledWith('This laundry is killing me');
+    expect(body.status).toBe('ok');
+    expect(body.prayer.safety_level).toBe(0);
+  });
+
+  it('everyday words are never sent to the safety model', async () => {
+    const { store } = memoryStore();
+    const ai = fakeAi();
+    const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['exhaustion'], note: 'So tired today' }), deps(store, ai))).json();
+    expect(ai.safety).not.toHaveBeenCalled();
+    expect(body.prayer.safety_level).toBe(0);
+  });
+
+  it('Level 1: the normal prayer, marked for the quiet line', async () => {
+    const { store, prayers } = memoryStore();
+    const ai = fakeAi({ safety: vi.fn(async (): Promise<0 | 1 | 2> => 1) });
+    const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['fear'], note: 'What is the point' }), deps(store, ai))).json();
+    expect(body.status).toBe('ok');
+    expect(body.prayer.safety_level).toBe(1);
+    expect(prayers[0].safety_level).toBe(1);
+  });
+
+  it('no sentence: no safety level at all', async () => {
+    const { store } = memoryStore();
+    const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['fear'] }), deps(store, fakeAi()))).json();
+    expect(body.prayer.safety_level).toBeNull();
+  });
+
+  it('never logs the safety check against her account', async () => {
+    const m = memoryStore();
+    await handleDailyPrayer(post({ date: TODAY, categories: ['fear'], note: 'This laundry is killing me' }), deps(m.store, fakeAi()));
+    for (const call of vi.mocked(m.store.logAiCalls).mock.calls) expect(call[1]).not.toContain('crisis');
   });
 
   it('never stores her typed sentence', async () => {
@@ -153,7 +191,7 @@ describe('daily-prayer function', () => {
   it('records each AI request for rate limiting', async () => {
     const { store, aiCalls } = memoryStore();
     await handleDailyPrayer(post({ date: TODAY, categories: ['fear'], note: 'Long week' }), deps(store, fakeAi()));
-    expect(aiCalls()).toBe(3); // crisis screen + write + review
+    expect(aiCalls()).toBe(2); // write + review (the safety check is never logged)
   });
 
   it('marks celebration days', async () => {
@@ -191,21 +229,12 @@ describe('daily-prayer function', () => {
       }
     });
 
-    it('shows support when an unlocked entry shows crisis signs', async () => {
+    it('journal entries are not screened again here (each had its own safety check when saved)', async () => {
       const m = memoryStore({ personalization: true, journal: [{ body: 'Some nights I want to die' }] });
       const ai = fakeAi();
       const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['fear'] }), deps(m.store, ai))).json();
-      expect(body).toEqual({ status: 'crisis' });
-      expect(ai.themes).not.toHaveBeenCalled();
-      expect(ai.write).not.toHaveBeenCalled();
-    });
-
-    it('shows support when the theme reader notices crisis signs', async () => {
-      const m = memoryStore({ personalization: true, journal: [{ body: 'I am not sure I can keep going like this' }] });
-      const ai = fakeAi({ themes: vi.fn(async () => ({ themes: [], crisis: true })) });
-      const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['fear'] }), deps(m.store, ai))).json();
-      expect(body.status).toBe('crisis');
-      expect(ai.write).not.toHaveBeenCalled();
+      expect(body.status).toBe('ok');
+      expect(ai.safety).not.toHaveBeenCalled();
     });
 
     it('still writes the prayer if the theme reader is unavailable', async () => {
@@ -266,9 +295,10 @@ describe('daily-prayer function', () => {
       expect(again.prayer.id).toBe(first.prayer.id);
     });
 
-    it('checks for crisis before the paywall', async () => {
+    it('runs the safety check before the paywall', async () => {
       const { store } = memoryStore({ priorPrayers: 10 });
-      const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['fear'], note: 'I want to die' }), deps(store, fakeAi()))).json();
+      const ai = fakeAi({ safety: vi.fn(async (): Promise<0 | 1 | 2> => 2) });
+      const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['fear'], note: 'I want to die' }), deps(store, ai))).json();
       expect(body.status).toBe('crisis');
     });
   });

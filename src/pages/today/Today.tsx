@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Choice, ChoiceGroup, TextField } from '../../components';
 import { useAuth } from '../../auth/AuthProvider';
 import { CATEGORIES, GROUP_TITLES, type CategoryGroup } from '../../data/categories';
@@ -8,6 +8,10 @@ import { localDate } from '../../lib/dates';
 import { fetchPrayerFor, requestPrayer, type Prayer } from '../../lib/prayer';
 import { PrayerCard } from './PrayerCard';
 import { fetchMembership, freeLeft, isMember, type Membership } from '../../lib/membership';
+import type { ReturnState, SupportState } from '../../lib/safety';
+
+/** Her choices while she is on the support screen, so "I'm safe, take me back" can continue. */
+const PENDING_KEY = 'scepter.pendingPrayer';
 
 type Phase = 'loading' | 'ask' | 'praying' | 'done';
 
@@ -15,6 +19,7 @@ type Phase = 'loading' | 'ask' | 'praying' | 'done';
 export function Today() {
   const { client, session, profile } = useAuth();
   const navigate = useNavigate();
+  const safeReturn = Boolean((useLocation().state as Partial<ReturnState> | null)?.safeReturn);
   const date = useMemo(() => localDate(), []);
   const [phase, setPhase] = useState<Phase>('loading');
   const [prayer, setPrayer] = useState<Prayer | null>(null);
@@ -39,15 +44,39 @@ export function Today() {
     };
   }, [client, session, date]);
 
-  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
-  const celebration = picked.some((id) => CATEGORIES.find((c) => c.id === id)?.group === 'celebrating');
+  // Back from the support screen ("I'm safe, take me back"): continue to her prayer, without the
+  // sentence that brought up the support screen, so it isn't shown again for the same words.
+  useEffect(() => {
+    if (!safeReturn || phase !== 'ask') return;
+    let pending: { date?: string; categories?: string[] } | null = null;
+    try {
+      pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) ?? 'null');
+      sessionStorage.removeItem(PENDING_KEY);
+    } catch {
+      /* nothing pending */
+    }
+    if (pending?.date === date && Array.isArray(pending.categories)) pray(pending.categories, '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [safeReturn, phase]);
 
-  async function pray() {
+  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
+
+  async function pray(categories = picked, words = note) {
     if (!client || !session) return;
     setPhase('praying');
-    const result = await requestPrayer(client, { userId: session.user.id, categories: picked, note, date, celebration });
+    const isCelebration = categories.some((id) => CATEGORIES.find((c) => c.id === id)?.group === 'celebrating');
+    const result = await requestPrayer(client, { userId: session.user.id, categories, note: words, date, celebration: isCelebration });
     if (result.status === 'crisis') {
-      navigate('/support', { state: { fromCrisis: true } });
+      // Level 2: pause for the support screen. Her sentence is not kept.
+      try {
+        sessionStorage.setItem(PENDING_KEY, JSON.stringify({ date, categories }));
+      } catch {
+        /* she can simply pray again */
+      }
+      setNote('');
+      setPhase('ask');
+      const state: SupportState = { fromCrisis: true, returnTo: '/' };
+      navigate('/support', { state });
       return;
     }
     if (result.status === 'paywall') {

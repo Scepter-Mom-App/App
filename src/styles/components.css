@@ -429,3 +429,11 @@
   min-height: 44px;
   padding: 10px 16px;
 }
+
+/* Level 1: one quiet line at the end, easy to scroll past */
+.support-line {
+  margin-top: 1.5rem;
+}
+.support-line a {
+  color: inherit;
+}

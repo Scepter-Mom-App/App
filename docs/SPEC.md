@@ -406,3 +406,8 @@ At sign-up: "Scepter is for adults 18 and older." with a required "I'm 18 or old
 - 2026-12-02 — Barbara: Safety and legal non-negotiables (safety check on every entry, health data
   consent, 18+, AI disclosure). Locked entries now get the safety check (replaces "locked entries never
   leave the database"). Point 4 onward was cut off; to be completed.
+- 2026-12-02 — Barbara: (1) the footer line "In crisis? Call or text 988" and the official name
+  "988 Suicide & Crisis Lifeline" are exceptions; the "never use the word crisis" rule applies only to
+  messages about her (support screens, recaps, prayers). (2) She may write more than one journal entry
+  per day; the weekly recap counts days she showed up, not entries. (3) Confirmed: locked entries appear
+  in her own search, are never used for personalization, prompts or recaps, and DO get the safety check.

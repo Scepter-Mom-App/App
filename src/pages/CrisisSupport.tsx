@@ -1,17 +1,31 @@
 import { useEffect, useRef } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { CRISIS_RESOURCES } from '../data/crisisResources';
+import { useAuth } from '../auth/AuthProvider';
+import type { ReturnState, SupportState } from '../lib/safety';
 
 /**
- * The calm support screen. Shown when crisis signs are detected (Milestone 3)
- * and always reachable from the footer. No AI here, ever: only real people.
+ * The calm support screen. Shown for CRISIS CALIBRATION Level 2 (real risk) and always reachable
+ * from the footer. No AI here, ever: only real people. "I'm safe, take me back" returns her to
+ * where she was, with no follow-up.
  */
 export function CrisisSupport() {
-  const fromCrisis = Boolean((useLocation().state as { fromCrisis?: boolean } | null)?.fromCrisis);
+  const state = useLocation().state as Partial<SupportState> | null;
+  const fromCrisis = Boolean(state?.fromCrisis);
+  const returnTo = typeof state?.returnTo === 'string' && state.returnTo.startsWith('/') ? state.returnTo : '/';
+  const navigate = useNavigate();
+  const { client } = useAuth();
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const counted = useRef(false);
   useEffect(() => {
     titleRef.current?.focus({ preventScroll: true });
   }, []);
+  // Anonymous monthly count of Level 2 screens shown (no user id, no text), for state reporting.
+  useEffect(() => {
+    if (!fromCrisis || !client || counted.current) return;
+    counted.current = true;
+    Promise.resolve(client.rpc('record_support_shown')).catch(() => {});
+  }, [fromCrisis, client]);
 
   return (
     <div className="support">
@@ -19,7 +33,7 @@ export function CrisisSupport() {
         You don’t have to carry this alone.
       </h1>
       {fromCrisis ? (
-        <p className="support__intro">Thank you for telling us. What you wrote matters, and so do you. Before we pray, please reach out to someone who can help right now.</p>
+        <p className="support__intro">Thank you for telling us. What you wrote matters, and so do you. Please reach out to someone who can help right now.</p>
       ) : null}
       <p className="support__lede">
         Real people are ready to help right now, any hour of the day or night. It’s free and confidential.
@@ -45,9 +59,22 @@ export function CrisisSupport() {
       </ul>
 
       <p className="support__back">
-        <Link to="/" className="btn btn--quiet">
-          Return to Scepter
-        </Link>
+        {fromCrisis ? (
+          <button
+            type="button"
+            className="btn btn--secondary btn--block"
+            onClick={() => {
+              const back: ReturnState = { safeReturn: true };
+              navigate(returnTo, { replace: true, state: back });
+            }}
+          >
+            I’m safe, take me back
+          </button>
+        ) : (
+          <Link to="/" className="btn btn--quiet">
+            Return to Scepter
+          </Link>
+        )}
       </p>
     </div>
   );

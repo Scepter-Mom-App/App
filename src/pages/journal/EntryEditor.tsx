@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Button, Choice, TextField } from '../../components';
 import { useAuth } from '../../auth/AuthProvider';
 import { useDictation } from '../../lib/dictation';
 import { createEntry, updateEntry, type Entry } from '../../lib/journal';
-import { detectCrisis } from '../../../supabase/functions/_shared/crisis.ts';
+import { checkText, type SupportState } from '../../lib/safety';
+import { SupportLine } from '../../components/SupportLine';
 
 type Props = {
   date: string;
@@ -18,10 +19,12 @@ type Props = {
 export function EntryEditor({ date, prompt, verseRef, entry, onSaved }: Props) {
   const { client, session, profile } = useAuth();
   const navigate = useNavigate();
+  const here = useLocation().pathname;
   const [body, setBody] = useState(entry?.body ?? '');
   const [locked, setLocked] = useState(entry?.locked ?? false);
   const [status, setStatus] = useState('');
   const [busy, setBusy] = useState(false);
+  const [quietLineFor, setQuietLineFor] = useState<string | null>(null);
   const dictation = useDictation((t) => setBody((b) => (b && !/\s$/.test(b) ? `${b} ${t}` : `${b}${t}`)));
   const personalization = Boolean(profile?.personalization_enabled);
 
@@ -36,9 +39,26 @@ export function EntryEditor({ date, prompt, verseRef, entry, onSaved }: Props) {
         : await createEntry(client, session.user.id, { entry_date: date, prompt, verse_ref: verseRef, body, locked });
       onSaved(saved);
       setStatus('Saved.');
-      // Spec: journal entries are checked for crisis signs only when personalization is on
-      // and the entry is unlocked. The entry is saved first; then she is offered support.
-      if (personalization && !locked && detectCrisis(body)) navigate('/support', { state: { fromCrisis: true } });
+      // The safety-only check, on EVERY entry: locked or not, personalization on or off
+      // (SAFETY AND LEGAL 1). Her entry is saved first; only the level is stored with it.
+      if (!entry || entry.body !== body || entry.safety_level == null) {
+        const previous = entry?.safety_level ?? null;
+        const level = await checkText(client, body);
+        let checked = saved;
+        try {
+          checked = await updateEntry(client, saved.id, { safety_level: level });
+          onSaved(checked);
+        } catch {
+          /* the level just isn't remembered; the entry itself is saved */
+        }
+        if (level === 2 && previous !== 2) {
+          // Level 2: the support screen, once per entry. "I'm safe, take me back" returns here.
+          const state: SupportState = { fromCrisis: true, returnTo: here };
+          navigate('/support', { state });
+        } else if (level === 1) {
+          setQuietLineFor(checked.id);
+        }
+      }
     } catch {
       setStatus('That didn’t save. Please check your connection and try again.');
     } finally {
@@ -68,7 +88,11 @@ export function EntryEditor({ date, prompt, verseRef, entry, onSaved }: Props) {
       <div className="choice-group__list">
         <Choice
           label="Lock this entry"
-          hint={personalization ? 'A locked entry is never used to shape your prayers.' : 'Personalization is off, so no entry is used to shape your prayers.'}
+          hint={
+            personalization
+              ? 'A locked entry is never used to shape your prayers. Every entry, locked or not, gets a private safety check that only looks for signs you may be in danger.'
+              : 'Personalization is off, so no entry is used to shape your prayers. Every entry, locked or not, gets a private safety check that only looks for signs you may be in danger.'
+          }
           selected={locked}
           onToggle={() => setLocked((l) => !l)}
         />
@@ -79,6 +103,7 @@ export function EntryEditor({ date, prompt, verseRef, entry, onSaved }: Props) {
       <p className="fine" role="status" aria-live="polite">
         {status}
       </p>
+      {quietLineFor ? <SupportLine itemId={`entry:${quietLineFor}`} /> : null}
     </form>
   );
 }

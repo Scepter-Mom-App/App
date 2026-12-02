@@ -346,9 +346,9 @@ run('server permissions (what the daily-prayer function does)', () => {
       await client.query("select count(*) from public.ai_calls where user_id = $1 and created_at >= now() - interval '1 day'", [A]);
       await client.query("insert into public.ai_calls (user_id, kind) values ($1, 'prayer'), ($1, 'check'), ($1, 'themes')", [A]);
       const r = await client.query(
-        `insert into public.prayers (user_id, prayer_date, categories, verse_category, verse_ref, prayer, step, source, celebration)
-         values ($1, '2026-12-01', '{fear}', 'fear', 'Psalm 56:3-4', $2, 'Breathe slowly.', 'ai', false)
-         returning id, prayer_date, saved, rating, highlights, answered_at`,
+        `insert into public.prayers (user_id, prayer_date, categories, verse_category, verse_ref, prayer, step, source, celebration, safety_level)
+         values ($1, '2026-12-01', '{fear}', 'fear', 'Psalm 56:3-4', $2, 'Breathe slowly.', 'ai', false, 1)
+         returning id, prayer_date, saved, rating, highlights, answered_at, safety_level`,
         [A, 'Lord, ' + 'you are near. '.repeat(10) + 'Amen.'],
       );
       expect(r.rowCount).toBe(1);
@@ -453,5 +453,54 @@ describe('database and app agree', () => {
     const block = sql.match(/heart_categories <@ array\[([\s\S]*?)\]/)![1];
     const ids = [...block.matchAll(/'([^']+)'/g)].map((m) => m[1]);
     expect(ids.sort()).toEqual(CATEGORIES.map((c) => c.id).sort());
+  });
+});
+
+run('the safety-only check (SAFETY AND LEGAL 1)', () => {
+  const client = new pg.Client({ connectionString: DATABASE_URL });
+  beforeAll(async () => {
+    await client.connect();
+  });
+  afterAll(async () => {
+    await client.end();
+  });
+  beforeEach(async () => {
+    await resetDatabase(client);
+    await createUser(client, A, 'a@example.com');
+    await createUser(client, B, 'b@example.com');
+    await client.query("insert into public.subscriptions (user_id, status, plan) values ($1, 'active', 'yearly'), ($2, 'active', 'yearly')", [A, B]);
+  });
+
+  it('she can store the level on her own entries (new and locked ones too), never on someone else’s', async () => {
+    await client.query("insert into public.journal_entries (user_id, entry_date, body) values ($1, '2026-12-01', 'B words')", [B]);
+    await asUser(client, A, async () => {
+      await client.query("insert into public.journal_entries (user_id, entry_date, body, locked, safety_level) values ($1, '2026-12-01', 'words', true, 2)", [A]);
+      const r = await client.query("update public.journal_entries set safety_level = 1 where entry_date = '2026-12-01' returning user_id, safety_level");
+      expect(r.rows).toEqual([{ user_id: A, safety_level: 1 }]);
+    });
+  });
+
+  it('only levels 0, 1 and 2 exist', async () => {
+    await expect(
+      asUser(client, A, () => client.query("insert into public.journal_entries (user_id, entry_date, body, safety_level) values ($1, '2026-12-01', 'x', 3)", [A])),
+    ).rejects.toThrow(/check constraint/);
+  });
+
+  it('the AI usage log no longer records safety checks', async () => {
+    await expect(client.query("insert into public.ai_calls (user_id, kind) values ($1, 'crisis')", [A])).rejects.toThrow(/check constraint/);
+  });
+
+  it('counts support screens anonymously: no user id, no text, and nobody can read the count', async () => {
+    await asUser(client, A, () => client.query('select public.record_support_shown()')); // allowed (rolled back by the helper)
+    await client.query('select public.record_support_shown()');
+    await client.query('select public.record_support_shown()');
+    const cols = (await client.query("select column_name from information_schema.columns where table_schema = 'public' and table_name = 'support_screen_counts' order by 1")).rows.map((r) => r.column_name);
+    expect(cols).toEqual(['month', 'shown']);
+    const rows = (await client.query('select shown from public.support_screen_counts')).rows;
+    expect(rows).toEqual([{ shown: 2 }]);
+    await expect(asUser(client, A, () => client.query('select * from public.support_screen_counts'))).rejects.toThrow(/permission denied/);
+    await expect(asUser(client, A, () => client.query('update public.support_screen_counts set shown = 0'))).rejects.toThrow(/permission denied/);
+    await expect(asServer(client, () => client.query('select * from public.support_screen_counts'))).rejects.toThrow(/permission denied/);
+    await expect(asUser(client, null, () => client.query('select public.record_support_shown()'))).rejects.toThrow(/permission denied/);
   });
 });
