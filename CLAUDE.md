@@ -59,8 +59,9 @@ every screen must work one-handed and load fast.
 
 ## Non-negotiables
 
-- **Her journal is sacred.** RLS on everything. Locked entries never leave the database (never
-  sent to AI). No analytics on journal content. Admin cannot read journal text.
+- **Her journal is sacred.** RLS on everything. Locked entries are never used for personalization,
+  prompts or recaps (they DO get the safety-only check; see SAFETY AND LEGAL). No analytics on journal
+  content. Admin cannot read journal text.
 - **Never store audio.** Voice-to-text transcribes only.
 - **No secrets in the repo.** `.env` files are gitignored; Supabase/Stripe/Anthropic secrets live
   in their dashboards. Only public keys (Supabase anon key, Stripe publishable key, VAPID public
@@ -217,8 +218,9 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
   - Unsure 0 vs 1 → 0. Unsure 1 vs 2 → 1, unless she mentions harming herself or others, or danger.
   - Never show her the words "crisis", "concerning", "flagged" or "detected".
   - Test set of ≥40 phrases (≥25 L0, ≥8 L1, ≥7 L2) must all pass before launch; L0 never triggers a screen.
-- **Lock rule (changed 2026-12-02):** a locked entry is included in HER OWN search, but never reaches
-  the AI: not personalization, not My Story prompts, not the weekly recap.
+- **Lock rule (changed 2026-12-02, replaces "locked entries never leave the database"):** locked
+  entries are never used for personalization, My Story prompts or recaps. They ARE included in her own
+  search and DO get the safety-only check, which she is told about clearly.
 - **AI never quotes her journal**, never names people or specifics she wrote; themes only, and only
   with personalization on. Journal prompts are questions (one sentence, <25 words), never advice,
   no "should"; they pass the second check, else the library prompt is used as written.
@@ -227,4 +229,20 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
   personalization on (otherwise her chosen categories). Support card only after a Level 2 that week.
 - **Search** runs only on her own rows via RLS; terms are never logged, sent to AI or analysed.
   Former members can still search and read.
-- Pending: the rest of this section (consent and age screens, legal pages) awaits Barbara's text.
+- **Safety check on every submitted text** (journal, prayer sentence, Ask for Wisdom, everything;
+  locked or not; personalization on or off). Only job: choose Level 0/1/2. Result never used for
+  prayers, prompts, recaps, personalization, analytics or marketing. Two stages: (a) server-side
+  risk-word screen; most text never goes further; (b) only matches go to `AI_MODEL_CHECK` to decide
+  the level by meaning. Store ONLY the level per entry and an anonymous monthly Level 2 count (no
+  user id, no text). Never store or log the text. Tests: L2 in a locked, non-personalized entry still
+  shows the support screen; L0 never does; no text stored or logged.
+- **Health data consent** (onboarding, before her first typed text): plain-words screen (what, why,
+  safety check, never sold, processors Supabase + Anthropic, delete anytime), unchecked "I agree"
+  checkbox separate from Terms. Without it: no journal and no typed prayer sentence, but categories
+  and prayers still work. Withdraw in Settings (offers deleting journal + typed content). Store
+  consent date + policy version.
+- **18+:** at sign-up, required "I'm 18 or older" checkbox; if not, stop kindly, create no account.
+- **AI disclosure:** every AI-written prayer, prompt, wisdom answer and recap shows "Written with AI,
+  grounded in Scripture." (grey fine print). Onboarding says once that prayers are written with AI and
+  Scepter is not a person (rest of point 4 and anything after it: awaiting Barbara's text).
+- Not reviewed by a lawyer yet; Barbara will before launch. Build so it's ready for that review.

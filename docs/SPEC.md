@@ -160,8 +160,7 @@ After Milestone 10, give me a pre-launch checklist: switching Stripe to live mod
 
 > Barbara, 2026-12-02, saved word for word. This replaces any earlier journal update and the
 > brief's "gentle prompt tied to today's verse" journal description (Features → 3).
-> The SAFETY AND LEGAL section this update refers to was not included in the message; it will be
-> added here when Barbara sends it.
+> The SAFETY AND LEGAL section it refers to follows in the next update.
 
 ====================================================================
 THE DAILY ENTRY: "COME BOLDLY" IN FOUR MOVEMENTS
@@ -328,6 +327,41 @@ Something else
 
 ---
 
+## Update — 2026-12-02: Safety and legal (new non-negotiables)
+
+> Barbara, 2026-12-02, saved word for word. The message was cut off partway through point 4; the
+> rest will be added when Barbara sends it.
+
+SAFETY AND LEGAL (new non-negotiables; add to docs/SPEC.md and CLAUDE.md)
+
+I'm not working with a lawyer yet; I'll have these reviewed before launch. Build them so the app is ready for that review. Build the safety check with Milestone 3 or 4, the consent and age screens in onboarding, and the pages in Milestone 10. If something affects work already done (onboarding, the support screen), tell me and update it.
+
+1. SAFETY CHECK ON EVERY ENTRY
+Every piece of text she submits (journal entries, the prayer sentence, Ask for Wisdom, everything) gets a safety-only check, whether personalization is on or off, and whether the entry is locked or not. This closes the gap where a mom in real danger writes in a locked or non-personalized entry and nothing happens.
+- Purpose limit: the safety check's only job is choosing Level 0, 1 or 2 under CRISIS CALIBRATION. Its result is never used for prayers, prompts, recaps, personalization, analytics or marketing.
+- Two stages, to keep her words private:
+  a) A server-side screen runs first, using a broad list of risk words and phrases (suicide, self-harm, wanting to die, not waking up, plans or means, abuse, being hurt or threatened, and common variations). Most entries never match and are never sent to the AI for this check.
+  b) Only entries that match go to the AI safety model, which decides the level by meaning, using the CRISIS CALIBRATION rules and the 40-phrase test set.
+- Nothing is stored about the check except: the level for that entry (so the same entry doesn't trigger twice), and an anonymous monthly count of Level 2 support screens shown (no user IDs, no text), for reporting if a state requires it.
+- Updated locked-entry rule (replaces "locked entries never leave the database"): locked entries are never used for personalization, prompts or recaps. They do get the safety check, which she is told about clearly.
+- Tests: a Level 2 phrase in a locked entry with personalization off still shows the support screen; Level 0 phrases never do; no entry text is stored or logged by the safety check.
+
+2. HEALTH DATA CONSENT (onboarding)
+Journal and prayer content about stress, anxiety or mental health may count as health data under state privacy laws (for example, Washington's My Health My Data Act). Add one onboarding screen, before her first journal entry or prayer sentence:
+- Plain words: what we collect (her journal, prayer choices and sentences), why (to write her prayers and keep her journal), that a safety check reads entries only to show help if she may be in danger, that we never sell her data, who processes it (Supabase for storage, Anthropic for AI), and that she can delete everything anytime.
+- A clear "I agree" checkbox that is not pre-checked, separate from the Terms. She can't journal or type into prayers without it, but she can still tap categories and receive prayers.
+- She can withdraw consent in Settings, which offers deletion of her journal and typed content.
+- Store the consent date and policy version.
+
+3. AGE 18+
+At sign-up: "Scepter is for adults 18 and older." with a required "I'm 18 or older" checkbox. If she says no, kindly stop and don't create the account.
+
+4. AI DISCLOSURE
+- Every AI-written prayer, prompt, wisdom answer and recap shows a small, quiet note: "Written with AI, grounded in Scripture." (grey, fine print).
+- Onboarding says once, plainly, that prayers are written with AI and that Scepter is not a person, a counsel [message cut off here]
+
+---
+
 ## Change log
 
 - 2026-12-01 — Spec saved from the founder's original brief.
@@ -369,3 +403,6 @@ Something else
 - 2026-12-02 — Barbara: new journal design (four movements, Today / My Story / Free write, prompt
   library), "Your week with God" Sunday look-back, three-level crisis calibration, and journal search.
   Saved in full above; replaces the "gentle prompt tied to today's verse" journal description.
+- 2026-12-02 — Barbara: Safety and legal non-negotiables (safety check on every entry, health data
+  consent, 18+, AI disclosure). Locked entries now get the safety check (replaces "locked entries never
+  leave the database"). Point 4 onward was cut off; to be completed.
