@@ -76,12 +76,19 @@ export function describeMembership(m: Membership): string {
   }
 }
 
+/** Founding-member places left (null if it couldn't be checked: the server still enforces the limit). */
+export async function fetchFoundingSpotsLeft(client: SupabaseClient): Promise<number | null> {
+  const { data, error } = await client.rpc('founding_spots_left');
+  return error ? null : Number(data ?? 0);
+}
+
 async function billing(client: SupabaseClient, body: object): Promise<string> {
   const { data, error } = await client.functions.invoke<{ url?: string; error?: string }>('billing', { body });
   if (error) {
     const ctx = (error as { context?: Response }).context;
     if (ctx?.status === 503) throw new Error('Payments aren’t set up yet.');
     if (ctx?.status === 409) throw new Error('You’re already a member.');
+    if (ctx?.status === 410) throw new Error('All 500 founding places have been taken. Please choose another plan.');
     throw new Error('We couldn’t reach payments just now. Please try again.');
   }
   if (!data?.url) throw new Error('We couldn’t reach payments just now. Please try again.');

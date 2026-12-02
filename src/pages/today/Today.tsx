@@ -113,11 +113,6 @@ export function Today() {
         <Link to="/membership" className="btn btn--primary btn--block">
           See membership
         </Link>
-        <p className="today__links">
-          <Link to="/journal" className="btn btn--quiet">
-            Go to my journal
-          </Link>
-        </p>
       </div>
     );
   }

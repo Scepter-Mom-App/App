@@ -44,10 +44,13 @@ export const PLANS: Record<PlanId, Plan> = {
     amountCents: 3000,
     interval: 'year',
     trialDays: 7,
-    available: true, // Set to false to close the founding offer.
-    note: 'Locked in at this price for as long as you stay a member.',
+    available: true, // Set to false to close the founding offer early. It also closes by itself after FOUNDING_LIMIT.
+    note: 'For our first 500 members. Locked in at this price for as long as you stay a member.',
   },
 };
+
+/** The founding offer closes automatically after this many founding members (Barbara, 2026-12-02). */
+export const FOUNDING_LIMIT = 500;
 
 /** Daily prayers anyone can receive before becoming a member. */
 export const FREE_PRAYERS = 3;
@@ -57,8 +60,9 @@ export const YEARLY_MAX_CENTS = 4900;
 
 export const PLAN_ORDER: PlanId[] = ['founding', 'yearly', 'monthly'];
 
-export function availablePlans(): Plan[] {
-  return PLAN_ORDER.map((id) => PLANS[id]).filter((p) => p.available);
+/** Plans offered now. Pass how many founding places remain (null if unknown: assume open). */
+export function availablePlans(foundingSpotsLeft: number | null = null): Plan[] {
+  return PLAN_ORDER.map((id) => PLANS[id]).filter((p) => p.available && !(p.id === 'founding' && foundingSpotsLeft !== null && foundingSpotsLeft <= 0));
 }
 
 export function isPlanId(x: unknown): x is PlanId {

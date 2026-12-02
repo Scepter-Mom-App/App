@@ -25,6 +25,8 @@ export type BillingStore = {
   getSubscription(userId: string): Promise<SubscriptionRow | null>;
   /** Insert or update by user_id. */
   saveSubscription(row: Partial<SubscriptionRow> & { user_id: string }): Promise<void>;
+  /** Founding places left (founding_spots_left() in the database). */
+  foundingSpotsLeft(): Promise<number>;
 };
 
 type StripeLike = Pick<Stripe, 'customers' | 'checkout' | 'billingPortal' | 'subscriptions' | 'webhooks'>;
@@ -91,6 +93,7 @@ export function checkoutParams(opts: {
 export function supabaseBillingStore(admin: {
   auth: { getUser(token: string): Promise<{ data: { user: { id: string; email?: string | null } | null }; error: unknown }> };
   from(table: string): any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  rpc(fn: string): PromiseLike<{ data: unknown; error: unknown }>;
 }): BillingStore {
   return {
     async userFromToken(token) {
@@ -105,6 +108,11 @@ export function supabaseBillingStore(admin: {
     async saveSubscription(row) {
       const { error } = await admin.from('subscriptions').upsert(row, { onConflict: 'user_id' });
       if (error) throw error;
+    },
+    async foundingSpotsLeft() {
+      const { data, error } = await admin.rpc('founding_spots_left');
+      if (error) throw error;
+      return Number(data ?? 0);
     },
   };
 }
@@ -142,6 +150,7 @@ export async function handleBilling(
 
   if (body.action === 'checkout') {
     if (!isPlanId(body.plan) || !PLANS[body.plan].available) return json(400, { error: 'plan' }, cors);
+    if (body.plan === 'founding' && (await deps.store.foundingSpotsLeft()) <= 0) return json(410, { error: 'founding closed' }, cors);
     if (existing && hasAccess(existing.status)) return json(409, { error: 'already a member' }, cors);
 
     let customerId = existing?.stripe_customer_id ?? null;

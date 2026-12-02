@@ -7,6 +7,7 @@ import { longDate } from '../../lib/dates';
 import { deleteEntry, fetchEntry, updateEntry, type Entry } from '../../lib/journal';
 import type { Range } from '../../lib/highlights';
 import { EntryEditor } from './EntryEditor';
+import { fetchMembership, isMember } from '../../lib/membership';
 
 /** One past entry: read, highlight, lock, mark answered, edit or delete. */
 export function EntryPage() {
@@ -19,10 +20,12 @@ export function EntryPage() {
   const [note, setNote] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [status, setStatus] = useState('');
+  const [member, setMember] = useState(true);
 
   useEffect(() => {
     if (!client || !session) return;
     fetchEntry(client, session.user.id, date).then(setEntry, () => setEntry(null));
+    fetchMembership(client, session.user.id).then((m) => setMember(isMember(m)), () => {});
   }, [client, session, date]);
 
   if (!client || (ready && !session)) return <Navigate to="/" replace />;
@@ -72,9 +75,13 @@ export function EntryPage() {
             className="journal__body"
             text={entry.body}
             highlights={entry.highlights as Range[]}
-            onChange={(h) => patch({ highlights: h }, 'Highlight saved.')}
+            onChange={member ? (h) => patch({ highlights: h }, 'Highlight saved.') : undefined}
           />
-          <p className="fine">Select words, then tap “Highlight.”</p>
+          {member ? (
+            <p className="fine">Select words, then tap “Highlight.”</p>
+          ) : (
+            <p className="fine">Your membership has ended, so this entry is read only. You can still delete it.</p>
+          )}
         </>
       )}
 
@@ -82,9 +89,11 @@ export function EntryPage() {
         <div className="answered">
           <p className="answered__label">Answered · {new Date(entry.answered_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
           {entry.answered_note ? <p className="prayer">{entry.answered_note}</p> : null}
-          <Button variant="quiet" onClick={() => patch({ answered_at: null, answered_note: null }, 'No longer marked as answered.')}>
-            Unmark as answered
-          </Button>
+          {member ? (
+            <Button variant="quiet" onClick={() => patch({ answered_at: null, answered_note: null }, 'No longer marked as answered.')}>
+              Unmark as answered
+            </Button>
+          ) : null}
         </div>
       ) : answering ? (
         <form
@@ -100,7 +109,7 @@ export function EntryPage() {
         </form>
       ) : null}
 
-      {!editing ? (
+      {!editing && member ? (
         <div className="entry-actions">
           <Button variant="secondary" onClick={() => setEditing(true)}>
             Edit

@@ -8,6 +8,7 @@ import { addHighlight, normalize, removeHighlight, segments } from '../lib/highl
 import { JOURNAL_PROMPTS, promptFor } from '../data/journalPrompts';
 
 const ONBOARDED = { first_name: 'Ruth', onboarded_at: '2026-12-01T00:00:00Z' };
+const MEMBER = { status: 'active', plan: 'yearly' };
 const today = localDate();
 const prayerToday: PrayerRowFake = {
   id: 'p1',
@@ -42,13 +43,13 @@ afterEach(() => {
 
 describe('journal', () => {
   it('is one tap from the top of every screen once she is set up', async () => {
-    renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED }).client);
+    renderAt('/', fakeSupabase({ subscription: MEMBER, signedIn: true, profile: ONBOARDED }).client);
     expect(await screen.findByRole('link', { name: 'Journal' })).toHaveAttribute('href', '/journal');
   });
 
   it('offers a gentle prompt tied to today’s verse and saves the entry', async () => {
     const user = userEvent.setup();
-    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, prayers: [prayerToday] });
+    const fake = fakeSupabase({ subscription: MEMBER, signedIn: true, profile: ONBOARDED, prayers: [prayerToday] });
     renderAt('/journal', fake.client);
     const prompt = promptFor('fear', today);
     expect(JOURNAL_PROMPTS.fear).toContain(prompt);
@@ -75,7 +76,7 @@ describe('journal', () => {
 
   it('offers support after saving an unlocked entry with crisis signs, when personalization is on', async () => {
     const user = userEvent.setup();
-    renderAt('/journal', fakeSupabase({ signedIn: true, profile: { ...ONBOARDED, personalization_enabled: true } }).client);
+    renderAt('/journal', fakeSupabase({ subscription: MEMBER, signedIn: true, profile: { ...ONBOARDED, personalization_enabled: true } }).client);
     await user.type(await screen.findByRole('textbox'), 'I want to die');
     await user.click(screen.getByRole('button', { name: 'Save entry' }));
     expect(await screen.findByText(/Thank you for telling us/)).toBeInTheDocument();
@@ -83,7 +84,7 @@ describe('journal', () => {
 
   it('does not scan the entry when personalization is off (spec)', async () => {
     const user = userEvent.setup();
-    const fake = fakeSupabase({ signedIn: true, profile: { ...ONBOARDED, personalization_enabled: false } });
+    const fake = fakeSupabase({ subscription: MEMBER, signedIn: true, profile: { ...ONBOARDED, personalization_enabled: false } });
     renderAt('/journal', fake.client);
     await user.type(await screen.findByRole('textbox'), 'I want to die');
     await user.click(screen.getByRole('button', { name: 'Save entry' }));
@@ -93,7 +94,7 @@ describe('journal', () => {
 
   it('does not scan a locked entry', async () => {
     const user = userEvent.setup();
-    renderAt('/journal', fakeSupabase({ signedIn: true, profile: { ...ONBOARDED, personalization_enabled: true } }).client);
+    renderAt('/journal', fakeSupabase({ subscription: MEMBER, signedIn: true, profile: { ...ONBOARDED, personalization_enabled: true } }).client);
     await user.type(await screen.findByRole('textbox'), 'I want to die');
     await user.click(screen.getByRole('button', { name: /^Lock this entry/ }));
     await user.click(screen.getByRole('button', { name: 'Save entry' }));
@@ -122,7 +123,7 @@ describe('journal', () => {
     const getUserMedia = vi.fn();
     Object.defineProperty(navigator, 'mediaDevices', { value: { getUserMedia }, configurable: true });
 
-    renderAt('/journal', fakeSupabase({ signedIn: true, profile: ONBOARDED }).client);
+    renderAt('/journal', fakeSupabase({ subscription: MEMBER, signedIn: true, profile: ONBOARDED }).client);
     await user.click(await screen.findByRole('button', { name: 'Speak instead' }));
     expect(screen.getByText(/No audio is recorded/)).toBeInTheDocument();
     instance!.onresult({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: 'thank you for today' } }] });
@@ -146,7 +147,7 @@ describe('journal', () => {
 
   it('marks an entry answered with a note, and shows it under Answered prayers', async () => {
     const user = userEvent.setup();
-    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, journal: [entry()] });
+    const fake = fakeSupabase({ subscription: MEMBER, signedIn: true, profile: ONBOARDED, journal: [entry()] });
     renderAt('/journal/2026-11-20', fake.client);
     await user.click(await screen.findByRole('button', { name: 'Answered' }));
     await user.type(screen.getByLabelText('How was this prayer answered? (optional)'), 'I got the job!');
@@ -161,7 +162,7 @@ describe('journal', () => {
 
   it('locks and unlocks an entry', async () => {
     const user = userEvent.setup();
-    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, journal: [entry()] });
+    const fake = fakeSupabase({ subscription: MEMBER, signedIn: true, profile: ONBOARDED, journal: [entry()] });
     renderAt('/journal/2026-11-20', fake.client);
     await user.click(await screen.findByRole('button', { name: 'Lock' }));
     expect(fake.journalUpdate).toHaveBeenCalledWith({ locked: true });
@@ -170,7 +171,7 @@ describe('journal', () => {
 
   it('deletes an entry only after she confirms', async () => {
     const user = userEvent.setup();
-    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, journal: [entry()] });
+    const fake = fakeSupabase({ subscription: MEMBER, signedIn: true, profile: ONBOARDED, journal: [entry()] });
     renderAt('/journal/2026-11-20', fake.client);
     await user.click(await screen.findByRole('button', { name: 'Delete this entry' }));
     expect(fake.journalDelete).not.toHaveBeenCalled();
@@ -180,9 +181,43 @@ describe('journal', () => {
   });
 
   it('shows saved highlights', async () => {
-    renderAt('/journal/2026-11-20', fakeSupabase({ signedIn: true, profile: ONBOARDED, journal: [entry({ highlights: [[0, 6]] })] }).client);
+    renderAt('/journal/2026-11-20', fakeSupabase({ subscription: MEMBER, signedIn: true, profile: ONBOARDED, journal: [entry({ highlights: [[0, 6]] })] }).client);
     const mark = await screen.findByText('Prayed');
     expect(mark.tagName).toBe('MARK');
+  });
+});
+
+describe('journal and membership (Barbara, 2026-12-02)', () => {
+  it('is locked, with an invitation, for a mom who has not joined yet', async () => {
+    renderAt('/journal', fakeSupabase({ signedIn: true, profile: ONBOARDED }).client);
+    expect(await screen.findByText('Your journal is part of Scepter membership.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'See membership' })).toHaveAttribute('href', '/membership');
+    expect(screen.queryByRole('textbox')).toBeNull();
+  });
+
+  it('is fully open during a free trial', async () => {
+    renderAt('/journal', fakeSupabase({ signedIn: true, profile: ONBOARDED, subscription: { status: 'trialing', plan: 'yearly' } }).client);
+    expect(await screen.findByRole('button', { name: 'Save entry' })).toBeInTheDocument();
+  });
+
+  it('is read only after membership ends: entries listed, no writing', async () => {
+    renderAt('/journal', fakeSupabase({ signedIn: true, profile: ONBOARDED, subscription: { status: 'canceled' }, journal: [entry()] }).client);
+    expect(await screen.findByText(/Your membership has ended\. You can still read and delete your entries/)).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.getByText('Prayed for a new job.')).toBeInTheDocument();
+  });
+
+  it('an ended membership can still open and delete an entry, but not edit, lock or highlight it', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, subscription: { status: 'canceled' }, journal: [entry()] });
+    renderAt('/journal/2026-11-20', fake.client);
+    expect(await screen.findByText(/this entry is read only/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Lock' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Answered' })).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Delete this entry' }));
+    await user.click(screen.getByRole('button', { name: 'Delete entry' }));
+    expect(fake.journal).toHaveLength(0);
   });
 });
 

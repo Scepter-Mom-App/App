@@ -140,7 +140,7 @@ describe('daily prayer', () => {
 
   it('marks a daily prayer answered, and lists it with answered journal entries', async () => {
     const user = userEvent.setup();
-    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, prayers: [row()] });
+    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, prayers: [row()], subscription: { status: 'active', plan: 'yearly' } });
     renderAt('/', fake.client);
     await user.click(await screen.findByRole('button', { name: 'Answered' }));
     await user.type(screen.getByLabelText('How was this prayer answered? (optional)'), 'Got the job!');

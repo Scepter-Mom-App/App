@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Button, Choice } from '../components';
 import { useAuth } from '../auth/AuthProvider';
-import { describeMembership, fetchMembership, isMember, openPortal, startCheckout, type Membership as M } from '../lib/membership';
+import { describeMembership, fetchFoundingSpotsLeft, fetchMembership, isMember, openPortal, startCheckout, type Membership as M } from '../lib/membership';
 import { availablePlans, formatPrice, type PlanId } from '../../supabase/functions/_shared/plans.ts';
 
 const POLL_MS = 2000;
@@ -17,6 +17,7 @@ export function Membership() {
   const [params] = useSearchParams();
   const checkout = params.get('checkout'); // "success" | "cancelled" | null
   const [m, setM] = useState<M | null>(null);
+  const [foundingLeft, setFoundingLeft] = useState<number | null>(null);
   const [choice, setChoice] = useState<PlanId>(() => availablePlans()[0]?.id ?? 'yearly');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,6 +40,11 @@ export function Membership() {
       }
     };
     load();
+    fetchFoundingSpotsLeft(client).then((n) => {
+      if (cancelled) return;
+      setFoundingLeft(n);
+      if (n !== null && n <= 0) setChoice((c) => (c === 'founding' ? 'yearly' : c));
+    });
     return () => {
       cancelled = true;
     };
@@ -97,7 +103,7 @@ export function Membership() {
     );
   }
 
-  const plans = availablePlans();
+  const plans = availablePlans(foundingLeft);
   const trial = !m.hadTrial ? plans.find((p) => p.id === choice)?.trialDays ?? 0 : 0;
 
   return (
@@ -141,7 +147,7 @@ export function Membership() {
       <ul className="plain-list membership__promises fine">
         {trial > 0 ? <li>You won’t be charged during the {trial}-day free trial.</li> : null}
         <li>You can cancel anytime from Settings, and keep access until the end of what you’ve paid for.</li>
-        <li>Your journal is always yours. You can read and write in it whether or not you’re a member.</li>
+        <li>If your membership ever ends, you can still read and delete your journal entries.</li>
         <li>Payments are handled securely by Stripe. Scepter never sees your card number.</li>
       </ul>
       {error ? (
@@ -149,9 +155,6 @@ export function Membership() {
           {error}
         </p>
       ) : null}
-      <Link to="/journal" className="btn btn--quiet">
-        Go to my journal
-      </Link>
     </div>
   );
 }

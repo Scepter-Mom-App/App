@@ -47,6 +47,8 @@ export function fakeSupabase(
     subscription?: Record<string, unknown> | null;
     /** What the billing function returns (default: a Stripe URL), or an Error with a status. */
     billingResult?: unknown;
+    /** Founding places left (default 500). */
+    foundingSpotsLeft?: number;
   } = {},
 ) {
   const prayers: PrayerRowFake[] = opts.prayers ? [...opts.prayers] : [];
@@ -102,6 +104,7 @@ export function fakeSupabase(
       table === 'prayers' ? prayersTable : table === 'journal_entries' ? journalTable : table === 'subscriptions' ? subscriptionsTable : profilesTable,
     ),
     functions: { invoke },
+    rpc: vi.fn(async (fn: string) => (fn === 'founding_spots_left' ? { data: opts.foundingSpotsLeft ?? 500, error: null } : { data: null, error: { message: 'unknown' } })),
   };
 
   const profilesTable = {

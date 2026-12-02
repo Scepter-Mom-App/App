@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderAt } from './renderApp';
 import { fakeSupabase, type PrayerRowFake } from './fakeSupabase';
@@ -36,11 +36,10 @@ describe('free prayers and the paywall', () => {
     expect(await screen.findByText('2 free prayers left before membership.')).toBeInTheDocument();
   });
 
-  it('invites her to membership once her free prayers are used, without blocking her journal', async () => {
+  it('invites her to membership once her free prayers are used', async () => {
     renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED, prayers: [oldPrayer(1), oldPrayer(2), oldPrayer(3)] }).client);
     expect(await screen.findByText('You’ve received your free prayers.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'See membership' })).toHaveAttribute('href', '/membership');
-    expect(screen.getByRole('link', { name: 'Go to my journal' })).toBeInTheDocument();
   });
 
   it('goes to membership when the service says the free prayers are used', async () => {
@@ -65,6 +64,13 @@ describe('membership page (honest paywall)', () => {
     expect(screen.getByRole('button', { name: /Monthly · \$4\.99 a month/ })).toBeInTheDocument();
   });
 
+  it('says founding pricing is for the first 500 members, and hides it once they have joined', async () => {
+    renderAt('/membership', fakeSupabase({ signedIn: true, profile: ONBOARDED, foundingSpotsLeft: 0 }).client);
+    await screen.findByRole('button', { name: /Yearly/ });
+    await waitFor(() => expect(screen.queryByRole('button', { name: /Founding/ })).toBeNull());
+    expect(PLANS.founding.note).toMatch(/first 500 members/);
+  });
+
   it('hides the founding offer when it is switched off', async () => {
     PLANS.founding.available = false;
     renderAt('/membership', fakeSupabase({ signedIn: true, profile: ONBOARDED }).client);
@@ -72,11 +78,11 @@ describe('membership page (honest paywall)', () => {
     expect(screen.queryByRole('button', { name: /Founding/ })).toBeNull();
   });
 
-  it('is honest: trial, easy cancel, journal always hers, no countdowns', async () => {
+  it('is honest: trial, easy cancel, journal kept, no countdowns', async () => {
     renderAt('/membership', fakeSupabase({ signedIn: true, profile: ONBOARDED }).client);
     expect(await screen.findByText('You won’t be charged during the 7-day free trial.')).toBeInTheDocument();
     expect(screen.getByText(/cancel anytime from Settings/)).toBeInTheDocument();
-    expect(screen.getByText(/Your journal is always yours/)).toBeInTheDocument();
+    expect(screen.getByText(/you can still read and delete your journal entries/)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/hurry|only \d+ left|expires in|limited time|last chance/i);
   });
 

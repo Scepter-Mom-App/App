@@ -10,6 +10,7 @@ import library from '../../data/verse-library.json';
 import versesFile from '../../data/verses.json';
 import { lookup } from '../../../supabase/functions/_shared/scripture.ts';
 import { EntryEditor } from './EntryEditor';
+import { fetchMembership, isMember } from '../../lib/membership';
 
 const somethingElse = library.categories['something-else'].refs;
 
@@ -27,12 +28,19 @@ export function Journal() {
   const [verse, setVerse] = useState<{ ref: string; category: string }>(() => ({ ref: verseForDay(date), category: 'something-else' }));
   const [past, setPast] = useState<Entry[]>([]);
   const [loadError, setLoadError] = useState(false);
+  const [member, setMember] = useState<boolean | null>(null);
 
   useEffect(() => {
     if (!client || !session) return;
     const uid = session.user.id;
-    Promise.all([fetchEntry(client, uid, date), fetchPrayerFor(client, uid, date).catch(() => null), listEntries(client, uid)])
-      .then(([e, p, all]) => {
+    Promise.all([
+      fetchEntry(client, uid, date),
+      fetchPrayerFor(client, uid, date).catch(() => null),
+      listEntries(client, uid),
+      fetchMembership(client, uid),
+    ])
+      .then(([e, p, all, m]) => {
+        setMember(isMember(m));
         setEntry(e);
         if (e?.verse_ref) setVerse({ ref: e.verse_ref, category: p?.verse_category ?? 'something-else' });
         else if (p) setVerse({ ref: p.verse_ref, category: p.verse_category });
@@ -44,6 +52,28 @@ export function Journal() {
 
   if (!client || (ready && !session)) return <Navigate to="/" replace />;
 
+  // Not a member and nothing written yet: the journal is part of membership.
+  if (loaded && member === false && past.length === 0) {
+    return (
+      <div className="journal stack">
+        <p className="marker">
+          <i>Journal</i>
+        </p>
+        <h1 className="h-serif">A private place to write.</h1>
+        <div className="bar" aria-hidden="true" />
+        <p className="lede">Your journal is part of Scepter membership.</p>
+        <p className="muted">
+          Write or speak a few lines each day, highlight what matters, and keep a record of answered prayers. Only you can
+          read it. Start a free trial to open your journal.
+        </p>
+        <Link to="/membership" className="btn btn--primary btn--block">
+          See membership
+        </Link>
+      </div>
+    );
+  }
+  const readOnly = loaded && member === false;
+
   const prompt = entry?.prompt ?? promptFor(verse.category, date);
   const verseText = lookup(verse.ref, versesFile.verses as Record<string, string>);
 
@@ -53,8 +83,15 @@ export function Journal() {
         <i>Journal</i>
         <span>{longDate(date)}</span>
       </p>
-      <Scripture text={verseText} reference={verse.ref} />
-      {loadError ? (
+      {readOnly ? null : <Scripture text={verseText} reference={verse.ref} />}
+      {readOnly ? (
+        <div className="stack">
+          <p className="notice">Your membership has ended. You can still read and delete your entries. To write again, renew your membership.</p>
+          <Link to="/membership" className="btn btn--secondary">
+            Renew membership
+          </Link>
+        </div>
+      ) : loadError ? (
         <p className="notice" role="alert">
           We couldn’t load your journal. Please check your connection, then reopen this page.
         </p>
@@ -86,7 +123,7 @@ export function Journal() {
             Answered prayers
           </Link>
         </div>
-        {past.length > 0 ? <p className="fine">Open an entry to highlight words, lock it, or mark a prayer answered.</p> : null}
+        {past.length > 0 && !readOnly ? <p className="fine">Open an entry to highlight words, lock it, or mark a prayer answered.</p> : null}
         {past.length === 0 ? (
           <p className="muted">Your entries will appear here once you save one. Open any entry to highlight words or mark a prayer answered.</p>
         ) : (

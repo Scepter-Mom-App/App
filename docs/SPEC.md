@@ -179,5 +179,9 @@ After Milestone 10, give me a pre-launch checklist: switching Stripe to live mod
   "Answered prayers" view shows answered journal entries and answered daily prayers together, newest first.
 - 2026-12-02 — Milestone 5 decisions (Claude, for Barbara's review): the founding plan also has the
   7-day trial; a free trial is offered once per person; after the 3 free prayers only new daily prayers
-  need membership — her journal is never locked behind the paywall; prices use Stripe price_data from
+  need membership (superseded the same day: see the journal rule below); prices use Stripe price_data from
   `supabase/functions/_shared/plans.ts`, so nothing has to be created in the Stripe dashboard.
+- 2026-12-02 — Barbara: the journal is for members. Not yet a member: journal locked (invitation to
+  join). Trial or paying member: full journal. Membership ended: read and delete entries only (enforced
+  in the database). Founding offer ($30/year) closes automatically after 500 founding members
+  (cancellations do not reopen places); the plans file switch can still close it early.

@@ -229,6 +229,8 @@ run('database privacy: journal', () => {
     await resetDatabase(client);
     await createUser(client, A, 'a@example.com');
     await createUser(client, B, 'b@example.com');
+    // Writing in the journal needs membership (Barbara, 2026-12-02).
+    await client.query("insert into public.subscriptions (user_id, status, plan) values ($1, 'active', 'yearly'), ($2, 'active', 'yearly')", [A, B]);
     await write(A, '2026-12-01', 'A open entry');
     await write(A, '2026-12-02', 'A locked secret', true);
     await write(B, '2026-12-01', 'B entry');
@@ -376,6 +378,72 @@ run('server permissions (what the daily-prayer function does)', () => {
 
   it('cannot read journal entries directly (only through the personalization function)', async () => {
     await expect(asServer(client, () => client.query('select body from public.journal_entries'))).rejects.toThrow(/permission denied/);
+  });
+});
+
+run('membership rules: journal and founding offer', () => {
+  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const write = (date: string) =>
+    client.query("insert into public.journal_entries (user_id, entry_date, body) values ($1, $2, 'words')", [A, date]);
+  const setStatus = (status: string, plan = 'yearly') =>
+    client.query(
+      `insert into public.subscriptions (user_id, status, plan) values ($1, $2, $3)
+       on conflict (user_id) do update set status = excluded.status, plan = excluded.plan`,
+      [A, status, plan],
+    );
+
+  beforeAll(async () => {
+    await client.connect();
+  });
+  afterAll(async () => {
+    await client.end();
+  });
+  beforeEach(async () => {
+    await resetDatabase(client);
+    await createUser(client, A, 'a@example.com');
+  });
+
+  it('a new mom who is not a member cannot write in the journal', async () => {
+    await expect(asUser(client, A, () => write('2026-12-02'))).rejects.toThrow(/row-level security/);
+  });
+
+  it.each(['trialing', 'active', 'past_due'])('a %s member can write and edit', async (status) => {
+    await setStatus(status);
+    await asUser(client, A, async () => {
+      await write('2026-12-02');
+      const r = await client.query("update public.journal_entries set body = 'edited', locked = true returning body");
+      expect(r.rows).toEqual([{ body: 'edited' }]);
+    });
+  });
+
+  it('after membership ends she can read and delete, but not write or change', async () => {
+    await setStatus('active');
+    await asUser(client, A, () => write('2026-12-01'));
+    await client.query('begin'); // keep the entry: write it for real
+    await client.query("insert into public.journal_entries (user_id, entry_date, body) values ($1, '2026-11-30', 'kept')", [A]);
+    await client.query('commit');
+    await setStatus('canceled');
+    await asUser(client, A, async () => {
+      expect((await client.query('select body from public.journal_entries')).rows).toEqual([{ body: 'kept' }]);
+      expect((await client.query("update public.journal_entries set body = 'changed'")).rowCount).toBe(0);
+      expect((await client.query('delete from public.journal_entries')).rowCount).toBe(1);
+    });
+    await expect(asUser(client, A, () => write('2026-12-03'))).rejects.toThrow(/row-level security/);
+  });
+
+  it('founding places close after 500 founding members (cancellations do not reopen them)', async () => {
+    const left = async () => (await client.query('select public.founding_spots_left() as n')).rows[0].n;
+    expect(await left()).toBe(500);
+    await client.query(`
+      insert into auth.users (id, email)
+      select gen_random_uuid(), 'f' || g || '@example.com' from generate_series(1, 500) g`);
+    await client.query(`
+      insert into public.subscriptions (user_id, status, plan)
+      select id, case when random() < 0.2 then 'canceled' else 'active' end, 'founding'
+      from auth.users where email like 'f%@example.com'`);
+    expect(await left()).toBe(0);
+    // Anyone may ask how many remain (used by the membership page), even signed out.
+    await asUser(client, null, async () => expect((await client.query('select public.founding_spots_left() as n')).rows[0].n).toBe(0));
   });
 });
 

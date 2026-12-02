@@ -3,14 +3,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Stripe from 'stripe';
 import { checkoutParams, handleBilling, handleStripeWebhook, rowFromSubscription, type BillingStore, type SubscriptionRow } from '../functions/_shared/billing.ts';
-import { FREE_PRAYERS, PLANS, YEARLY_MAX_CENTS, availablePlans, formatPrice, mayReceivePrayer } from '../functions/_shared/plans.ts';
+import { FOUNDING_LIMIT, FREE_PRAYERS, PLANS, YEARLY_MAX_CENTS, availablePlans, formatPrice, mayReceivePrayer } from '../functions/_shared/plans.ts';
 
 const USER = { id: 'user-1', email: 'mom@example.com' };
 const APP = 'https://scepter-mom-app.github.io/App/';
 const WHSEC = 'whsec_test_secret';
 const real = new Stripe('sk_test_dummy');
 
-function memoryStore(initial: SubscriptionRow | null = null) {
+function memoryStore(initial: SubscriptionRow | null = null, foundingLeft = 500) {
   let row: SubscriptionRow | null = initial;
   const store: BillingStore = {
     userFromToken: async (t) => (t === 'good' ? USER : null),
@@ -18,6 +18,7 @@ function memoryStore(initial: SubscriptionRow | null = null) {
     saveSubscription: vi.fn(async (r) => {
       row = { ...(row ?? ({} as SubscriptionRow)), ...r } as SubscriptionRow;
     }),
+    foundingSpotsLeft: async () => foundingLeft,
   };
   return { store, get: () => row };
 }
@@ -132,6 +133,19 @@ describe('checkout', () => {
     PLANS.founding.available = false;
     const res = await handleBilling(post({ action: 'checkout', plan: 'founding' }), { stripe: fakeStripe(), store: memoryStore().store, appUrl: APP });
     expect(res.status).toBe(400);
+  });
+
+  it('closes the founding offer after 500 founding members', async () => {
+    const res = await handleBilling(post({ action: 'checkout', plan: 'founding' }), { stripe: fakeStripe(), store: memoryStore(null, 0).store, appUrl: APP });
+    expect(res.status).toBe(410);
+    const yearly = await handleBilling(post({ action: 'checkout', plan: 'yearly' }), { stripe: fakeStripe(), store: memoryStore(null, 0).store, appUrl: APP });
+    expect(yearly.status).toBe(200);
+  });
+
+  it('hides the founding plan once its places are gone', () => {
+    expect(availablePlans(0).map((p) => p.id)).toEqual(['yearly', 'monthly']);
+    expect(availablePlans(12).map((p) => p.id)).toEqual(['founding', 'yearly', 'monthly']);
+    expect(FOUNDING_LIMIT).toBe(500);
   });
 
   it('refuses unknown plans', async () => {

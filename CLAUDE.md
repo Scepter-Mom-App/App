@@ -160,7 +160,9 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
   subscription items), functions `billing/` and `stripe-webhook/` (Stripe 23.1.0, deployed
   --no-verify-jwt; webhook verifies Stripe's signature and re-reads the subscription). Table
   `subscriptions` (server-written; user reads own). App: `src/lib/membership.ts`, `/membership`
-  (honest paywall), Settings membership section. Journal is never paywalled.
+  (honest paywall), Settings membership section. Journal rule (Barbara): non-member = locked; trial/member
+  = full; ended = read + delete only, enforced by RLS via `has_membership()`. Founding closes after 500
+  (`founding_spots_left()`, `FOUNDING_LIMIT`).
 - Running head: Journal and Settings links once onboarded.
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
