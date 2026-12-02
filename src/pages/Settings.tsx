@@ -1,15 +1,24 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { Button, Choice } from '../components';
 import { useAuth } from '../auth/AuthProvider';
 import { setPersonalization } from '../lib/profile';
 import { errorDetail } from '../lib/errors';
+import { describeMembership, fetchMembership, isMember, openPortal, type Membership } from '../lib/membership';
 
 /** Settings. Kept deliberately short; more arrives in later milestones. */
 export function Settings() {
   const { client, ready, session, profile, setProfile, signOut } = useAuth();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [membership, setMembership] = useState<Membership | null>(null);
+  const [billingError, setBillingError] = useState<string | null>(null);
+  const [opening, setOpening] = useState(false);
+
+  useEffect(() => {
+    if (!client || !session) return;
+    fetchMembership(client, session.user.id).then(setMembership, () => {});
+  }, [client, session]);
 
   if (!client || (ready && (!session || !profile?.onboarded_at))) return <Navigate to="/" replace />;
   if (!ready || !profile || !session) {
@@ -54,6 +63,43 @@ export function Settings() {
           </p>
         ) : null}
       </section>
+      <section className="stack section" aria-labelledby="set-membership">
+        <h2 id="set-membership" className="choice-group__title">
+          Membership
+        </h2>
+        <p>{membership ? describeMembership(membership) : 'One moment…'}</p>
+        {membership && membership.status !== 'none' && membership.status !== 'incomplete_expired' ? (
+          <Button
+            variant="secondary"
+            block
+            disabled={opening}
+            onClick={async () => {
+              if (!client) return;
+              setOpening(true);
+              setBillingError(null);
+              try {
+                await openPortal(client);
+              } catch (e) {
+                setBillingError(e instanceof Error ? e.message : 'Please try again.');
+                setOpening(false);
+              }
+            }}
+          >
+            {opening ? 'Opening…' : 'Manage or cancel membership'}
+          </Button>
+        ) : null}
+        {membership && !isMember(membership) ? (
+          <Link to="/membership" className="btn btn--primary btn--block">
+            Become a member
+          </Link>
+        ) : null}
+        {billingError ? (
+          <p className="notice" role="alert">
+            {billingError}
+          </p>
+        ) : null}
+      </section>
+
       <section className="section">
         <Button variant="secondary" onClick={signOut}>
           Sign out

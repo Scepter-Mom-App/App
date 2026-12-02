@@ -177,3 +177,7 @@ After Milestone 10, give me a pre-launch checklist: switching Stripe to live mod
   "LORD"/"GOD" are displayed in small capitals, and read aloud as "Lord"/"God".
 - 2026-12-01 — Barbara: daily prayers can also be marked "Answered" with an optional note. The
   "Answered prayers" view shows answered journal entries and answered daily prayers together, newest first.
+- 2026-12-02 — Milestone 5 decisions (Claude, for Barbara's review): the founding plan also has the
+  7-day trial; a free trial is offered once per person; after the 3 free prayers only new daily prayers
+  need membership — her journal is never locked behind the paywall; prices use Stripe price_data from
+  `supabase/functions/_shared/plans.ts`, so nothing has to be created in the Stripe dashboard.

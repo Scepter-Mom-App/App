@@ -1,0 +1,157 @@
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { Button, Choice } from '../components';
+import { useAuth } from '../auth/AuthProvider';
+import { describeMembership, fetchMembership, isMember, openPortal, startCheckout, type Membership as M } from '../lib/membership';
+import { availablePlans, formatPrice, type PlanId } from '../../supabase/functions/_shared/plans.ts';
+
+const POLL_MS = 2000;
+const POLL_TRIES = 15;
+
+/**
+ * The paywall: calm and honest. No countdowns, no pressure, cancel is easy, and her journal is
+ * always hers whether or not she is a member.
+ */
+export function Membership() {
+  const { client, ready, session } = useAuth();
+  const [params] = useSearchParams();
+  const checkout = params.get('checkout'); // "success" | "cancelled" | null
+  const [m, setM] = useState<M | null>(null);
+  const [choice, setChoice] = useState<PlanId>(() => availablePlans()[0]?.id ?? 'yearly');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [waiting, setWaiting] = useState(checkout === 'success');
+
+  useEffect(() => {
+    if (!client || !session) return;
+    let cancelled = false;
+    let tries = 0;
+    const load = async () => {
+      try {
+        const next = await fetchMembership(client, session.user.id);
+        if (cancelled) return;
+        setM(next);
+        // After checkout, Stripe tells us within seconds; keep checking briefly.
+        if (checkout === 'success' && !isMember(next) && ++tries < POLL_TRIES) setTimeout(load, POLL_MS);
+        else setWaiting(false);
+      } catch {
+        if (!cancelled) setError('We couldn’t load your membership. Please check your connection.');
+      }
+    };
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [client, session, checkout]);
+
+  if (!client || (ready && !session)) return <Navigate to="/" replace />;
+
+  async function go(fn: () => Promise<void>) {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
+      setBusy(false);
+    }
+  }
+
+  if (!m) {
+    return (
+      <div className="membership stack">
+        <p className="muted" role="status">
+          {waiting ? 'Confirming your membership…' : 'One moment…'}
+        </p>
+        {error ? (
+          <p className="notice" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+
+  if (isMember(m)) {
+    return (
+      <div className="membership stack">
+        <p className="marker">
+          <i>Membership</i>
+        </p>
+        <h1 className="h-serif">{checkout === 'success' ? 'Welcome. You’re a member.' : 'You’re a member.'}</h1>
+        <div className="bar" aria-hidden="true" />
+        <p className="lede">{describeMembership(m)}</p>
+        <p className="muted">Thank you for praying with Scepter. Your daily prayer, journal and night prayer are all yours.</p>
+        <Link to="/" className="btn btn--primary btn--block">
+          Back to today
+        </Link>
+        <Button variant="quiet" disabled={busy} onClick={() => go(() => openPortal(client))}>
+          Manage or cancel membership
+        </Button>
+        {error ? (
+          <p className="notice" role="alert">
+            {error}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+
+  const plans = availablePlans();
+  const trial = !m.hadTrial ? plans.find((p) => p.id === choice)?.trialDays ?? 0 : 0;
+
+  return (
+    <div className="membership stack">
+      <p className="marker">
+        <i>Membership</i>
+      </p>
+      {waiting ? (
+        <p className="muted" role="status">
+          Confirming your membership… this usually takes a few seconds.
+        </p>
+      ) : null}
+      <h1 className="h-serif">Keep praying with Scepter.</h1>
+      <div className="bar" aria-hidden="true" />
+      {checkout === 'cancelled' ? (
+        <p className="notice">No problem. Nothing was charged.</p>
+      ) : (
+        <p className="lede">
+          {m.prayersUsed > 0
+            ? 'Membership keeps a prayer written for you each morning, a private journal, and calm at night.'
+            : 'A prayer written for you each morning, a private journal, and calm at night.'}
+        </p>
+      )}
+
+      <div className="choice-group__list plans" role="group" aria-label="Choose a plan">
+        {plans.map((p) => (
+          <div key={p.id} className={`plan-option${p.id === 'founding' ? ' plan-option--founding' : ''}`}>
+            <Choice
+              label={`${p.name} · ${formatPrice(p.amountCents)} a ${p.interval}`}
+              hint={p.note}
+              selected={choice === p.id}
+              onToggle={() => setChoice(p.id)}
+            />
+          </div>
+        ))}
+      </div>
+
+      <Button block disabled={busy} onClick={() => go(() => startCheckout(client, choice))}>
+        {busy ? 'Opening secure checkout…' : trial > 0 ? `Start your ${trial}-day free trial` : 'Continue to payment'}
+      </Button>
+      <ul className="plain-list membership__promises fine">
+        {trial > 0 ? <li>You won’t be charged during the {trial}-day free trial.</li> : null}
+        <li>You can cancel anytime from Settings, and keep access until the end of what you’ve paid for.</li>
+        <li>Your journal is always yours. You can read and write in it whether or not you’re a member.</li>
+        <li>Payments are handled securely by Stripe. Scepter never sees your card number.</li>
+      </ul>
+      {error ? (
+        <p className="notice" role="alert">
+          {error}
+        </p>
+      ) : null}
+      <Link to="/journal" className="btn btn--quiet">
+        Go to my journal
+      </Link>
+    </div>
+  );
+}

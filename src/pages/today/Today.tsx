@@ -7,6 +7,7 @@ import { greetingFor } from '../../lib/greeting';
 import { localDate } from '../../lib/dates';
 import { fetchPrayerFor, requestPrayer, type Prayer } from '../../lib/prayer';
 import { PrayerCard } from './PrayerCard';
+import { fetchMembership, freeLeft, isMember, type Membership } from '../../lib/membership';
 
 type Phase = 'loading' | 'ask' | 'praying' | 'done';
 
@@ -20,10 +21,12 @@ export function Today() {
   // Pre-filled from her last choice.
   const [picked, setPicked] = useState<string[]>(() => (profile?.heart_categories ?? []).filter((c) => CATEGORIES.some((x) => x.id === c)));
   const [note, setNote] = useState('');
+  const [membership, setMembership] = useState<Membership | null>(null);
 
   useEffect(() => {
     if (!client || !session) return;
     let cancelled = false;
+    fetchMembership(client, session.user.id).then((m) => !cancelled && setMembership(m), () => {});
     fetchPrayerFor(client, session.user.id, date)
       .then((p) => {
         if (cancelled) return;
@@ -45,6 +48,10 @@ export function Today() {
     const result = await requestPrayer(client, { userId: session.user.id, categories: picked, note, date, celebration });
     if (result.status === 'crisis') {
       navigate('/support', { state: { fromCrisis: true } });
+      return;
+    }
+    if (result.status === 'paywall') {
+      navigate('/membership');
       return;
     }
     setPrayer(result.prayer);
@@ -95,7 +102,28 @@ export function Today() {
     );
   }
 
+  // Her free prayers are used up: invite her to membership instead of asking first.
+  if (membership && !isMember(membership) && freeLeft(membership) === 0) {
+    return (
+      <div className="today stack">
+        {greeting}
+        <div className="bar" aria-hidden="true" />
+        <p className="lede">You’ve received your free prayers.</p>
+        <p className="muted">Become a member to keep receiving a prayer written for you each morning.</p>
+        <Link to="/membership" className="btn btn--primary btn--block">
+          See membership
+        </Link>
+        <p className="today__links">
+          <Link to="/journal" className="btn btn--quiet">
+            Go to my journal
+          </Link>
+        </p>
+      </div>
+    );
+  }
+
   const groups: CategoryGroup[] = ['carrying', 'celebrating'];
+  const left = membership && !isMember(membership) ? freeLeft(membership) : null;
   return (
     <form
       className="today stack"
@@ -125,6 +153,11 @@ export function Today() {
       <Button type="submit" block>
         Pray with me
       </Button>
+      {left !== null ? (
+        <p className="fine">
+          {left} free {left === 1 ? 'prayer' : 'prayers'} left before membership.
+        </p>
+      ) : null}
       <p className="today__links">
         <Link to="/prayers" className="btn btn--quiet">
           My saved prayers

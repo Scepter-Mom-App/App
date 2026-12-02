@@ -409,3 +409,11 @@
   display: flex;
   gap: 20px;
 }
+
+/* Membership */
+.membership {
+  --space: 20px;
+}
+.membership__promises li {
+  padding: 10px 0;
+}

@@ -27,7 +27,7 @@ export type Prayer = {
   offlineReason?: string;
 };
 
-export type PrayerResult = { status: 'ok'; prayer: Prayer } | { status: 'crisis' };
+export type PrayerResult = { status: 'ok'; prayer: Prayer } | { status: 'crisis' } | { status: 'paywall' };
 
 const COLUMNS = 'id, prayer_date, categories, verse_category, verse_ref, prayer, step, source, celebration, saved, rating, rating_note, highlights, answered_at, answered_note';
 const verses = versesFile.verses as Record<string, string>;
@@ -133,12 +133,13 @@ export async function requestPrayer(
 
   let reason = 'timed out';
   try {
-    const call = client.functions.invoke<{ status: 'ok'; prayer: Prayer } | { status: 'crisis' }>('daily-prayer', {
+    const call = client.functions.invoke<PrayerResult>('daily-prayer', {
       body: { categories: args.categories, note: args.note.trim() || undefined, date: args.date },
     });
     const res = await Promise.race([call, sleep(opts.timeoutMs ?? PRAYER_TIMEOUT_MS).then(() => null)]);
     if (res && !res.error && res.data) {
       if (res.data.status === 'crisis') return { status: 'crisis' };
+      if (res.data.status === 'paywall') return { status: 'paywall' };
       if (res.data.status === 'ok') return { status: 'ok', prayer: res.data.prayer };
     }
     if (res?.error) reason = await describe(res.error);

@@ -43,6 +43,10 @@ export function fakeSupabase(
     journal?: JournalRowFake[];
     /** What the daily-prayer function returns: a body, or an Error to simulate failure. */
     invokeResult?: unknown;
+    /** Her subscriptions row, if any. */
+    subscription?: Record<string, unknown> | null;
+    /** What the billing function returns (default: a Stripe URL), or an Error with a status. */
+    billingResult?: unknown;
   } = {},
 ) {
   const prayers: PrayerRowFake[] = opts.prayers ? [...opts.prayers] : [];
@@ -80,9 +84,10 @@ export function fakeSupabase(
     return { select: () => ({ single: async () => ({ data: profile, error: null }) }) };
   });
 
-  const invoke = vi.fn(async () => {
-    if (opts.invokeResult instanceof Error) return { data: null, error: opts.invokeResult };
-    return { data: opts.invokeResult ?? null, error: null };
+  const invoke = vi.fn(async (name: string, _args?: unknown) => {
+    const result = name === 'billing' ? (opts.billingResult ?? { url: 'https://checkout.stripe.com/test' }) : opts.invokeResult;
+    if (result instanceof Error) return { data: null, error: result };
+    return { data: result ?? null, error: null };
   });
 
   const client = {
@@ -93,7 +98,9 @@ export function fakeSupabase(
       verifyOtp: vi.fn(async () => ({ error: null })),
       signOut: vi.fn(async () => ({ error: null })),
     },
-    from: vi.fn((table: string) => (table === 'prayers' ? prayersTable : table === 'journal_entries' ? journalTable : profilesTable)),
+    from: vi.fn((table: string) =>
+      table === 'prayers' ? prayersTable : table === 'journal_entries' ? journalTable : table === 'subscriptions' ? subscriptionsTable : profilesTable,
+    ),
     functions: { invoke },
   };
 
@@ -112,9 +119,14 @@ export function fakeSupabase(
       return { error: null };
     },
   }));
+  const subscriptionsTable = {
+    select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: opts.subscription ?? null, error: null }) }) }),
+  };
   const prayersTable = {
     select: () => ({
       eq: () => ({
+        // select('id', { count: 'exact', head: true }).eq('user_id', id) is awaited directly
+        then: (resolve: (v: { count: number; error: null }) => void) => resolve({ count: prayers.length, error: null }),
         eq: (col: string, val: unknown) => ({
           maybeSingle: async () => ({ data: prayers.find((p) => (p as Record<string, unknown>)[col] === val) ?? null, error: null }),
           order: async () => ({ data: prayers.filter((p) => (p as Record<string, unknown>)[col] === val), error: null }),

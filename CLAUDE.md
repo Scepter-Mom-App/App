@@ -155,6 +155,12 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
   `src/pages/journal/` (Journal, EntryEditor with dictation + lock, EntryPage with highlight/answered/
   delete, Answered). `src/lib/journal.ts`, `highlights.ts`, `dictation.ts` (Web Speech, no audio),
   `src/components/HighlightableText.tsx` (also on saved prayers). `src/data/journalPrompts.ts`.
+- Payments: `supabase/functions/_shared/plans.ts` (ALL prices, founding switch, FREE_PRAYERS,
+  `mayReceivePrayer`), `billing.ts` (checkout/portal/webhook, `rowFromSubscription` reads period end from
+  subscription items), functions `billing/` and `stripe-webhook/` (Stripe 23.1.0, deployed
+  --no-verify-jwt; webhook verifies Stripe's signature and re-reads the subscription). Table
+  `subscriptions` (server-written; user reads own). App: `src/lib/membership.ts`, `/membership`
+  (honest paywall), Settings membership section. Journal is never paywalled.
 - Running head: Journal and Settings links once onboarded.
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
@@ -170,6 +176,8 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
   pasted later from a computer). Confirm-signup template: check it also includes {{ .Token }}.
 - 2026-12-01 — Migration 20261201000000_profiles applied to project lbyafoqqfougapkicbpv. Auth Site URL
   and redirect URL set to https://scepter-mom-app.github.io/App/.
+- 2026-12-02 — Milestone 5 built (Stripe test mode). Needs Barbara: publish OK, STRIPE_SECRET_KEY,
+  webhook endpoint + STRIPE_WEBHOOK_SECRET, Customer Portal saved in Stripe test mode.
 - 2026-12-01 — **Milestones 3 and 4 tested and approved by Barbara on her iPad** ("It's all working").
   Fixes on the way: service_role grants (42501), longer client wait + re-check for a saved prayer,
   CORS/500 hardening, today's journal entry shown in the list. Next: Milestone 5 (payments).

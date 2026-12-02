@@ -1,0 +1,99 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { FREE_PRAYERS, PLANS, hasAccess, isPlanId, type Plan, type PlanId } from '../../supabase/functions/_shared/plans.ts';
+
+export type Membership = {
+  status: string; // 'none' when she has never subscribed
+  plan: Plan | null;
+  trialEnd: string | null;
+  periodEnd: string | null;
+  cancelAtPeriodEnd: boolean;
+  hadTrial: boolean;
+  /** Daily prayers she has received so far. */
+  prayersUsed: number;
+};
+
+export function isMember(m: Membership | null): boolean {
+  return Boolean(m && hasAccess(m.status));
+}
+
+export function freeLeft(m: Membership | null): number {
+  return Math.max(0, FREE_PRAYERS - (m?.prayersUsed ?? 0));
+}
+
+export async function fetchMembership(client: SupabaseClient, userId: string): Promise<Membership> {
+  const [sub, count] = await Promise.all([
+    client
+      .from('subscriptions')
+      .select('status, plan, trial_end, current_period_end, cancel_at_period_end, had_trial')
+      .eq('user_id', userId)
+      .maybeSingle(),
+    client.from('prayers').select('id', { count: 'exact', head: true }).eq('user_id', userId),
+  ]);
+  if (sub.error) throw sub.error;
+  const r = sub.data as {
+    status: string;
+    plan: string | null;
+    trial_end: string | null;
+    current_period_end: string | null;
+    cancel_at_period_end: boolean;
+    had_trial: boolean;
+  } | null;
+  return {
+    status: r?.status ?? 'none',
+    plan: r && isPlanId(r.plan) ? PLANS[r.plan] : null,
+    trialEnd: r?.trial_end ?? null,
+    periodEnd: r?.current_period_end ?? null,
+    cancelAtPeriodEnd: Boolean(r?.cancel_at_period_end),
+    hadTrial: Boolean(r?.had_trial),
+    prayersUsed: count.count ?? 0,
+  };
+}
+
+const shortDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+/** One plain sentence describing her membership. */
+export function describeMembership(m: Membership): string {
+  const plan = m.plan?.name ?? 'Membership';
+  switch (m.status) {
+    case 'trialing':
+      return m.trialEnd
+        ? m.cancelAtPeriodEnd
+          ? `Free trial. It ends on ${shortDate(m.trialEnd)} and will not renew.`
+          : `Free trial of the ${plan} plan. Your first payment is on ${shortDate(m.trialEnd)}.`
+        : `Free trial of the ${plan} plan.`;
+    case 'active':
+      return m.periodEnd
+        ? m.cancelAtPeriodEnd
+          ? `${plan}. Canceled: your membership ends on ${shortDate(m.periodEnd)}.`
+          : `${plan}. Renews on ${shortDate(m.periodEnd)}.`
+        : `${plan}.`;
+    case 'past_due':
+      return `${plan}. Your last payment didn’t go through. Please update your card.`;
+    default: {
+      const left = freeLeft(m);
+      return left > 0 ? `Not a member yet. ${left} free ${left === 1 ? 'prayer' : 'prayers'} left.` : 'Not a member.';
+    }
+  }
+}
+
+async function billing(client: SupabaseClient, body: object): Promise<string> {
+  const { data, error } = await client.functions.invoke<{ url?: string; error?: string }>('billing', { body });
+  if (error) {
+    const ctx = (error as { context?: Response }).context;
+    if (ctx?.status === 503) throw new Error('Payments aren’t set up yet.');
+    if (ctx?.status === 409) throw new Error('You’re already a member.');
+    throw new Error('We couldn’t reach payments just now. Please try again.');
+  }
+  if (!data?.url) throw new Error('We couldn’t reach payments just now. Please try again.');
+  return data.url;
+}
+
+/** Sends her to Stripe's secure checkout page. */
+export async function startCheckout(client: SupabaseClient, plan: PlanId): Promise<void> {
+  window.location.assign(await billing(client, { action: 'checkout', plan }));
+}
+
+/** Sends her to Stripe's page to change her card or cancel. */
+export async function openPortal(client: SupabaseClient): Promise<void> {
+  window.location.assign(await billing(client, { action: 'portal' }));
+}
