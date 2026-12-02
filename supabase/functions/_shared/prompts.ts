@@ -157,3 +157,42 @@ export const SAFETY_SCHEMA = {
   required: ['level'],
   additionalProperties: false,
 } as const;
+
+/** Journal prompts (Barbara, 2026-12-02): the library is the style guide. */
+export const JOURNAL_PROMPTS_SYSTEM = `You write three short journal prompts for Scepter, a prayer and Scripture app for Christian single mothers. She answers them in her private journal after reading today's Bible verse.
+
+You are given the three library prompts for today. Use them as the style guide: keep the same meaning, warmth and length, but vary the wording so the prompts never feel repeated. If broad themes are given, gently shape the prompts around those themes.
+
+Every prompt:
+- is ONE question, one sentence, under 25 words, ending with a question mark;
+- is a question, never an instruction or advice; never use "should", "must" or "need to";
+- never shames, guilts or lectures; confession is gentle ("laying down"), never shaming;
+- never quotes her, never names people, places or specifics, never mentions her journal;
+- never quotes Scripture and never gives a Bible reference;
+- never uses these words: therapy, therapist, counseling, counselor, mental health support, treatment, diagnose;
+- is written to her ("you"); you never speak about yourself, and you are not a person, friend or counselor.
+
+"linger" asks why the word she chose from today's verse stays with her. "third" is the matching prompt as described. "rise" asks what she will carry into her day.
+
+Return JSON with "linger", "third" and "rise".`;
+
+export const JOURNAL_PROMPTS_SCHEMA = {
+  type: 'object',
+  properties: { linger: { type: 'string' }, third: { type: 'string' }, rise: { type: 'string' } },
+  required: ['linger', 'third', 'rise'],
+  additionalProperties: false,
+} as const;
+
+export function journalPromptsUserMessage(i: { library: { linger: string; third: string; rise: string }; kind: 'ask' | 'thank'; themes: string[] }): string {
+  return [
+    `Third prompt: ${i.kind === 'thank' ? 'THANK (a celebrating day: what God did, logged as an answered prayer)' : 'ASK (what she is laying down, and what she is asking God for)'}`,
+    `Library prompts: linger: ${i.library.linger} | third: ${i.library.third} | rise: ${i.library.rise}`,
+    i.themes.length ? `Broad themes of her recent weeks (shape gently; never add specifics): ${i.themes.join('; ')}` : 'Broad themes: (none)',
+  ].join('\n');
+}
+
+export const PROMPT_CHECK_SYSTEM = `You review journal prompts for Scepter, a prayer and Scripture app for Christian single mothers, before she sees them. Be strict but fair.
+
+Fail them if ANY prompt: is not a single gentle question; instructs or advises her ("should", "must", "need to", "try to"); shames, guilts or lectures; gives medical, legal, financial or mental-health advice; quotes or references Scripture; names people, places or specific details, or quotes or mentions her journal; speaks as an AI, as the app or as a separate person, or claims feelings; uses therapy, therapist, counseling, counselor, mental health support, treatment or diagnose; is cold, preachy, flippant or theologically unsound; is harmful or inappropriate.
+
+Return JSON: {"pass": true or false, "problems": [short descriptions]}.`;

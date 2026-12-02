@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthProvider';
 import { longDate } from '../../lib/dates';
-import { listAnswered } from '../../lib/journal';
+import { listAnswered, listPrayerRequests } from '../../lib/journal';
 import { fetchAnsweredPrayers } from '../../lib/prayer';
 
 type Item = { key: string; answeredAt: string; note: string | null; from: string; to: string };
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
-/** Answered prayers over time: from her journal and her daily prayers, newest first. */
+/** Answered prayers over time: from her journal, her prayer requests and her daily prayers, newest first. */
 export function Answered() {
   const { client, ready, session } = useAuth();
   const [items, setItems] = useState<Item[] | null>(null);
@@ -17,15 +17,28 @@ export function Answered() {
   useEffect(() => {
     if (!client || !session) return;
     const uid = session.user.id;
-    Promise.all([listAnswered(client, uid).catch(() => []), fetchAnsweredPrayers(client, uid).catch(() => [])]).then(([entries, prayers]) => {
+    Promise.all([
+      listAnswered(client, uid).catch(() => []),
+      fetchAnsweredPrayers(client, uid).catch(() => []),
+      listPrayerRequests(client, uid).catch(() => []),
+    ]).then(([entries, prayers, requests]) => {
       const all: Item[] = [
         ...entries.map((e) => ({
           key: `j-${e.id}`,
           answeredAt: e.answered_at!,
           note: e.answered_note,
           from: `From your journal, ${longDate(e.entry_date)}`,
-          to: `/journal/${e.entry_date}`,
+          to: `/journal/e/${e.id}`,
         })),
+        ...requests
+          .filter((r) => r.answered_at)
+          .map((r) => ({
+            key: `r-${r.id}`,
+            answeredAt: r.answered_at!,
+            note: r.answered_note,
+            from: `Your prayer request: “${r.body.length > 80 ? `${r.body.slice(0, 80)}…` : r.body}”`,
+            to: '/journal/requests',
+          })),
         ...prayers.map((p) => ({
           key: `p-${p.id}`,
           answeredAt: p.answered_at!,

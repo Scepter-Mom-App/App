@@ -3,9 +3,9 @@ import { Link, Navigate } from 'react-router-dom';
 import { Button } from '../../components';
 import { useAuth } from '../../auth/AuthProvider';
 import { longDate } from '../../lib/dates';
-import { segments, type Range } from '../../lib/highlights';
+import { segments, shiftIn, type Range } from '../../lib/highlights';
 import { fetchAllEntries, exportJournal } from '../../lib/journalExport';
-import type { Entry } from '../../lib/journal';
+import { splitBody, type Entry } from '../../lib/journal';
 import { fetchMembership, isMember } from '../../lib/membership';
 
 const fullDate = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
@@ -106,19 +106,23 @@ export function JournalExport() {
             </p>
             {e.prompt ? <p className="journal-doc__prompt">{e.prompt}</p> : null}
             {e.verse_ref ? <p className="journal-doc__verse">{e.verse_ref} · World English Bible</p> : null}
-            <div className="journal-doc__body">
-              {e.body.trim()
-                ? segments(e.body, (e.highlights ?? []) as Range[]).map((s) =>
-                    s.highlighted ? (
-                      <mark key={s.start} className="hl__mark">
-                        {s.text}
-                      </mark>
-                    ) : (
-                      <span key={s.start}>{s.text}</span>
-                    ),
-                  )
-                : '(empty)'}
-            </div>
+            {e.linger_word ? <p className="journal-doc__prompt">Your word: {e.linger_word}</p> : null}
+            {(splitBody(e) ?? [{ key: 'body', prompt: '', start: 0, text: e.body }]).map((part) => (
+              <div key={part.key} className="journal-doc__body">
+                {part.prompt ? <p className="journal-doc__prompt">{part.prompt}</p> : null}
+                {part.text.trim()
+                  ? segments(part.text, shiftIn((e.highlights ?? []) as Range[], part.start, part.text.length)).map((s) =>
+                      s.highlighted ? (
+                        <mark key={s.start} className="hl__mark">
+                          {s.text}
+                        </mark>
+                      ) : (
+                        <span key={s.start}>{s.text}</span>
+                      ),
+                    )
+                  : '(empty)'}
+              </div>
+            ))}
             {e.answered_at ? (
               <p className="journal-doc__answered">
                 <b>Answered · {fullDate(e.answered_at)}</b>

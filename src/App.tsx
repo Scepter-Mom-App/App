@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components';
 import { Gate } from './pages/Gate';
 import { DesignPreview } from './pages/DesignPreview';
@@ -11,6 +11,9 @@ import { Journal } from './pages/journal/Journal';
 import { EntryPage } from './pages/journal/EntryPage';
 import { Answered } from './pages/journal/Answered';
 import { JournalExport } from './pages/journal/JournalExport';
+import { JournalWrite } from './pages/journal/JournalWrite';
+import { PrayerRequests } from './pages/journal/PrayerRequests';
+import { Words } from './pages/journal/Words';
 import { Consent } from './pages/Consent';
 
 export function App() {
@@ -21,7 +24,12 @@ export function App() {
         <Route path="/journal" element={<Journal />} />
         <Route path="/journal/export" element={<JournalExport />} />
         <Route path="/journal/answered" element={<Answered />} />
-        <Route path="/journal/:date" element={<EntryPage />} />
+        <Route path="/journal/requests" element={<PrayerRequests />} />
+        <Route path="/journal/words" element={<Words />} />
+        <Route path="/journal/new/:mode" element={<JournalWrite />} />
+        <Route path="/journal/e/:id" element={<EntryPage />} />
+        {/* Old links by date (one entry a day): there can now be several, so open the journal. */}
+        <Route path="/journal/:date" element={<Navigate to="/journal" replace />} />
         <Route path="/membership" element={<Membership />} />
         <Route path="/prayers" element={<SavedPrayers />} />
         <Route path="/support" element={<CrisisSupport />} />

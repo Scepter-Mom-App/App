@@ -555,3 +555,104 @@ run('18+ and health data consent (SAFETY AND LEGAL 2 and 3)', () => {
     expect(r.rows[0].ok).toBe(true);
   });
 });
+
+run('the journal in four movements: several entries a day, words and prayer requests', () => {
+  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const entry = async (uid: string, body: string) =>
+    (
+      await client.query(
+        `insert into public.journal_entries (user_id, entry_date, body, mode, kind, linger_word, categories, sections)
+         values ($1, '2026-12-02', $2, 'today', 'ask', 'trust', '{fear}', $3) returning id`,
+        [uid, body, JSON.stringify([{ key: 'come', prompt: 'How are you, honestly?', length: body.length }])],
+      )
+    ).rows[0].id as string;
+
+  beforeAll(async () => {
+    await client.connect();
+  });
+  afterAll(async () => {
+    await client.end();
+  });
+  beforeEach(async () => {
+    await resetDatabase(client);
+    await createUser(client, A, 'a@example.com');
+    await createUser(client, B, 'b@example.com');
+    await giveConsent(client, A, B);
+    await client.query("insert into public.subscriptions (user_id, status, plan) values ($1, 'active', 'yearly'), ($2, 'active', 'yearly')", [A, B]);
+  });
+
+  it('she can write more than one entry on the same day, with its movements', async () => {
+    await asUser(client, A, async () => {
+      await entry(A, 'Morning.');
+      await entry(A, 'Evening.');
+      const r = await client.query("select body, mode, linger_word, sections->0->>'key' as first from public.journal_entries order by created_at, body");
+      expect(r.rows).toHaveLength(2);
+      expect(r.rows[0]).toMatchObject({ mode: 'today', linger_word: 'trust', first: 'come' });
+    });
+  });
+
+  it('she saves her words and prayer requests, and reads only her own', async () => {
+    // B's rows (written directly: asUser rolls back).
+    const bId = (await client.query("insert into public.journal_entries (user_id, entry_date, body) values ($1, '2026-12-02', 'B kept') returning id", [B])).rows[0].id;
+    await client.query("insert into public.highlighted_words (user_id, entry_id, word, verse_ref) values ($1, $2, 'peace', 'John 14:27')", [B, bId]);
+    await client.query("insert into public.prayer_requests (user_id, entry_id, body) values ($1, $2, 'B request')", [B, bId]);
+
+    await asUser(client, A, async () => {
+      const id = await entry(A, 'A entry');
+      await client.query("insert into public.highlighted_words (user_id, entry_id, word, verse_ref) values ($1, $2, 'trust', 'Psalm 56:3-4')", [A, id]);
+      await client.query("insert into public.prayer_requests (user_id, entry_id, body) values ($1, $2, 'A steady job')", [A, id]);
+      expect((await client.query('select word from public.highlighted_words')).rows).toEqual([{ word: 'trust' }]);
+      expect((await client.query('select body from public.prayer_requests')).rows).toEqual([{ body: 'A steady job' }]);
+      const r = await client.query("update public.prayer_requests set answered_at = now(), answered_note = 'Hired' returning answered_note");
+      expect(r.rows).toEqual([{ answered_note: 'Hired' }]);
+      // Nothing of B's can be changed or removed.
+      expect((await client.query("update public.prayer_requests set body = 'x' where body = 'B request'")).rowCount).toBe(0);
+      expect((await client.query("delete from public.highlighted_words where word = 'peace'")).rowCount).toBe(0);
+    });
+  });
+
+  it('she cannot attach a word or request to someone else’s entry, or save them for someone else', async () => {
+    const bId = (await client.query("insert into public.journal_entries (user_id, entry_date, body) values ($1, '2026-12-02', 'B') returning id", [B])).rows[0].id;
+    await expect(
+      asUser(client, A, () => client.query("insert into public.highlighted_words (user_id, entry_id, word, verse_ref) values ($1, $2, 'w', 'John 1:1')", [A, bId])),
+    ).rejects.toThrow(/row-level security/);
+    await expect(asUser(client, A, () => client.query("insert into public.prayer_requests (user_id, entry_id, body) values ($1, $2, 'x')", [A, bId]))).rejects.toThrow(
+      /row-level security/,
+    );
+    await expect(asUser(client, A, () => client.query("insert into public.prayer_requests (user_id, body) values ($1, 'x')", [B]))).rejects.toThrow(/row-level security/);
+  });
+
+  it('writing words and requests needs membership and consent; she can still read and delete', async () => {
+    await client.query("insert into public.prayer_requests (user_id, body) values ($1, 'kept')", [A]);
+    await client.query("update public.subscriptions set status = 'canceled' where user_id = $1", [A]);
+    await asUser(client, A, async () => {
+      await expect(client.query("insert into public.prayer_requests (user_id, body) values ($1, 'new')", [A])).rejects.toThrow(/row-level security/);
+    });
+    await asUser(client, A, async () => {
+      expect((await client.query("update public.prayer_requests set answered_at = now()")).rowCount).toBe(0);
+      expect((await client.query('select body from public.prayer_requests')).rows).toEqual([{ body: 'kept' }]);
+      expect((await client.query('delete from public.prayer_requests')).rowCount).toBe(1);
+    });
+    await client.query("update public.subscriptions set status = 'active' where user_id = $1", [A]);
+    await client.query('update public.profiles set health_consent_at = null, health_consent_version = null where id = $1', [A]);
+    await expect(
+      asUser(client, A, () => client.query("insert into public.highlighted_words (user_id, word, verse_ref) values ($1, 'w', 'John 1:1')", [A])),
+    ).rejects.toThrow(/row-level security/);
+  });
+
+  it('the server has no access to her words or prayer requests', async () => {
+    await expect(asServer(client, () => client.query('select * from public.highlighted_words'))).rejects.toThrow(/permission denied/);
+    await expect(asServer(client, () => client.query('select * from public.prayer_requests'))).rejects.toThrow(/permission denied/);
+  });
+
+  it('deleting an entry deletes its words; its prayer request stays', async () => {
+    const id = (await client.query("insert into public.journal_entries (user_id, entry_date, body) values ($1, '2026-12-02', 'A') returning id", [A])).rows[0].id;
+    await client.query("insert into public.highlighted_words (user_id, entry_id, word, verse_ref) values ($1, $2, 'w', 'John 1:1')", [A, id]);
+    await client.query("insert into public.prayer_requests (user_id, entry_id, body) values ($1, $2, 'r')", [A, id]);
+    await asUser(client, A, () => client.query('delete from public.journal_entries where id = $1', [id]));
+    // asUser rolled back; delete for real as the owner would.
+    await client.query('delete from public.journal_entries where id = $1', [id]);
+    expect((await client.query('select count(*)::int as n from public.highlighted_words')).rows[0].n).toBe(0);
+    expect((await client.query('select entry_id from public.prayer_requests')).rows).toEqual([{ entry_id: null }]);
+  });
+});

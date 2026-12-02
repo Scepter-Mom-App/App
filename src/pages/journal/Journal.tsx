@@ -3,31 +3,20 @@ import { Link, Navigate } from 'react-router-dom';
 import { Scripture } from '../../components';
 import { useAuth } from '../../auth/AuthProvider';
 import { localDate, longDate } from '../../lib/dates';
-import { fetchPrayerFor } from '../../lib/prayer';
-import { fetchEntry, listEntries, type Entry } from '../../lib/journal';
-import { promptFor } from '../../data/journalPrompts';
-import library from '../../data/verse-library.json';
-import versesFile from '../../data/verses.json';
-import { lookup } from '../../../supabase/functions/_shared/scripture.ts';
-import { EntryEditor } from './EntryEditor';
+import { listEntries, type Entry } from '../../lib/journal';
+import { useJournalDay } from '../../lib/journalDay';
 import { fetchMembership, isMember } from '../../lib/membership';
 import { hasConsent } from '../../lib/profile';
 import { ConsentInvite } from '../Consent';
 
-const somethingElse = library.categories['something-else'].refs;
+const MODE_LABEL: Record<string, string> = { today: 'Today', story: 'My story', free: 'Free write' };
 
-/** A steady verse for days without a prayer yet. */
-function verseForDay(date: string): string {
-  const n = date.split('-').reduce((a, b) => a * 31 + Number(b), 7);
-  return somethingElse[n % somethingElse.length];
-}
-
+/** The journal: three ways in ("Come boldly" in four movements, My story, Free write) and her entries. */
 export function Journal() {
   const { client, ready, session, profile } = useAuth();
   const date = useMemo(() => localDate(), []);
+  const day = useJournalDay(client, session?.user.id, date, profile?.heart_categories);
   const [loaded, setLoaded] = useState(false);
-  const [entry, setEntry] = useState<Entry | null>(null);
-  const [verse, setVerse] = useState<{ ref: string; category: string }>(() => ({ ref: verseForDay(date), category: 'something-else' }));
   const [past, setPast] = useState<Entry[]>([]);
   const [loadError, setLoadError] = useState(false);
   const [member, setMember] = useState<boolean | null>(null);
@@ -35,22 +24,14 @@ export function Journal() {
   useEffect(() => {
     if (!client || !session) return;
     const uid = session.user.id;
-    Promise.all([
-      fetchEntry(client, uid, date),
-      fetchPrayerFor(client, uid, date).catch(() => null),
-      listEntries(client, uid),
-      fetchMembership(client, uid),
-    ])
-      .then(([e, p, all, m]) => {
+    Promise.all([listEntries(client, uid), fetchMembership(client, uid)])
+      .then(([all, m]) => {
         setMember(isMember(m));
-        setEntry(e);
-        if (e?.verse_ref) setVerse({ ref: e.verse_ref, category: p?.verse_category ?? 'something-else' });
-        else if (p) setVerse({ ref: p.verse_ref, category: p.verse_category });
         setPast(all);
       })
       .catch(() => setLoadError(true))
       .finally(() => setLoaded(true));
-  }, [client, session, date]);
+  }, [client, session]);
 
   if (!client || (ready && !session)) return <Navigate to="/" replace />;
 
@@ -75,9 +56,7 @@ export function Journal() {
     );
   }
   const readOnly = loaded && member === false;
-
-  const prompt = entry?.prompt ?? promptFor(verse.category, date);
-  const verseText = lookup(verse.ref, versesFile.verses as Record<string, string>);
+  const story = Boolean(profile?.personalization_enabled);
 
   return (
     <div className="journal stack">
@@ -85,7 +64,7 @@ export function Journal() {
         <i>Journal</i>
         <span>{longDate(date)}</span>
       </p>
-      {readOnly ? null : <Scripture text={verseText} reference={verse.ref} />}
+      {readOnly || !day ? null : <Scripture text={day.verseText} reference={day.verseRef} />}
       {readOnly ? (
         <div className="stack">
           <p className="notice">Your membership has ended. You can still read and delete your entries. To write again, renew your membership.</p>
@@ -100,17 +79,28 @@ export function Journal() {
       ) : loaded && !hasConsent(profile) ? (
         <ConsentInvite what="Before you write, please read how we care for your words." returnTo="/journal" />
       ) : loaded ? (
-        <EntryEditor
-          date={date}
-          prompt={prompt}
-          verseRef={verse.ref}
-          entry={entry}
-          onSaved={(e) => {
-            setEntry(e);
-            // Show today's entry in the list straight away.
-            setPast((all) => [e, ...all.filter((x) => x.id !== e.id)]);
-          }}
-        />
+        <nav className="journal-start choice-group__list" aria-label="Start an entry">
+          <Link to="/journal/new/today" className="choice">
+            <span className="choice__text">
+              <span className="choice__label">Today</span>
+              <span className="choice__hint">Come boldly, in four short steps with today’s verse. One line is enough.</span>
+            </span>
+          </Link>
+          {story ? (
+            <Link to="/journal/new/story" className="choice">
+              <span className="choice__text">
+                <span className="choice__label">My story</span>
+                <span className="choice__hint">Questions shaped by what you’ve been carrying lately.</span>
+              </span>
+            </Link>
+          ) : null}
+          <Link to="/journal/new/free" className="choice">
+            <span className="choice__text">
+              <span className="choice__label">Free write</span>
+              <span className="choice__hint">A blank page.</span>
+            </span>
+          </Link>
+        </nav>
       ) : (
         <p className="muted" role="status">
           One moment…
@@ -127,16 +117,21 @@ export function Journal() {
             Answered prayers
           </Link>
         </div>
-        {past.length > 0 && !readOnly ? <p className="fine">Open an entry to highlight words, lock it, or mark a prayer answered.</p> : null}
+        <p className="fine">
+          <Link to="/journal/requests">Prayer requests</Link> · <Link to="/journal/words">Your words</Link>
+        </p>
         {past.length === 0 ? (
           <p className="muted">Your entries will appear here once you save one. Open any entry to highlight words or mark a prayer answered.</p>
         ) : (
           <ul className="entry-list">
             {past.map((e) => (
               <li key={e.id}>
-                <Link to={`/journal/${e.entry_date}`} className="entry-list__item">
-                  <span className="entry-list__date">{e.entry_date === date ? `Today · ${longDate(e.entry_date)}` : longDate(e.entry_date)}</span>
-                  <span className="entry-list__preview">{e.body.split('\n')[0].slice(0, 90) || 'Empty entry'}</span>
+                <Link to={`/journal/e/${e.id}`} className="entry-list__item">
+                  <span className="entry-list__date">
+                    {e.entry_date === date ? `Today · ${longDate(e.entry_date)}` : longDate(e.entry_date)}
+                    {e.mode && e.mode !== 'free' ? ` · ${MODE_LABEL[e.mode]}` : ''}
+                  </span>
+                  <span className="entry-list__preview">{(e.body.split('\n')[0] || e.linger_word || '').slice(0, 90) || 'Empty entry'}</span>
                   <span className="entry-list__tags">
                     {e.locked ? <span>Locked</span> : null}
                     {e.answered_at ? <span className="entry-list__answered">Answered</span> : null}

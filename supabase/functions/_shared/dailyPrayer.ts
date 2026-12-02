@@ -14,7 +14,7 @@ import { lookup, type VerseMap } from './scripture.ts';
 import { mayReceivePrayer } from './plans.ts';
 
 /** Logged per user for the daily AI limit. The safety check is never logged (SAFETY AND LEGAL 1). */
-export type AiKind = 'prayer' | 'check' | 'themes';
+export type AiKind = 'prayer' | 'check' | 'themes' | 'prompts';
 
 export type Fallback = { category: string; ref: string; prayer: string; step: string };
 

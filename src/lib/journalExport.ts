@@ -1,8 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Entry } from './journal';
+import { splitBody, type Entry } from './journal';
 import { longDate } from './dates';
 
-const COLUMNS = 'id, entry_date, prompt, verse_ref, body, locked, highlights, answered_at, answered_note';
+const COLUMNS = 'id, entry_date, prompt, verse_ref, body, locked, highlights, answered_at, answered_note, linger_word, sections, created_at';
 const PAGE = 1000;
 
 /** Every one of her entries, oldest first (read through her own session, so RLS applies). */
@@ -14,6 +14,7 @@ export async function fetchAllEntries(client: SupabaseClient, userId: string): P
       .select(COLUMNS)
       .eq('user_id', userId)
       .order('entry_date', { ascending: true })
+      .order('created_at', { ascending: true })
       .range(from, from + PAGE - 1);
     if (error) throw error;
     all.push(...((data ?? []) as Entry[]));
@@ -34,7 +35,11 @@ export function journalAsText(entries: Entry[], exportedOn: Date = new Date()): 
     out.push(rule, longDate(e.entry_date) + (e.locked ? '  (locked)' : ''));
     if (e.verse_ref) out.push(`Verse: ${e.verse_ref} (World English Bible)`);
     if (e.prompt) out.push(`Prompt: ${e.prompt}`);
-    out.push('', e.body.trim() || '(empty)', '');
+    if (e.linger_word) out.push(`Your word: ${e.linger_word}`);
+    const parts = splitBody(e);
+    if (parts) for (const part of parts) out.push('', part.prompt, part.text);
+    else out.push('', e.body.trim() || '(empty)');
+    out.push('');
     if (e.answered_at) {
       const when = new Date(e.answered_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
       out.push(`Answered on ${when}${e.answered_note ? `: ${e.answered_note}` : ''}`, '');

@@ -4,19 +4,25 @@ import { Button, Choice, TextField } from '../../components';
 import { useAuth } from '../../auth/AuthProvider';
 import { useDictation } from '../../lib/dictation';
 import { createEntry, updateEntry, type Entry } from '../../lib/journal';
-import { checkText, type SupportState } from '../../lib/safety';
+import type { SupportState } from '../../lib/safety';
+import { checkEntry } from '../../lib/entrySafety';
 import { SupportLine } from '../../components/SupportLine';
 
 type Props = {
   date: string;
+  /** The field's label (Free write: an invitation, not a stored prompt). */
   prompt: string;
   verseRef: string | null;
   entry: Entry | null;
   onSaved: (e: Entry) => void;
+  /** Today's prayer categories, kept with a new entry (for search and the weekly look-back). */
+  categories?: string[];
+  /** For a new entry: called once it is saved and checked, instead of staying on this form. */
+  onDone?: (e: Entry, level: 0 | 1 | 2 | null, showSupport: boolean) => void;
 };
 
 /** Writing an entry: free text, voice-to-text, and a lock. */
-export function EntryEditor({ date, prompt, verseRef, entry, onSaved }: Props) {
+export function EntryEditor({ date, prompt, verseRef, entry, onSaved, categories = [], onDone }: Props) {
   const { client, session, profile } = useAuth();
   const navigate = useNavigate();
   const here = useLocation().pathname;
@@ -35,29 +41,22 @@ export function EntryEditor({ date, prompt, verseRef, entry, onSaved }: Props) {
     setStatus('');
     try {
       const saved = entry
-        ? await updateEntry(client, entry.id, { body, locked })
-        : await createEntry(client, session.user.id, { entry_date: date, prompt, verse_ref: verseRef, body, locked });
+        ? // Rewriting a four-movement entry turns it into free writing (its parts no longer line up).
+          await updateEntry(client, entry.id, { body, locked, ...(entry.sections && body !== entry.body ? { sections: null } : {}) })
+        : await createEntry(client, session.user.id, { entry_date: date, prompt: null, verse_ref: verseRef, body, locked, mode: 'free', categories });
       onSaved(saved);
       setStatus('Saved.');
       // The safety-only check, on EVERY entry: locked or not, personalization on or off
       // (SAFETY AND LEGAL 1). Her entry is saved first; only the level is stored with it.
-      if (!entry || entry.body !== body || entry.safety_level == null) {
-        const previous = entry?.safety_level ?? null;
-        const level = await checkText(client, body);
-        let checked = saved;
-        try {
-          checked = await updateEntry(client, saved.id, { safety_level: level });
-          onSaved(checked);
-        } catch {
-          /* the level just isn't remembered; the entry itself is saved */
-        }
-        if (level === 2 && previous !== 2) {
-          // Level 2: the support screen, once per entry. "I'm safe, take me back" returns here.
-          const state: SupportState = { fromCrisis: true, returnTo: here };
-          navigate('/support', { state });
-        } else if (level === 1) {
-          setQuietLineFor(checked.id);
-        }
+      const checked = await checkEntry(client, saved, entry);
+      if (checked.level !== null) onSaved(checked.entry);
+      if (onDone) return onDone(checked.entry, checked.level, checked.showSupport);
+      if (checked.showSupport) {
+        // Level 2: the support screen, once per entry. "I'm safe, take me back" returns here.
+        const state: SupportState = { fromCrisis: true, returnTo: here };
+        navigate('/support', { state });
+      } else if (checked.level === 1) {
+        setQuietLineFor(checked.entry.id);
       }
     } catch {
       setStatus('That didn’t save. Please check your connection and try again.');

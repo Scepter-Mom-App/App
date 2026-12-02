@@ -11,6 +11,10 @@ import {
   PRAYER_SCHEMA,
   PRAYER_SYSTEM,
   SAFETY_SCHEMA,
+  JOURNAL_PROMPTS_SCHEMA,
+  JOURNAL_PROMPTS_SYSTEM,
+  PROMPT_CHECK_SYSTEM,
+  journalPromptsUserMessage,
   SAFETY_SYSTEM,
   THEMES_SCHEMA,
   THEMES_SYSTEM,
@@ -21,6 +25,7 @@ import {
 } from './prompts.ts';
 import type { Draft } from './validate.ts';
 import type { Level } from './safety.ts';
+import type { JournalPromptsAi, PromptTriple } from './journalPromptsRequest.ts';
 
 export type Models = { prayer: string; check: string };
 
@@ -40,7 +45,7 @@ function parseJson<T>(text: string, what: string): T {
   }
 }
 
-export type Ai = AiDeps & {
+export type Ai = AiDeps & JournalPromptsAi & {
   /** The safety-only check (safety.ts): chooses Level 0, 1 or 2. Throws if it can't answer. */
   safety: (text: string) => Promise<Level>;
   themes: (entries: string[]) => Promise<string[]>;
@@ -93,6 +98,31 @@ export function makeAi(client: Anthropic, models: Models): Ai {
       const level = parseJson<{ level: number }>(textOf(res.content), 'safety').level;
       if (level !== 0 && level !== 1 && level !== 2) throw new Error('safety: unexpected level');
       return level;
+    },
+
+    async journalPrompts(input): Promise<PromptTriple> {
+      const res = await client.messages.create({
+        model: models.prayer,
+        max_tokens: 1500,
+        system: JOURNAL_PROMPTS_SYSTEM,
+        messages: [{ role: 'user', content: journalPromptsUserMessage(input) }],
+        output_config: { effort: 'low', format: { type: 'json_schema', schema: JOURNAL_PROMPTS_SCHEMA } },
+      });
+      if (res.stop_reason !== 'end_turn') throw new Error(`journal prompts stopped: ${res.stop_reason}`);
+      return parseJson<PromptTriple>(textOf(res.content), 'journal prompts');
+    },
+
+    async reviewPrompts(p): Promise<Review> {
+      const res = await client.messages.create({
+        model: models.check,
+        max_tokens: 1000,
+        system: PROMPT_CHECK_SYSTEM,
+        messages: [{ role: 'user', content: `Linger: ${p.linger}\nThird: ${p.third}\nRise: ${p.rise}` }],
+        output_config: { effort: 'low', format: { type: 'json_schema', schema: CHECK_SCHEMA } },
+      });
+      if (res.stop_reason !== 'end_turn') return { pass: false, problems: [`review stopped: ${res.stop_reason}`] };
+      const out = parseJson<Review>(textOf(res.content), 'prompt review');
+      return { pass: out.pass === true, problems: Array.isArray(out.problems) ? out.problems : [] };
     },
 
     async themes(entries): Promise<string[]> {

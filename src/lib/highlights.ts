@@ -51,3 +51,22 @@ export function segments(text: string, ranges: Range[]): Segment[] {
   if (pos < text.length) out.push({ text: text.slice(pos), start: pos, highlighted: false });
   return out;
 }
+
+/** The highlights that fall inside one part of a text, as offsets within that part. */
+export function shiftIn(ranges: Range[], start: number, length: number): Range[] {
+  return normalize(
+    ranges.map(([a, b]) => [a - start, b - start] as Range),
+    length,
+  );
+}
+
+/** Replaces one part's highlights (given within the part) in the whole text's highlights. */
+export function shiftOut(all: Range[], part: Range[], start: number, length: number, total: number): Range[] {
+  const outside = all.flatMap(([a, b]) => {
+    const kept: Range[] = [];
+    if (a < start) kept.push([a, Math.min(b, start)]);
+    if (b > start + length) kept.push([Math.max(a, start + length), b]);
+    return kept;
+  });
+  return normalize([...outside, ...part.map(([a, b]) => [a + start, b + start] as Range)], total);
+}

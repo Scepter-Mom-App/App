@@ -1,18 +1,23 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Button, TextField } from '../../components';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Button, Scripture, TextField } from '../../components';
+import { SupportLine } from '../../components/SupportLine';
+import versesFile from '../../data/verses.json';
+import { lookup } from '../../../supabase/functions/_shared/scripture.ts';
 import { HighlightableText } from '../../components/HighlightableText';
 import { useAuth } from '../../auth/AuthProvider';
 import { longDate } from '../../lib/dates';
-import { deleteEntry, fetchEntry, updateEntry, type Entry } from '../../lib/journal';
+import { deleteEntry, fetchEntry, splitBody, updateEntry, type Entry } from '../../lib/journal';
+import { shiftIn, shiftOut } from '../../lib/highlights';
 import type { Range } from '../../lib/highlights';
 import { EntryEditor } from './EntryEditor';
 import { fetchMembership, isMember } from '../../lib/membership';
 import { hasConsent } from '../../lib/profile';
 
-/** One past entry: read, highlight, lock, mark answered, edit or delete. */
+/** One entry: read, highlight, lock, mark answered, edit or delete. */
 export function EntryPage() {
-  const { date = '' } = useParams();
+  const { id = '' } = useParams();
+  const arrived = useLocation().state as { saved?: boolean; level?: 0 | 1 | 2 | null } | null;
   const { client, ready, session, profile } = useAuth();
   const navigate = useNavigate();
   const [entry, setEntry] = useState<Entry | null | undefined>(undefined);
@@ -20,28 +25,30 @@ export function EntryPage() {
   const [answering, setAnswering] = useState(false);
   const [note, setNote] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState(arrived?.saved ? 'Saved.' : '');
   const [isMemberNow, setMember] = useState(true);
   // Changing an entry needs membership AND her health data consent (SAFETY AND LEGAL 2).
   const member = isMemberNow && hasConsent(profile);
 
   useEffect(() => {
     if (!client || !session) return;
-    fetchEntry(client, session.user.id, date).then(setEntry, () => setEntry(null));
+    fetchEntry(client, id).then(setEntry, () => setEntry(null));
     fetchMembership(client, session.user.id).then((m) => setMember(isMember(m)), () => {});
-  }, [client, session, date]);
+  }, [client, session, id]);
 
   if (!client || (ready && !session)) return <Navigate to="/" replace />;
   if (entry === undefined) return <p className="muted" role="status">One moment…</p>;
   if (entry === null)
     return (
       <div className="stack">
-        <p className="muted">There’s no entry for this day.</p>
+        <p className="muted">This entry isn’t here anymore.</p>
         <Link to="/journal" className="btn btn--quiet">
           Back to journal
         </Link>
       </div>
     );
+
+  const parts = splitBody(entry);
 
   async function patch(p: Parameters<typeof updateEntry>[2], done: string) {
     if (!client || !entry) return;
@@ -60,11 +67,19 @@ export function EntryPage() {
         <span>{longDate(entry.entry_date)}</span>
       </p>
       {entry.prompt ? <p className="journal__prompt">{entry.prompt}</p> : null}
+      {entry.verse_ref && entry.sections?.length ? <Scripture text={lookup(entry.verse_ref, versesFile.verses as Record<string, string>)} reference={entry.verse_ref} /> : null}
+      {entry.linger_word ? (
+        <p>
+          <span className="fine">Your word · </span>
+          <span className="entry-word">{entry.linger_word}</span>
+        </p>
+      ) : null}
 
       {editing ? (
         <EntryEditor
           date={entry.entry_date}
           prompt={entry.prompt ?? 'Your entry'}
+          categories={entry.categories}
           verseRef={entry.verse_ref}
           entry={entry}
           onSaved={(e) => {
@@ -74,12 +89,30 @@ export function EntryPage() {
         />
       ) : (
         <>
-          <HighlightableText
-            className="journal__body"
-            text={entry.body}
-            highlights={entry.highlights as Range[]}
-            onChange={member ? (h) => patch({ highlights: h }, 'Highlight saved.') : undefined}
-          />
+          {parts ? (
+            parts.map((part) => (
+              <section key={part.key} className="entry-section">
+                <p className="entry-section__prompt">{part.prompt}</p>
+                <HighlightableText
+                  className="journal__body"
+                  text={part.text}
+                  highlights={shiftIn(entry.highlights as Range[], part.start, part.text.length)}
+                  onChange={
+                    member
+                      ? (h) => patch({ highlights: shiftOut(entry.highlights as Range[], h, part.start, part.text.length, entry.body.length) }, 'Highlight saved.')
+                      : undefined
+                  }
+                />
+              </section>
+            ))
+          ) : (
+            <HighlightableText
+              className="journal__body"
+              text={entry.body}
+              highlights={entry.highlights as Range[]}
+              onChange={member ? (h) => patch({ highlights: h }, 'Highlight saved.') : undefined}
+            />
+          )}
           {member ? (
             <p className="fine">Select words, then tap “Highlight.”</p>
           ) : (
@@ -133,6 +166,7 @@ export function EntryPage() {
       <p className="fine" role="status" aria-live="polite">
         {status}
       </p>
+      {arrived?.level === 1 ? <SupportLine itemId={`entry:${entry.id}`} /> : null}
 
       <section className="section">
         {confirmDelete ? (

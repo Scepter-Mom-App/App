@@ -110,12 +110,15 @@ export function hasConsent(profile: Profile | null | undefined): boolean {
 }
 
 /**
- * Deletes her journal and every word she typed that we kept: journal entries, and the notes she added
- * to prayers (answered notes and feedback notes). Prayer sentences are never stored.
+ * Deletes her journal and every word she typed that we kept: journal entries, prayer requests,
+ * highlighted words, and the notes she added to prayers (answered notes and feedback notes).
+ * Prayer sentences are never stored.
  */
 export async function deleteTypedContent(client: SupabaseClient, userId: string): Promise<void> {
-  const entries = await client.from('journal_entries').delete().eq('user_id', userId);
-  if (entries.error) throw entries.error;
+  for (const table of ['prayer_requests', 'highlighted_words', 'journal_entries']) {
+    const res = await client.from(table).delete().eq('user_id', userId);
+    if (res.error) throw res.error;
+  }
   const notes = await client.from('prayers').update({ answered_note: null, rating_note: null }).eq('user_id', userId);
   if (notes.error) throw notes.error;
 }

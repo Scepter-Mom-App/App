@@ -545,3 +545,55 @@
     print-color-adjust: exact;
   }
 }
+
+/* Journal: LINGER, tappable words of today's verse */
+.verse-words__word {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0.05em 0;
+  margin: 0;
+  cursor: pointer;
+  border-radius: 2px;
+  -webkit-tap-highlight-color: transparent;
+}
+.verse-words__word.is-on {
+  color: var(--paper);
+  background: var(--tyrian);
+  box-shadow: 0 0 0 0.12em var(--tyrian);
+}
+.verse-words__word:focus-visible {
+  outline: 2px solid var(--tyrian);
+  outline-offset: 2px;
+}
+
+/* Journal: one movement per screen, large type */
+.movement__prompt {
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  line-height: 1.25;
+}
+.movement__actions {
+  display: grid;
+  gap: 8px;
+}
+.entry-section + .entry-section {
+  margin-top: 1.5rem;
+}
+.entry-section__prompt {
+  font-size: var(--text-xs);
+  color: var(--grey);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.entry-word {
+  font-family: var(--serif);
+  font-size: var(--text-scripture);
+  color: var(--tyrian);
+}
+.journal-start .choice {
+  text-decoration: none;
+  color: inherit;
+}

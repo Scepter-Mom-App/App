@@ -13,7 +13,88 @@ export type JournalRowFake = {
   answered_at: string | null;
   answered_note: string | null;
   safety_level?: 0 | 1 | 2 | null;
+  mode?: 'today' | 'story' | 'free';
+  kind?: 'ask' | 'thank' | null;
+  linger_word?: string | null;
+  categories?: string[];
+  sections?: { key: string; prompt: string; length: number }[] | null;
+  created_at?: string;
 };
+
+export type WordRowFake = { id: string; word: string; verse_ref: string; entry_id: string | null; created_at: string };
+export type RequestRowFake = { id: string; body: string; entry_id: string | null; answered_at: string | null; answered_note: string | null; created_at: string };
+
+type Row = Record<string, unknown>;
+
+/**
+ * A small query over an in-memory table: eq / not(col, 'is', null) / order / limit / range,
+ * finished by maybeSingle() or by awaiting it.
+ */
+function query<T>(rows: T[], range?: (from: number, to: number) => void) {
+  let out = [...rows] as Row[];
+  const sorts: { col: string; asc: boolean }[] = [];
+  const done = () => {
+    const sorted = [...out];
+    sorted.sort((a, b) => {
+      for (const { col, asc } of sorts) {
+        const c = String(a[col] ?? '').localeCompare(String(b[col] ?? ''));
+        if (c) return asc ? c : -c;
+      }
+      return 0;
+    });
+    return sorted as T[];
+  };
+  const q = {
+    eq(col: string, val: unknown) {
+      // user_id is not kept on fake rows: every row is hers.
+      if (col !== 'user_id') out = out.filter((r) => r[col] === val);
+      return q;
+    },
+    not(col: string) {
+      out = out.filter((r) => r[col] != null);
+      return q;
+    },
+    order(col: string, o?: { ascending?: boolean }) {
+      sorts.push({ col, asc: o?.ascending ?? true });
+      return q;
+    },
+    limit: async (n: number) => ({ data: done().slice(0, n), error: null }),
+    range: async (from: number, to: number) => {
+      range?.(from, to);
+      return { data: done().slice(from, to + 1), error: null };
+    },
+    maybeSingle: async () => ({ data: done()[0] ?? null, error: null }),
+    then: (resolve: (v: { data: T[]; error: null }) => void) => resolve({ data: done(), error: null }),
+  };
+  return q;
+}
+
+/** insert / update(patch).eq(id) / delete().eq(id) on an in-memory table. */
+function writable<T extends { id: string }>(rows: T[], prefix: string, defaults: () => Partial<T>) {
+  const insert = vi.fn((row: Row) => {
+    const { user_id: _u, ...rest } = row;
+    const saved = { id: `${prefix}${rows.length + 1}`, created_at: new Date().toISOString(), ...defaults(), ...rest } as unknown as T;
+    rows.push(saved);
+    const result = { data: saved, error: null };
+    return { select: () => ({ single: async () => result }), then: (r: (v: { error: null }) => void) => r({ error: null }) };
+  });
+  const update = vi.fn((patch: Partial<T>) => ({
+    eq: (_c: string, id: string) => {
+      const i = rows.findIndex((e) => e.id === id);
+      if (i >= 0) rows[i] = { ...rows[i], ...patch };
+      const result = { data: rows[i], error: null };
+      return { select: () => ({ single: async () => result }), then: (r: (v: { error: null }) => void) => r({ error: null }) };
+    },
+  }));
+  const remove = vi.fn(() => ({
+    eq: async (_c: string, id: string) => {
+      const i = rows.findIndex((e) => e.id === id);
+      if (i >= 0) rows.splice(i, 1);
+      return { error: null };
+    },
+  }));
+  return { insert, update, delete: remove, select: () => query(rows) };
+}
 
 /** A stored prayer row as the database returns it (no verse_text). */
 export type PrayerRowFake = {
@@ -43,6 +124,10 @@ export function fakeSupabase(
     profile?: Partial<Profile> | null;
     prayers?: PrayerRowFake[];
     journal?: JournalRowFake[];
+    words?: WordRowFake[];
+    requests?: RequestRowFake[];
+    /** What the journal-prompts function returns (default: unavailable, so the library is used). */
+    journalPromptsResult?: unknown;
     /** What the daily-prayer function returns: a body, or an Error to simulate failure. */
     invokeResult?: unknown;
     /** Her subscriptions row, if any. */
@@ -57,6 +142,10 @@ export function fakeSupabase(
 ) {
   const prayers: PrayerRowFake[] = opts.prayers ? [...opts.prayers] : [];
   const journal: JournalRowFake[] = opts.journal ? [...opts.journal] : [];
+  const words: WordRowFake[] = opts.words ? [...opts.words] : [];
+  const requests: RequestRowFake[] = opts.requests ? [...opts.requests] : [];
+  const wordsTable = writable(words, 'w', () => ({ entry_id: null }));
+  const requestsTable = writable(requests, 'r', () => ({ entry_id: null, answered_at: null, answered_note: null }));
   let profile: Profile | null =
     opts.profile === null
       ? null
@@ -101,7 +190,9 @@ export function fakeSupabase(
           ? opts.safetyResult instanceof Error
             ? opts.safetyResult
             : { level: opts.safetyResult ?? 0 }
-          : opts.invokeResult;
+          : name === 'journal-prompts'
+            ? (opts.journalPromptsResult ?? new Error('unavailable'))
+            : opts.invokeResult;
     if (result instanceof Error) return { data: null, error: result };
     return { data: result ?? null, error: null };
   });
@@ -115,7 +206,17 @@ export function fakeSupabase(
       signOut: vi.fn(async () => ({ error: null })),
     },
     from: vi.fn((table: string) =>
-      table === 'prayers' ? prayersTable : table === 'journal_entries' ? journalTable : table === 'subscriptions' ? subscriptionsTable : profilesTable,
+      table === 'prayers'
+        ? prayersTable
+        : table === 'journal_entries'
+          ? journalTable
+          : table === 'highlighted_words'
+            ? wordsTable
+            : table === 'prayer_requests'
+              ? requestsTable
+              : table === 'subscriptions'
+                ? subscriptionsTable
+                : profilesTable,
     ),
     functions: { invoke },
     rpc: vi.fn(async (fn: string) => (fn === 'founding_spots_left' ? { data: opts.foundingSpotsLeft ?? 500, error: null } : { data: null, error: { message: 'unknown' } })),
@@ -154,49 +255,36 @@ export function fakeSupabase(
     update: prayerUpdate,
   };
 
-  // journal_entries: the chains used by src/lib/journal.ts
-  const journalInsert = vi.fn((row: Partial<JournalRowFake> & { user_id: string }) => {
-    const { user_id: _u, ...rest } = row;
-    const saved: JournalRowFake = { id: `j${journal.length + 1}`, highlights: [], answered_at: null, answered_note: null, prompt: null, verse_ref: null, body: '', locked: false, entry_date: '', ...rest };
-    journal.push(saved);
-    return { select: () => ({ single: async () => ({ data: saved, error: null }) }) };
-  });
-  const journalUpdate = vi.fn((patch: Partial<JournalRowFake>) => ({
-    eq: (_c: string, id: string) => {
-      const i = journal.findIndex((e) => e.id === id);
-      if (i >= 0) journal[i] = { ...journal[i], ...patch };
-      return { select: () => ({ single: async () => ({ data: journal[i], error: null }) }) };
-    },
+  // journal_entries: the chains used by src/lib/journal.ts and journalExport.ts
+  let seq = 0;
+  const journalTableW = writable(journal, 'j', () => ({
+    highlights: [],
+    answered_at: null,
+    answered_note: null,
+    prompt: null,
+    verse_ref: null,
+    body: '',
+    locked: false,
+    entry_date: '',
+    // Strictly increasing, so "newest first" is stable within a test.
+    created_at: new Date(Date.UTC(2026, 11, 2, 12, 0, seq++)).toISOString(),
   }));
-  const journalDelete = vi.fn(() => ({
-    eq: async (_c: string, id: string) => {
-      const i = journal.findIndex((e) => e.id === id);
-      if (i >= 0) journal.splice(i, 1);
-      return { error: null };
-    },
-  }));
-  const byDateDesc = (a: JournalRowFake, b: JournalRowFake) => b.entry_date.localeCompare(a.entry_date);
-  const journalTable = {
-    select: () => ({
-      eq: () => ({
-        eq: (_c: string, date: string) => ({ maybeSingle: async () => ({ data: journal.find((e) => e.entry_date === date) ?? null, error: null }) }),
-        order: () => ({
-          limit: async () => ({ data: [...journal].sort(byDateDesc), error: null }),
-          range: vi.fn(async (from: number, to: number) => ({ data: [...journal].sort(byDateDesc).reverse().slice(from, to + 1), error: null })),
-        }),
-        not: () => ({ order: async () => ({ data: journal.filter((e) => e.answered_at), error: null }) }),
-      }),
-    }),
-    insert: journalInsert,
-    update: journalUpdate,
-    delete: journalDelete,
-  };
+  const journalInsert = journalTableW.insert;
+  const journalUpdate = journalTableW.update;
+  const journalDelete = journalTableW.delete;
+  const range = vi.fn();
+  const journalTable = { ...journalTableW, select: () => query(journal, range) };
 
   return {
     journal,
     journalInsert,
     journalUpdate,
     journalDelete,
+    journalRange: range,
+    words,
+    requests,
+    wordsInsert: wordsTable.insert,
+    requestsInsert: requestsTable.insert,
     client: client as unknown as SupabaseClient,
     raw: client,
     upsert,

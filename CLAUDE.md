@@ -178,6 +178,17 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   Export: Settings → `/journal/export` (`src/pages/journal/JournalExport.tsx`): branded print-ready
   document, "Save as PDF" = window.print() with print CSS in pages.css; plain text via
   `src/lib/journalExport.ts`. Members + former members only; built on the device, never uploaded.
+- Four movements (Barbara, 2026-12-02): migration `20261210000000_journal_movements.sql` (several entries a
+  day; mode/kind/linger_word/categories/sections; tables `highlighted_words`, `prayer_requests`, service_role
+  nothing). Answers are joined into `body` with "\n\n"; `sections` [{key, prompt, length}] says which part
+  answers which prompt (`composeBody`/`splitBody` in `src/lib/journal.ts`; highlights split per part with
+  `shiftIn`/`shiftOut`). Routes: `/journal` (Today / My story [personalization only] / Free write + list),
+  `/journal/new/:mode` (`JournalWrite.tsx`, draft in sessionStorage), `/journal/e/:id` (EntryPage),
+  `/journal/requests`, `/journal/words`; old `/journal/:date` → `/journal`. `src/components/VerseWords.tsx`
+  (tap a word or phrase in the verse), `src/lib/journalDay.ts` (today's verse/category), `src/lib/entrySafety.ts`
+  (safety check after every save). Prompts: `_shared/journalLibrary.ts` (Barbara's library, word for word),
+  function `journal-prompts/` (`journalPromptsRequest.ts`: AI varies wording or writes My Story prompts from
+  themes of unlocked entries; second check; otherwise the library as written). Thank → `answered_at` set.
 - Payments: `supabase/functions/_shared/plans.ts` (ALL prices, founding switch, FREE_PRAYERS,
   `mayReceivePrayer`), `billing.ts` (checkout/portal/webhook, `rowFromSubscription` reads period end from
   subscription items), functions `billing/` and `stripe-webhook/` (Stripe 23.1.0, deployed
@@ -194,9 +205,12 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 - 2026-12-02 — Safety check built (SAFETY AND LEGAL 1 + CRISIS CALIBRATION): three levels, every entry checked
   (locked or not), "I'm safe, take me back", Level 1 quiet line, anonymous Level 2 count, "Written with AI,
   grounded in Scripture." on AI prayers. Old pattern check (`crisis.ts`) removed.
+- 2026-12-02 — Four-movement journal built (Come, Linger, Ask/Thank, Rise; Today / My story / Free write;
+  words; prayer requests; several entries a day; safety check on every entry). Not yet published.
+  Next: Barbara's phone test (with the M5 payment test), then search and "Your week with God".
 - 2026-12-02 — 18+ (sign-in + one-time AgeCheck), health data consent (onboarding step 6, /consent, Settings
   withdraw), onboarding AI disclosure, no-persona prompt rules, NEVER "therapy" wording test, support screen
-  "can't reach out" line. Not yet published. Next: the four-step journal, then Barbara's phone test.
+  "can't reach out" line. Not yet published.
 
 - 2026-12-01 — Spec and CLAUDE.md created.
 - 2026-12-01 — Milestone 1 built and approved. Live at scepter-mom-app.github.io/App/.
