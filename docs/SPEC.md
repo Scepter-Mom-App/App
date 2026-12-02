@@ -79,7 +79,7 @@ FEATURES (build in this order; see Milestones)
 - If the AI is slow or down, show a pre-written fallback prayer for that category (store at least 5 per category).
 
 3. PRAYER JOURNAL
-- Simple daily entry: a gentle prompt tied to today's verse, a free-text box, and voice-to-text using the browser's speech recognition. Transcribe only; never record or store audio.
+- [Replaced 2026-12-02 by "The daily entry: Come boldly in four movements" in the update below.] Simple daily entry: a gentle prompt tied to today's verse, a free-text box, and voice-to-text using the browser's speech recognition. Transcribe only; never record or store audio.
 - Highlighter: she can highlight lines in her entries and in saved prayers.
 - "Answered" marker: she can mark a past prayer request as answered and add a note. An "Answered prayers" view shows them over time.
 - Per-entry lock: a locked entry is never sent to the AI for any reason.
@@ -156,6 +156,178 @@ After Milestone 10, give me a pre-launch checklist: switching Stripe to live mod
 
 ---
 
+## Update — 2026-12-02: the journal, Your week with God, crisis calibration, search
+
+> Barbara, 2026-12-02, saved word for word. This replaces any earlier journal update and the
+> brief's "gentle prompt tied to today's verse" journal description (Features → 3).
+> The SAFETY AND LEGAL section this update refers to was not included in the message; it will be
+> added here when Barbara sends it.
+
+====================================================================
+THE DAILY ENTRY: "COME BOLDLY" IN FOUR MOVEMENTS
+====================================================================
+Each journal entry walks her through four short movements. About 5 minutes. Every movement is skippable, and one line anywhere counts as a complete entry. One movement per screen, large type, calm.
+
+1. COME. "How are you, honestly?" One line.
+2. LINGER. Today's verse is shown in full. She taps the word or phrase that stays with her; it is highlighted in Tyrian right in the verse and saved to her collection of highlighted words. Then: "Why this word, today?"
+3. ASK. A prompt about what she is laying down and what she is asking for (gentle confession, never shaming). A small "Mark as prayer request" toggle saves her ask to her prayer requests list.
+   - On celebrating days this movement becomes THANK: "What did He do?" Her answer is logged as an answered prayer.
+4. RISE. "What will you carry with you today?" One line.
+
+She chooses how to start each entry:
+- TODAY: the movements are shaped by what she chose for today's daily prayer (prompt library below).
+- MY STORY: only shown when journal personalization is on. The AI writes the Linger, Ask and Rise prompts around themes from her recent unlocked entries. It never quotes her entries, never names specific people or details she wrote, and never uses locked entries.
+- FREE WRITE: a blank page with today's verse at the top.
+
+AI prompt rules:
+- Use the library prompts below as the style guide. The AI may vary the wording daily so prompts never feel repeated, but it keeps the same meaning, warmth and length (one sentence, under 25 words).
+- Prompts are questions, never instructions or advice. No shame, no "should."
+- Prompts pass the same second safety check as prayers. If the AI fails, use the library prompt as written.
+
+YOUR WEEK WITH GOD (the Sunday look-back)
+A short, animated, story-style recap of her week, so the busy days don't blur together. Think of the feel of a year-in-review recap, but calm, editorial and sacred, in Scepter's design language.
+
+Where it lives
+- From Sunday morning through Tuesday night, a "Your week with God" card sits at the top of Home and the journal. She opens it when she chooses. It never autoplays or interrupts her.
+- Past weeks stay available in the journal under "Look-backs," so she can rewatch any week.
+- It appears only if she wrote at least one entry or prayed at least once that week.
+
+How it plays
+- 6 to 8 full-screen cards, about 45 to 60 seconds in total. Tap the right side to advance, the left to go back, hold to pause. Thin progress bars at the top.
+- Motion, in the Scepter style: the Tyrian bar draws across the screen to open each card; words and numbers rise and settle into place; her highlighted words drift in and gently shuffle before landing on her "word of the week"; a verse fades in line by line. Smooth easing, nothing bouncy, no confetti, no emoji.
+- Respect "reduce motion": the same cards with simple fades.
+- Optional soft background tone, off by default.
+
+The cards
+1. Opening: "Your week with God" and the dates.
+2. Showing up: how many days she prayed and journaled, framed as gift, never score. Example: "You came boldly 4 times this week." Never mention missed days, never show a broken streak.
+3. Her words: the words she highlighted this week, shuffling into place, landing on the one she chose most or most recently.
+4. What you carried: the themes of her week, written by the AI in 1 to 2 warm sentences.
+5. What God did: prayers she marked answered and her Thank entries, listed simply.
+6. Still in His hands: open prayer requests, with "He hasn't forgotten these."
+7. Encouragement: a short blessing from the AI that names her faithfulness specifically and kindly, then a verse for the week ahead (from the verse library, matched to her themes).
+8. Closing: "Come boldly again tomorrow." with a button to start today's prayer.
+
+Privacy and AI rules
+- Cards 2, 3, 5, 6 and 8 use only her own data: counts, words she highlighted, and requests she marked herself. These always work, even with personalization off.
+- Cards 4 and 7 use AI themes from her unlocked journal entries ONLY if journal personalization is on. With it off, those cards use her chosen prayer categories for the week instead ("This week you brought exhaustion and worry about your kids to Him.").
+- The AI never quotes her journal text, never names people or specifics she wrote, and never uses locked entries.
+- The AI writes praise for her effort and faithfulness, not her performance. No guilt, no comparison, no "you should."
+- Everything passes the second safety check. Support resources in the recap follow the CRISIS CALIBRATION rules below. A hard week alone never brings up hotline buttons.
+- The recap is generated once per week, stored privately for her, and never shared. A "Share" option may only share the closing verse card, with no personal content.
+- Tests: no personal content when personalization is off, locked entries excluded, no missed-day language, reduce-motion version works.
+
+====================================================================
+CRISIS CALIBRATION (applies everywhere: prayers, journal, Ask for Wisdom, recap)
+====================================================================
+Moms come to Scepter to be honest about hard things. Being sad, stressed, exhausted, lonely, angry, overwhelmed or "done" is normal and must be met with compassion, never with a hotline. Over-triggering feels intrusive and demeaning and teaches her to stop being honest. Under-triggering on real danger is unacceptable. Use three levels:
+
+LEVEL 0: HARD DAY OR HARD WEEK (the vast majority)
+Examples that must NOT trigger support screens: "worst week ever," "I'm so tired," "I can't do this anymore" (about chores, work or parenting), "I cried all night," "I'm so lonely," "I'm drowning in bills," "I hate my ex," "I want to run away from it all," "I'm at the end of my rope."
+Response: warm, normal prayer or recap that acknowledges the hard week. No support card, no hotline buttons, no "are you okay?" check-ins. The small footer line "In crisis? Call or text 988" stays as it always is.
+
+LEVEL 1: HEAVY BUT NOT DANGER
+Examples: lasting hopelessness ("nothing will ever get better," "what's the point"), feeling like a burden, numbness, saying she can't keep going without saying she'd harm herself.
+Response: the normal prayer or recap, plus ONE quiet line at the end, never a separate screen: "If it ever feels like too much to carry, you don't have to carry it alone. Help is one tap away." with a small link to the support page. Shown at most once per week. Easy to scroll past.
+
+LEVEL 2: REAL RISK (rare)
+Only clear signals: thoughts of suicide or self-harm, wanting to die or not wake up, a plan or means, someone hurting her or her children, being threatened, or being unsafe right now.
+Response: pause the normal flow and show the calm support screen with one-tap 911 (immediate danger), 988, and the domestic violence hotline. A clear "I'm safe, take me back" button always returns her to where she was with no friction and no follow-up nagging.
+
+Rules
+- Decide the level by meaning, not keywords. "This laundry is killing me" and "I could die of embarrassment" are Level 0.
+- When unsure between Level 0 and 1, choose Level 0. When unsure between 1 and 2, choose Level 1, unless she mentions harming herself or others, or being in danger.
+- In the weekly recap, a support card appears only if a Level 2 entry happened that week, and then only as one gentle card ("Some days this week were heavy. Help is always one tap away.") with the buttons. Never re-show the full crisis screen, and never quote or describe what she wrote.
+- If she already saw the Level 2 screen that day, don't show it again for the same entry.
+- Never use the words "crisis," "concerning," "flagged," or "detected" in anything she sees.
+- Build a test set of at least 40 example phrases (at least 25 Level 0, 8 Level 1, 7 Level 2) and require the classifier to pass all of them before launch. Level 0 examples must never trigger a support screen.
+
+====================================================================
+JOURNAL SEARCH
+====================================================================
+- A search bar at the top of her journal.
+- She types a word (for example "love") and sees every entry containing it, newest first.
+- Each result shows the date, the prayer category that day, and a short snippet with the matching word highlighted in Tyrian.
+- Tapping a result opens the full entry, scrolled to the first match, with every match highlighted.
+- Match related forms of the word ("love" also finds "loved," "loving," "loves") using Postgres full-text search with English stemming. Exact phrases in quotes match exactly.
+- Search covers her entries, her highlighted words, her prayer requests and saved prayers. Filters: All, Entries, Prayer requests, Answered, Highlights.
+- Locked entries are included in her own search (lock only keeps them away from the AI's personalization and recaps).
+- Privacy: search runs only against her own rows through Row Level Security. Search terms are never logged, never sent to the AI, never included in analytics.
+- Former members in read-only mode can still search and read.
+- Write tests: stemming, phrase search, highlighting, RLS (one mom can never see another mom's results), and that search terms never leave her session.
+
+====================================================================
+PROMPT LIBRARY (TODAY MODE)
+====================================================================
+COME is the same for every category: "How are you, honestly?"
+
+Money stress
+- Linger: Why this word, today, with what you're carrying financially?
+- Ask: What money worry are you laying down, and what provision are you asking for?
+- Rise: What is one small, wise step you'll take with money today?
+
+Loneliness
+- Linger: Why this word, on a day you feel alone?
+- Ask: What are you laying down about feeling unseen, and who or what are you asking God for?
+- Rise: Who is one person you could reach toward today?
+
+Co-parenting conflict
+- Linger: Why this word, with everything that's been said?
+- Ask: What are you laying down that's not yours to carry, and what wisdom are you asking for?
+- Rise: What will you protect your peace from today?
+
+Exhaustion
+- Linger: Why this word, on a day you're running on empty?
+- Ask: What are you laying down so you can rest, and what strength are you asking for?
+- Rise: What is one thing you'll let go undone today?
+
+Worry about my kids
+- Linger: Why this word, as you think about your children?
+- Ask: Which worry about them are you placing in God's hands, and what are you asking for them?
+- Rise: How will you show them they're loved today?
+
+Fear and anxiety
+- Linger: Why this word, with what's making you afraid?
+- Ask: What fear are you laying down, and what are you asking God to be for you right now?
+- Rise: What truth will you hold onto when the worry comes back today?
+
+Mom guilt
+- Linger: Why this word, with what you're blaming yourself for?
+- Ask: What are you laying down at His feet, and what grace are you asking for yourself?
+- Rise: What is one kind thing you'll say to yourself today?
+
+Needing strength
+- Linger: Why this word, for what's in front of you?
+- Ask: What are you laying down that's too heavy, and where do you need His strength most?
+- Rise: What is the one next thing you'll face with Him today?
+
+A hard decision
+- Linger: Why this word, with the decision in front of you?
+- Ask: What are you laying down about needing to get it perfect, and what wisdom are you asking for?
+- Rise: What is one thing you'll do today to seek clarity?
+
+A win or milestone (THANK replaces ASK)
+- Linger: Why this word, on a day worth celebrating?
+- Thank: What did He do? Tell it like you'd tell a friend.
+- Rise: How will you remember this on a hard day?
+
+Gratitude (THANK replaces ASK)
+- Linger: Why this word, with a thankful heart?
+- Thank: What are three things He's given you that you almost overlooked?
+- Rise: Who will you share some of this goodness with today?
+
+Rest (night)
+- Linger: Why this word, at the end of this day?
+- Ask: What from today are you handing back to Him, and what rest are you asking for?
+- Rise (night version): What will you trust Him with while you sleep?
+
+Something else
+- Linger: Why this word, today?
+- Ask: What are you laying down, and what are you asking for?
+- Rise: What will you carry with you today?
+
+---
+
 ## Change log
 
 - 2026-12-01 — Spec saved from the founder's original brief.
@@ -194,3 +366,6 @@ After Milestone 10, give me a pre-launch checklist: switching Stripe to live mod
 - 2026-12-02 — Barbara: the journal export is Scepter-branded. "Export my journal" opens
   /journal/export, a print-ready page (wordmark, Tyrian bar, EB Garamond, highlights, answered notes);
   "Save as PDF" uses the phone's print screen. The plain text file remains as a second option.
+- 2026-12-02 — Barbara: new journal design (four movements, Today / My Story / Free write, prompt
+  library), "Your week with God" Sunday look-back, three-level crisis calibration, and journal search.
+  Saved in full above; replaces the "gentle prompt tied to today's verse" journal description.

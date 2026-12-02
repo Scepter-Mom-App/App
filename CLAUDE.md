@@ -77,8 +77,8 @@ every screen must work one-handed and load fast.
   Scripture outside the provided WEB text; never invent references.
 - Every response passes a second check with `AI_MODEL_CHECK`. On failure: regenerate once, then
   use a pre-written fallback (at least 5 per category).
-- Crisis detection on user-typed text → calm support screen (988, DV Hotline 1-800-799-7233, 911).
-  Never counsel a crisis with AI. Footer always shows "In crisis? Call or text 988".
+- Crisis detection on user-typed text uses three levels (see SAFETY AND LEGAL below). Never counsel
+  a crisis with AI. Footer always shows "In crisis? Call or text 988".
 - Per-user daily rate limits on AI calls.
 
 ## Build order (milestones)
@@ -201,3 +201,30 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
   Fixed: onboarding save used upsert (refused, see Supabase notes); old installs kept stale code, so
   the service worker is now registered in `src/lib/pwa.ts` and reloads on update. Waiting for her to
   finish the rest of the M2 phone test (Settings toggle, reopen, More help, sign out) and give OK.
+
+## SAFETY AND LEGAL (Barbara, 2026-12-02; full text in SPEC "Update — 2026-12-02")
+
+- **Crisis calibration, three levels, everywhere** (prayers, journal, Ask for Wisdom, recap). Decide by
+  meaning, not keywords ("this laundry is killing me" is Level 0).
+  - Level 0, hard day/week (the vast majority): normal warm response. No support card, no hotline
+    buttons, no "are you okay?". Footer line stays.
+  - Level 1, heavy but not danger (lasting hopelessness, burden, numbness): normal response plus ONE
+    quiet line at the end linking to `/support`, at most once per week. Never a separate screen.
+  - Level 2, real risk (suicide/self-harm, wanting to die, plan or means, someone hurting her or her
+    kids, threats, unsafe now): pause and show the support screen (911, 988, DV Hotline) with
+    "I'm safe, take me back", which returns her to where she was. No nagging. Not re-shown that day
+    for the same entry.
+  - Unsure 0 vs 1 → 0. Unsure 1 vs 2 → 1, unless she mentions harming herself or others, or danger.
+  - Never show her the words "crisis", "concerning", "flagged" or "detected".
+  - Test set of ≥40 phrases (≥25 L0, ≥8 L1, ≥7 L2) must all pass before launch; L0 never triggers a screen.
+- **Lock rule (changed 2026-12-02):** a locked entry is included in HER OWN search, but never reaches
+  the AI: not personalization, not My Story prompts, not the weekly recap.
+- **AI never quotes her journal**, never names people or specifics she wrote; themes only, and only
+  with personalization on. Journal prompts are questions (one sentence, <25 words), never advice,
+  no "should"; they pass the second check, else the library prompt is used as written.
+- **Weekly recap** ("Your week with God"): stored privately, never shared; only the closing verse card
+  may be shared. Never mention missed days or streaks. Cards 4 and 7 use journal themes only with
+  personalization on (otherwise her chosen categories). Support card only after a Level 2 that week.
+- **Search** runs only on her own rows via RLS; terms are never logged, sent to AI or analysed.
+  Former members can still search and read.
+- Pending: the rest of this section (consent and age screens, legal pages) awaits Barbara's text.
