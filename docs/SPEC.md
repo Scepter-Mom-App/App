@@ -185,3 +185,6 @@ After Milestone 10, give me a pre-launch checklist: switching Stripe to live mod
   join). Trial or paying member: full journal. Membership ended: read and delete entries only (enforced
   in the database). Founding offer ($30/year) closes automatically after 500 founding members
   (cancellations do not reopen places); the plans file switch can still close it early.
+- 2026-12-02 — Barbara, for Milestone 8 (night prayer): reachable at any hour; from 8 PM to 5 AM (her
+  local time) it is the main button on the home screen, so a mom who wakes at 2 AM sees it first. The
+  night prayer screen stays dark with large text, since she'll be half asleep.

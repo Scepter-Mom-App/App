@@ -90,7 +90,8 @@ every screen must work one-handed and load fast.
 5. Payments: plans, trial, paywall, Customer Portal, webhooks (Stripe test mode).
 6. Gift a membership and church codes.
 7. Ask for Wisdom with full safety.
-8. Night prayer with audio (credits in `docs/AUDIO_CREDITS.md`).
+8. Night prayer with audio (credits in `docs/AUDIO_CREDITS.md`). Reachable any hour; main home-screen
+   button 8 PM–5 AM local time; dark screen, large text (Barbara, 2026-12-02).
 9. Morning reminders (Web Push + VAPID + scheduled job) and add-to-home-screen guide.
 10. Admin area, privacy and terms pages, account deletion, final polish.
 
