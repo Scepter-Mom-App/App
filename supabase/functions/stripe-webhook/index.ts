@@ -9,10 +9,12 @@ const env = (k: string) => Deno.env.get(k) ?? '';
 const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), {
   auth: { persistSession: false, autoRefreshToken: false },
 });
-const stripe = new Stripe(env('STRIPE_SECRET_KEY'), { httpClient: Stripe.createFetchHttpClient() });
+// Created only once a key is set: the Stripe library refuses to start without one.
+const stripe = env('STRIPE_SECRET_KEY') ? new Stripe(env('STRIPE_SECRET_KEY'), { httpClient: Stripe.createFetchHttpClient() }) : null;
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
 
 Deno.serve(async (req) => {
+  if (!stripe || !env('STRIPE_WEBHOOK_SECRET')) return new Response('payments not set up yet', { status: 503 });
   try {
     return await handleStripeWebhook(req, {
       stripe,

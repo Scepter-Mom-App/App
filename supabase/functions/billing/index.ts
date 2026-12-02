@@ -10,7 +10,8 @@ const env = (k: string) => Deno.env.get(k) ?? '';
 const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), {
   auth: { persistSession: false, autoRefreshToken: false },
 });
-const stripe = new Stripe(env('STRIPE_SECRET_KEY'), { httpClient: Stripe.createFetchHttpClient() });
+// Created only once a key is set: the Stripe library refuses to start without one.
+const stripe = env('STRIPE_SECRET_KEY') ? new Stripe(env('STRIPE_SECRET_KEY'), { httpClient: Stripe.createFetchHttpClient() }) : null;
 
 // Where Stripe sends her back. Must end with "/".
 const APP_URL = env('APP_URL') || 'https://scepter-mom-app.github.io/App/';
@@ -27,7 +28,7 @@ Deno.serve((req) => {
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
-  if (!env('STRIPE_SECRET_KEY')) {
+  if (!stripe) {
     return new Response(JSON.stringify({ error: 'payments not set up yet' }), { status: 503, headers: { ...cors, 'Content-Type': 'application/json' } });
   }
   return safely(cors, () => handleBilling(req, { stripe, store: supabaseBillingStore(admin), appUrl: APP_URL }, cors));
