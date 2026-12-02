@@ -54,41 +54,70 @@ describe('journal export (text)', () => {
   });
 });
 
-describe('Export my journal (Settings)', () => {
-  it('lets a member export all her entries as a file made on her phone', async () => {
-    const user = userEvent.setup();
-    const fake = fakeSupabase({
-      signedIn: true,
-      profile: ONBOARDED,
-      subscription: { status: 'active', plan: 'yearly' },
-      journal: [entry(), entry({ id: 'j2', entry_date: '2026-11-25', body: 'Second' })],
-    });
-    renderAt('/settings', fake.client);
-    expect(await screen.findByText(/Nothing is sent anywhere/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Export my journal' }));
-    expect(shared).toHaveLength(1);
-    expect(shared[0].name).toMatch(/^Scepter journal \d{4}-\d{2}-\d{2}\.txt$/);
-    const text = await shared[0].text();
-    expect(text).toContain('Prayed for a new job.');
-    expect(text).toContain('Second');
-    expect(fake.invoke).not.toHaveBeenCalled(); // nothing sent to any server function
+describe('Export my journal', () => {
+  const member = (journal: JournalRowFake[] = [entry()]) =>
+    fakeSupabase({ signedIn: true, profile: ONBOARDED, subscription: { status: 'active', plan: 'yearly' }, journal });
+
+  it('is offered in Settings to members', async () => {
+    renderAt('/settings', member().client);
+    expect(await screen.findByRole('link', { name: 'Export my journal' })).toHaveAttribute('href', '/journal/export');
+    expect(screen.getByText(/ready to save as a PDF\. Nothing is sent anywhere\./)).toBeInTheDocument();
   });
 
-  it('is available to a former member (read-only journal)', async () => {
+  it('is offered to a former member (read-only journal)', async () => {
     renderAt('/settings', fakeSupabase({ signedIn: true, profile: ONBOARDED, subscription: { status: 'canceled' }, journal: [entry()] }).client);
-    expect(await screen.findByRole('button', { name: 'Export my journal' })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: 'Export my journal' })).toBeInTheDocument();
   });
 
-  it('is not shown to someone who has never been a member', async () => {
+  it('is not offered to someone who has never been a member', async () => {
     renderAt('/settings', fakeSupabase({ signedIn: true, profile: ONBOARDED }).client);
     await screen.findByText(/Not a member yet/);
-    expect(screen.queryByRole('button', { name: 'Export my journal' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Export my journal' })).toBeNull();
   });
 
-  it('says so when there is nothing to export', async () => {
+  it('shows a Scepter-branded journal with every entry, highlights and answered notes', async () => {
+    renderAt(
+      '/journal/export',
+      member([
+        entry({ highlights: [[0, 6]] }),
+        entry({ id: 'j2', entry_date: '2026-11-25', body: 'Second entry', locked: true, answered_at: '2026-11-30T12:00:00Z', answered_note: 'Got the job' }),
+      ]).client,
+    );
+    const doc = await screen.findByRole('article', { name: 'Your journal' });
+    expect(doc).toHaveTextContent('Scepter.');
+    expect(doc).toHaveTextContent('Ruth’s journal');
+    expect(doc).toHaveTextContent('2 entries');
+    expect(doc).toHaveTextContent('What is on your heart right now?');
+    expect(doc).toHaveTextContent('Psalm 46:1 · World English Bible');
+    expect(doc).toHaveTextContent('Locked');
+    expect(doc).toHaveTextContent('Got the job');
+    expect(screen.getByText('Prayed').tagName).toBe('MARK');
+    // Oldest first
+    expect(doc.textContent!.indexOf('Prayed for a new job.')).toBeGreaterThan(-1);
+    expect(doc.textContent!.indexOf('Prayed for a new job.')).toBeLessThan(doc.textContent!.indexOf('Second entry'));
+  });
+
+  it('“Save as PDF” opens the print screen; nothing is sent to a server', async () => {
     const user = userEvent.setup();
-    renderAt('/settings', fakeSupabase({ signedIn: true, profile: ONBOARDED, subscription: { status: 'trialing', plan: 'monthly' } }).client);
-    await user.click(await screen.findByRole('button', { name: 'Export my journal' }));
-    expect(await screen.findByText('There are no entries to export yet.')).toBeInTheDocument();
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    const fake = member();
+    renderAt('/journal/export', fake.client);
+    await user.click(await screen.findByRole('button', { name: 'Save as PDF' }));
+    expect(print).toHaveBeenCalled();
+    expect(fake.invoke).not.toHaveBeenCalled();
+    print.mockRestore();
+  });
+
+  it('still offers the plain text file', async () => {
+    const user = userEvent.setup();
+    renderAt('/journal/export', member([entry(), entry({ id: 'j2', entry_date: '2026-11-25', body: 'Second' })]).client);
+    await user.click(await screen.findByRole('button', { name: 'Download as plain text' }));
+    expect(shared[0].name).toMatch(/^Scepter journal \d{4}-\d{2}-\d{2}\.txt$/);
+    expect(await shared[0].text()).toContain('Second');
+  });
+
+  it('sends someone who has never been a member back to Settings', async () => {
+    renderAt('/journal/export', fakeSupabase({ signedIn: true, profile: ONBOARDED }).client);
+    expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument();
   });
 });

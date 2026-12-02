@@ -191,3 +191,6 @@ After Milestone 10, give me a pre-launch checklist: switching Stripe to live mod
 - 2026-12-02 — Barbara: Settings has "Export my journal", available to members and former members
   (read-only). It builds a plain-text file of every entry on her phone (nothing is uploaded) and opens
   the share sheet, or downloads it.
+- 2026-12-02 — Barbara: the journal export is Scepter-branded. "Export my journal" opens
+  /journal/export, a print-ready page (wordmark, Tyrian bar, EB Garamond, highlights, answered notes);
+  "Save as PDF" uses the phone's print screen. The plain text file remains as a second option.

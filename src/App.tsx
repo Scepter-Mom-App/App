@@ -10,6 +10,7 @@ import { Membership } from './pages/Membership';
 import { Journal } from './pages/journal/Journal';
 import { EntryPage } from './pages/journal/EntryPage';
 import { Answered } from './pages/journal/Answered';
+import { JournalExport } from './pages/journal/JournalExport';
 
 export function App() {
   return (
@@ -17,6 +18,7 @@ export function App() {
       <Routes>
         <Route path="/" element={<Gate />} />
         <Route path="/journal" element={<Journal />} />
+        <Route path="/journal/export" element={<JournalExport />} />
         <Route path="/journal/answered" element={<Answered />} />
         <Route path="/journal/:date" element={<EntryPage />} />
         <Route path="/membership" element={<Membership />} />
