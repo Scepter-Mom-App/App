@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { Button, Choice } from '../components';
 import { useAuth } from '../auth/AuthProvider';
-import { setPersonalization } from '../lib/profile';
+import { deleteTypedContent, hasConsent, setPersonalization, withdrawHealthConsent } from '../lib/profile';
 import { errorDetail } from '../lib/errors';
 import { describeMembership, fetchMembership, isMember, openPortal, type Membership } from '../lib/membership';
 
@@ -14,6 +14,8 @@ export function Settings() {
   const [membership, setMembership] = useState<Membership | null>(null);
   const [billingError, setBillingError] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
+  const [withdrawing, setWithdrawing] = useState(false);
+  const [consentStatus, setConsentStatus] = useState('');
 
   useEffect(() => {
     if (!client || !session) return;
@@ -27,6 +29,22 @@ export function Settings() {
         One moment…
       </p>
     );
+  }
+
+  async function withdraw(deleteWords: boolean) {
+    if (!client || !session) return;
+    setSaving(true);
+    setConsentStatus('');
+    try {
+      if (deleteWords) await deleteTypedContent(client, session.user.id);
+      setProfile(await withdrawHealthConsent(client, session.user.id));
+      setWithdrawing(false);
+      setConsentStatus(deleteWords ? 'Done. Your agreement is withdrawn and your journal and typed words are deleted.' : 'Done. Your agreement is withdrawn. Your journal is kept, read only.');
+    } catch (e) {
+      setConsentStatus(`We couldn’t finish that just now. Please try again. (Details: ${errorDetail(e)})`);
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function toggle() {
@@ -72,6 +90,52 @@ export function Settings() {
           </>
         ) : null}
       </section>
+      <section className="stack section" aria-labelledby="set-words">
+        <h2 id="set-words" className="choice-group__title">
+          Your words
+        </h2>
+        {hasConsent(profile) ? (
+          <>
+            <p>
+              You agreed to how Scepter keeps and uses your journal and the words you type on{' '}
+              {new Date(profile.health_consent_at as string).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}.
+            </p>
+            {withdrawing ? (
+              <div className="stack" role="group" aria-label="Withdraw your agreement">
+                <p className="muted">
+                  Without your agreement, you can still choose what’s on your heart and receive prayers, but you can’t write in your journal or type your own words. Would you like your journal and typed words deleted too?
+                </p>
+                <Button variant="secondary" block disabled={saving} onClick={() => withdraw(true)}>
+                  Withdraw and delete my journal and typed words
+                </Button>
+                <Button variant="secondary" block disabled={saving} onClick={() => withdraw(false)}>
+                  Withdraw, but keep my journal to read
+                </Button>
+                <Button variant="quiet" onClick={() => setWithdrawing(false)}>
+                  Cancel
+                </Button>
+              </div>
+            ) : (
+              <Button variant="quiet" onClick={() => setWithdrawing(true)}>
+                Withdraw my agreement
+              </Button>
+            )}
+          </>
+        ) : (
+          <>
+            <p className="muted">You haven’t agreed to how Scepter keeps your journal and the words you type, so those stay closed.</p>
+            <Link to="/consent" state={{ returnTo: '/settings' }} className="btn btn--secondary btn--block">
+              Read and agree
+            </Link>
+          </>
+        )}
+        {consentStatus ? (
+          <p className="fine" role="status">
+            {consentStatus}
+          </p>
+        ) : null}
+      </section>
+
       <section className="stack section" aria-labelledby="set-membership">
         <h2 id="set-membership" className="choice-group__title">
           Membership

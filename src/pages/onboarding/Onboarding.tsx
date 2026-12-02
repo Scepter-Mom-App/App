@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Button, Choice, ChoiceGroup, TextField } from '../../components';
+import { Button, Checkbox, Choice, ChoiceGroup, TextField } from '../../components';
+import { ConsentDetails } from '../../components/ConsentDetails';
+import { CONSENT_CHECKBOX, CONSENT_TITLE, CONSENT_VERSION, CONSENT_WITHOUT } from '../../data/consent';
+import { NOT_A_PERSON } from '../../data/disclosures';
 import { useAuth } from '../../auth/AuthProvider';
 import { CATEGORIES, GROUP_TITLES, type CategoryGroup } from '../../data/categories';
 import { completeOnboarding, deviceTimeZone, type OnboardingAnswers } from '../../lib/profile';
@@ -30,7 +33,7 @@ function clearDraft() {
   }
 }
 
-const TOTAL = 6;
+const TOTAL = 7;
 
 type StepProps = {
   step: number;
@@ -235,13 +238,40 @@ export function Onboarding() {
             <span>Personalization from your journal is off unless you turn it on, and you can lock any entry.</span>
           </li>
         </ol>
+        <p className="muted">{NOT_A_PERSON}</p>
+      </Step>
+    );
+  }
+
+  if (step === 6) {
+    const agreed = answers.health_consent === CONSENT_VERSION;
+    return (
+      <Step
+        step={6}
+        title={CONSENT_TITLE}
+        onBack={back}
+        onSubmit={() => (agreed ? next() : finish(false))}
+        submitLabel={saving ? 'Saving…' : 'Continue'}
+        submitDisabled={saving}
+      >
+        <ConsentDetails />
+        <div className="choice-group__list">
+          <Checkbox label={CONSENT_CHECKBOX} checked={agreed} onChange={(c) => set({ health_consent: c ? CONSENT_VERSION : null })} />
+        </div>
+        {agreed ? null : <p className="fine">{CONSENT_WITHOUT}</p>}
+        {error ? (
+          <div role="alert">
+            <p className="notice">{error}</p>
+            {detail ? <p className="fine error-detail">Details: {detail}</p> : null}
+          </div>
+        ) : null}
       </Step>
     );
   }
 
   return (
     <Step
-      step={6}
+      step={7}
       title="Would you like your prayers shaped by your journal?"
       onBack={back}
       onSubmit={() => finish(true)}
@@ -256,7 +286,7 @@ export function Onboarding() {
       <ul className="plain-list">
         <li>Your prayers may reflect the broad themes of what you write, like a hard week at work.</li>
         <li>Your words are never quoted back, and specific details are never mentioned.</li>
-        <li>Locked entries are never used, for any reason.</li>
+        <li>Locked entries are never used to shape your prayers.</li>
       </ul>
       <p className="muted">You can change this anytime in Settings.</p>
       {error ? (

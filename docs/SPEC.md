@@ -329,8 +329,7 @@ Something else
 
 ## Update — 2026-12-02: Safety and legal (new non-negotiables)
 
-> Barbara, 2026-12-02, saved word for word. The message was cut off partway through point 4; the
-> rest will be added when Barbara sends it.
+> Barbara, 2026-12-02, saved word for word (point 4's ending and point 5 arrived in a second message).
 
 SAFETY AND LEGAL (new non-negotiables; add to docs/SPEC.md and CLAUDE.md)
 
@@ -358,7 +357,26 @@ At sign-up: "Scepter is for adults 18 and older." with a required "I'm 18 or old
 
 4. AI DISCLOSURE
 - Every AI-written prayer, prompt, wisdom answer and recap shows a small, quiet note: "Written with AI, grounded in Scripture." (grey, fine print).
-- Onboarding says once, plainly, that prayers are written with AI and that Scepter is not a person, a counsel [message cut off here]
+- Onboarding says once, plainly, that prayers are written with AI and that Scepter is not a person, a counselor or an emergency service.
+- No persona. The AI never refers to itself as "I," never claims feelings, never presents itself as a friend, companion or counselor. Prayers are written in her voice ("Lord, ...").
+
+5. NEVER "THERAPY"
+- Scepter is a prayer and Scripture app. Nowhere in the app, emails, page titles or app metadata use: therapy, therapist, counseling, counselor, mental health support, treatment, diagnose. Add a simple automated check (a test or lint step) that fails the build if these words appear in user-facing text, except in the Terms and the support page, where we say what Scepter is not.
+- Ask for Wisdom and every AI feature: never diagnose, never give medical, legal, financial or mental health advice; point to a professional or pastor when a question needs one.
+
+6. PAGES (Milestone 10)
+Draft these in plain English for my lawyer to review:
+- Terms of Service: 18+; Scepter is not monitored by people, not an emergency service, not therapy or professional advice; AI can make mistakes; limitation of liability; how to cancel; governing law Wisconsin.
+- Privacy Policy, including a separate Consumer Health Data section, linked from the app footer and the website homepage.
+- "How Scepter keeps you safe": a public page describing the crisis calibration in plain words, the support resources, and the safety check, and that Scepter is not an emergency service. Link it from Settings and the website footer.
+- All three linked from onboarding, Settings and the footer.
+
+7. SUPPORT SCREEN (already built): confirm it matches
+- Order: 911 for immediate danger, then 988 (call or text), then the National Domestic Violence Hotline 1-800-799-7233. Every number is a one-tap call or text.
+- "I'm safe, take me back" button.
+- Add one line: "Scepter can't reach out to you or contact anyone for you. If you're in danger, please call now."
+
+That's the whole section.
 
 ---
 

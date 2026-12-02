@@ -437,3 +437,38 @@
 .support-line a {
   color: inherit;
 }
+
+/* Real checkboxes (agreements), drawn like the large choices */
+.choice--check {
+  position: relative;
+}
+.choice__input {
+  position: absolute;
+  opacity: 0;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+}
+.choice__input:checked + .choice__box {
+  background: var(--tyrian);
+  border-color: var(--tyrian);
+}
+.choice__input:checked + .choice__box::after {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 3px;
+  width: 6px;
+  height: 11px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.choice__input:focus-visible + .choice__box {
+  outline: 2px solid var(--tyrian);
+  outline-offset: 3px;
+}
+.choice__label--small {
+  font-size: var(--text-md);
+  font-weight: 400;
+}

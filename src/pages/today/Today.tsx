@@ -9,6 +9,8 @@ import { fetchPrayerFor, requestPrayer, type Prayer } from '../../lib/prayer';
 import { PrayerCard } from './PrayerCard';
 import { fetchMembership, freeLeft, isMember, type Membership } from '../../lib/membership';
 import type { ReturnState, SupportState } from '../../lib/safety';
+import { hasConsent } from '../../lib/profile';
+import { ConsentInvite } from '../Consent';
 
 /** Her choices while she is on the support screen, so "I'm safe, take me back" can continue. */
 const PENDING_KEY = 'scepter.pendingPrayer';
@@ -65,7 +67,7 @@ export function Today() {
     if (!client || !session) return;
     setPhase('praying');
     const isCelebration = categories.some((id) => CATEGORIES.find((c) => c.id === id)?.group === 'celebrating');
-    const result = await requestPrayer(client, { userId: session.user.id, categories, note: words, date, celebration: isCelebration });
+    const result = await requestPrayer(client, { userId: session.user.id, categories, note: hasConsent(profile) ? words : '', date, celebration: isCelebration });
     if (result.status === 'crisis') {
       // Level 2: pause for the support screen. Her sentence is not kept.
       try {
@@ -167,13 +169,17 @@ export function Today() {
           </ChoiceGroup>
         ))}
       </div>
-      <TextField
-        label="Anything else on your heart? (optional)"
-        hint="One sentence is plenty. It shapes today’s prayer and is not saved."
-        maxLength={280}
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-      />
+      {hasConsent(profile) ? (
+        <TextField
+          label="Anything else on your heart? (optional)"
+          hint="One sentence is plenty. It shapes today’s prayer and is not saved."
+          maxLength={280}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+      ) : (
+        <ConsentInvite what="Want to add your own words to today’s prayer? First, read how we care for them." returnTo="/" />
+      )}
       <Button type="submit" block>
         Pray with me
       </Button>

@@ -8,11 +8,12 @@ import { deleteEntry, fetchEntry, updateEntry, type Entry } from '../../lib/jour
 import type { Range } from '../../lib/highlights';
 import { EntryEditor } from './EntryEditor';
 import { fetchMembership, isMember } from '../../lib/membership';
+import { hasConsent } from '../../lib/profile';
 
 /** One past entry: read, highlight, lock, mark answered, edit or delete. */
 export function EntryPage() {
   const { date = '' } = useParams();
-  const { client, ready, session } = useAuth();
+  const { client, ready, session, profile } = useAuth();
   const navigate = useNavigate();
   const [entry, setEntry] = useState<Entry | null | undefined>(undefined);
   const [editing, setEditing] = useState(false);
@@ -20,7 +21,9 @@ export function EntryPage() {
   const [note, setNote] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [status, setStatus] = useState('');
-  const [member, setMember] = useState(true);
+  const [isMemberNow, setMember] = useState(true);
+  // Changing an entry needs membership AND her health data consent (SAFETY AND LEGAL 2).
+  const member = isMemberNow && hasConsent(profile);
 
   useEffect(() => {
     if (!client || !session) return;
@@ -80,7 +83,9 @@ export function EntryPage() {
           {member ? (
             <p className="fine">Select words, then tap “Highlight.”</p>
           ) : (
-            <p className="fine">Your membership has ended, so this entry is read only. You can still delete it.</p>
+            <p className="fine">
+              {isMemberNow ? 'You withdrew your agreement in Settings, so this entry is read only. You can still delete it.' : 'Your membership has ended, so this entry is read only. You can still delete it.'}
+            </p>
           )}
         </>
       )}

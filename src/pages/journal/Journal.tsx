@@ -11,6 +11,8 @@ import versesFile from '../../data/verses.json';
 import { lookup } from '../../../supabase/functions/_shared/scripture.ts';
 import { EntryEditor } from './EntryEditor';
 import { fetchMembership, isMember } from '../../lib/membership';
+import { hasConsent } from '../../lib/profile';
+import { ConsentInvite } from '../Consent';
 
 const somethingElse = library.categories['something-else'].refs;
 
@@ -21,7 +23,7 @@ function verseForDay(date: string): string {
 }
 
 export function Journal() {
-  const { client, ready, session } = useAuth();
+  const { client, ready, session, profile } = useAuth();
   const date = useMemo(() => localDate(), []);
   const [loaded, setLoaded] = useState(false);
   const [entry, setEntry] = useState<Entry | null>(null);
@@ -95,6 +97,8 @@ export function Journal() {
         <p className="notice" role="alert">
           We couldn’t load your journal. Please check your connection, then reopen this page.
         </p>
+      ) : loaded && !hasConsent(profile) ? (
+        <ConsentInvite what="Before you write, please read how we care for your words." returnTo="/journal" />
       ) : loaded ? (
         <EntryEditor
           date={date}

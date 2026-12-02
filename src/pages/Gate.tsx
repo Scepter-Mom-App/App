@@ -4,6 +4,7 @@ import { SignIn } from './SignIn';
 import { Onboarding } from './onboarding/Onboarding';
 import { Today } from './today/Today';
 import { Button } from '../components';
+import { AgeCheck } from './AgeCheck';
 
 /** Decides what the front page shows: sign in, onboarding, or her day. */
 export function Gate() {
@@ -30,6 +31,7 @@ export function Gate() {
       </div>
     );
   }
+  if (profile && !profile.age_confirmed_at) return <AgeCheck />;
   if (!profile?.onboarded_at) return <Onboarding />;
   return <Today />;
 }

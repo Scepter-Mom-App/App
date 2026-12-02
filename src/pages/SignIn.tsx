@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Button, TextField } from '../components';
+import { Button, Checkbox, TextField } from '../components';
+import { AGE_KEY, NotEighteen, UNDER18_KEY } from './AgeCheck';
 import { useAuth } from '../auth/AuthProvider';
 import { authRedirectUrl } from '../lib/supabase';
 
@@ -24,10 +25,24 @@ export function SignIn() {
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(() => linkProblem(window.location.search));
+  // SAFETY AND LEGAL 3: "Scepter is for adults 18 and older." Required before any account is created.
+  const [adult, setAdult] = useState(false);
+  const [under18, setUnder18] = useState(() => {
+    try {
+      return sessionStorage.getItem(UNDER18_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
 
   async function sendLink(e?: FormEvent) {
     e?.preventDefault();
-    if (!client) return;
+    if (!client || !adult) return;
+    try {
+      localStorage.setItem(AGE_KEY, new Date().toISOString());
+    } catch {
+      /* she'll be asked once more after signing in */
+    }
     setBusy(true);
     setMessage(null);
     const { error } = await client.auth.signInWithOtp({
@@ -106,6 +121,21 @@ export function SignIn() {
     );
   }
 
+  if (under18) {
+    return (
+      <NotEighteen
+        onBack={() => {
+          try {
+            sessionStorage.removeItem(UNDER18_KEY);
+          } catch {
+            /* fine */
+          }
+          setUnder18(false);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="signin stack">
       <p className="marker">
@@ -125,16 +155,27 @@ export function SignIn() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
+        <div>
+          <p className="muted">Scepter is for adults 18 and older.</p>
+          <div className="choice-group__list">
+            <Checkbox label="I’m 18 or older" checked={adult} onChange={setAdult} />
+          </div>
+        </div>
         {message ? (
           <p className="notice" role="alert">
             {message}
           </p>
         ) : null}
-        <Button type="submit" block disabled={busy || !/^\S+@\S+\.\S+$/.test(email.trim())}>
+        <Button type="submit" block disabled={busy || !adult || !/^\S+@\S+\.\S+$/.test(email.trim())}>
           {busy ? 'Sending…' : 'Email me a sign-in link'}
         </Button>
       </form>
       <p className="fine">New here? The same link creates your account.</p>
+      <p>
+        <Button variant="quiet" onClick={() => setUnder18(true)}>
+          I’m not 18 yet
+        </Button>
+      </p>
     </div>
   );
 }

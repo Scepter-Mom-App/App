@@ -7,3 +7,4 @@ export { Leaf } from './Leaf';
 export { Marker } from './Marker';
 export { CrisisLine } from './CrisisLine';
 export { Layout } from './Layout';
+export { Checkbox } from './Checkbox';

@@ -9,9 +9,15 @@ export type Profile = {
   timezone: string;
   personalization_enabled: boolean;
   onboarded_at: string | null;
+  /** When she confirmed she is 18 or older. */
+  age_confirmed_at?: string | null;
+  /** When she agreed to the health data consent, and which version (null: not agreed or withdrawn). */
+  health_consent_at?: string | null;
+  health_consent_version?: string | null;
 };
 
-const COLUMNS = 'id, first_name, heart_categories, children_names, reminder_time, timezone, personalization_enabled, onboarded_at';
+const COLUMNS =
+  'id, first_name, heart_categories, children_names, reminder_time, timezone, personalization_enabled, onboarded_at, age_confirmed_at, health_consent_at, health_consent_version';
 
 export async function fetchProfile(client: SupabaseClient, userId: string): Promise<Profile | null> {
   const { data, error } = await client.from('profiles').select(COLUMNS).eq('id', userId).maybeSingle();
@@ -26,11 +32,15 @@ export type OnboardingAnswers = {
   reminder_time: string; // "HH:MM"
   timezone: string;
   personalization_enabled: boolean;
+  /** She ticked the health data consent box (this version). */
+  health_consent?: string | null;
 };
 
 /** The exact fields onboarding writes. Exported so the database test can run the same update. */
 export function onboardingRow(answers: OnboardingAnswers, now: Date = new Date()) {
-  return { ...answers, onboarded_at: now.toISOString() };
+  const { health_consent, ...rest } = answers;
+  const consent = health_consent ? { health_consent_at: now.toISOString(), health_consent_version: health_consent } : {};
+  return { ...rest, ...consent, onboarded_at: now.toISOString() };
 }
 
 /**
@@ -71,4 +81,41 @@ export async function setPersonalization(client: SupabaseClient, userId: string,
     .single();
   if (error) throw error;
   return data as Profile;
+}
+
+async function updateProfile(client: SupabaseClient, userId: string, patch: Partial<Profile>): Promise<Profile> {
+  const { data, error } = await client.from('profiles').update(patch).eq('id', userId).select(COLUMNS).single();
+  if (error) throw error;
+  return data as Profile;
+}
+
+/** "I'm 18 or older." */
+export function confirmAge(client: SupabaseClient, userId: string): Promise<Profile> {
+  return updateProfile(client, userId, { age_confirmed_at: new Date().toISOString() });
+}
+
+/** She agreed to the health data consent (this version). */
+export function giveHealthConsent(client: SupabaseClient, userId: string, version: string): Promise<Profile> {
+  return updateProfile(client, userId, { health_consent_at: new Date().toISOString(), health_consent_version: version });
+}
+
+/** She withdrew her consent. Personalization goes off too, since it reads her journal. */
+export function withdrawHealthConsent(client: SupabaseClient, userId: string): Promise<Profile> {
+  return updateProfile(client, userId, { health_consent_at: null, health_consent_version: null, personalization_enabled: false });
+}
+
+/** Has she agreed to the current consent? */
+export function hasConsent(profile: Profile | null | undefined): boolean {
+  return Boolean(profile?.health_consent_at);
+}
+
+/**
+ * Deletes her journal and every word she typed that we kept: journal entries, and the notes she added
+ * to prayers (answered notes and feedback notes). Prayer sentences are never stored.
+ */
+export async function deleteTypedContent(client: SupabaseClient, userId: string): Promise<void> {
+  const entries = await client.from('journal_entries').delete().eq('user_id', userId);
+  if (entries.error) throw entries.error;
+  const notes = await client.from('prayers').update({ answered_note: null, rating_note: null }).eq('user_id', userId);
+  if (notes.error) throw notes.error;
 }

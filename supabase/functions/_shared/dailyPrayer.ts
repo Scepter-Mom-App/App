@@ -40,7 +40,7 @@ export type NewPrayer = Omit<PrayerRow, 'id' | 'saved' | 'rating' | 'rating_note
 export type Store = {
   userFromToken(token: string): Promise<string | null>;
   findPrayer(userId: string, date: string): Promise<PrayerRow | null>;
-  profile(userId: string): Promise<{ first_name: string | null; children_names: string[]; personalization_enabled: boolean } | null>;
+  profile(userId: string): Promise<{ first_name: string | null; children_names: string[]; personalization_enabled: boolean; health_consent_at?: string | null } | null>;
   /**
    * Her recent UNLOCKED journal entries, and only if personalization is on. Backed by the
    * personalization_journal() database function, which enforces both rules itself.
@@ -102,13 +102,17 @@ export async function handleDailyPrayer(req: Request, deps: Deps, cors: Record<s
   const date = typeof body.date === 'string' ? body.date : '';
   if (!plausibleDate(date, now())) return json(400, { error: 'date' }, cors);
   const requested = Array.isArray(body.categories) ? body.categories.filter((c): c is string => typeof c === 'string').slice(0, 13) : [];
-  const note = typeof body.note === 'string' ? body.note.trim().slice(0, 280) || null : null;
+  const typed = typeof body.note === 'string' ? body.note.trim().slice(0, 280) || null : null;
 
   const withText = (p: PrayerRow): PrayerResponse => ({ ...p, verse_text: lookup(p.verse_ref, deps.verses) });
 
   // Already prayed today: show the same prayer.
   const existing = await deps.store.findPrayer(userId, date);
   if (existing) return json(200, { status: 'ok', prayer: withText(existing) }, cors);
+
+  // Her own words are used only with her health data consent (SAFETY AND LEGAL 2).
+  const profile = await deps.store.profile(userId);
+  const note = typed && profile?.health_consent_at ? typed : null;
 
   // The safety-only check on her words, before anything else happens. Her note is never stored;
   // only the level is kept with the prayer. Level 2: pause and show the support screen.
@@ -125,7 +129,6 @@ export async function handleDailyPrayer(req: Request, deps: Deps, cors: Record<s
 
   const categories = usableCategories(requested, deps.library);
   await deps.store.rememberCategories(userId, requested.filter((c) => deps.library.categories[c]));
-  const profile = await deps.store.profile(userId);
 
   // Personalization (only if she turned it on): broad themes from her recent UNLOCKED entries.
   // (Every entry already had its own safety check when she saved it.)
@@ -230,7 +233,7 @@ export function supabaseStore(admin: SupabaseClient): Store {
     async profile(userId) {
       const { data, error } = await admin
         .from('profiles')
-        .select('first_name, children_names, personalization_enabled')
+        .select('first_name, children_names, personalization_enabled, health_consent_at')
         .eq('id', userId)
         .maybeSingle();
       if (error) throw error;

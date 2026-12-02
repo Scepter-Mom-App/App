@@ -48,3 +48,8 @@ export async function asServer<T>(client: pg.Client, fn: () => Promise<T>): Prom
     await client.query('rollback');
   }
 }
+
+/** She agreed to the health data consent (needed to write in the journal). */
+export async function giveConsent(client: pg.Client, ...ids: string[]) {
+  await client.query("update public.profiles set health_consent_at = now(), health_consent_version = 'test' where id = any($1)", [ids]);
+}

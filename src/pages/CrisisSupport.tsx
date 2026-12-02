@@ -38,6 +38,7 @@ export function CrisisSupport() {
       <p className="support__lede">
         Real people are ready to help right now, any hour of the day or night. It’s free and confidential.
       </p>
+      <p className="support__lede">Scepter can’t reach out to you or contact anyone for you. If you’re in danger, please call now.</p>
 
       <ul className="support__list">
         {CRISIS_RESOURCES.map((r) => (

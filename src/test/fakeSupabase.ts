@@ -69,6 +69,9 @@ export function fakeSupabase(
           timezone: 'America/Chicago',
           personalization_enabled: false,
           onboarded_at: null,
+          age_confirmed_at: '2026-12-01T00:00:00Z',
+          health_consent_at: '2026-12-01T00:00:00Z',
+          health_consent_version: 'health-2026-12-02',
           ...opts.profile,
         };
   const session = opts.signedIn ? { user: { id: USER_ID } } : null;

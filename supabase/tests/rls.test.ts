@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CATEGORIES } from '../../src/data/categories';
 import { onboardingRow } from '../../src/lib/profile';
-import { DATABASE_URL, asServer, asUser, createUser, resetDatabase } from './db';
+import { DATABASE_URL, asServer, asUser, createUser, giveConsent, resetDatabase } from './db';
 
 const A = '00000000-0000-4000-8000-00000000000a';
 const B = '00000000-0000-4000-8000-00000000000b';
@@ -229,6 +229,7 @@ run('database privacy: journal', () => {
     await resetDatabase(client);
     await createUser(client, A, 'a@example.com');
     await createUser(client, B, 'b@example.com');
+    await giveConsent(client, A, B);
     // Writing in the journal needs membership (Barbara, 2026-12-02).
     await client.query("insert into public.subscriptions (user_id, status, plan) values ($1, 'active', 'yearly'), ($2, 'active', 'yearly')", [A, B]);
     await write(A, '2026-12-01', 'A open entry');
@@ -401,6 +402,7 @@ run('membership rules: journal and founding offer', () => {
   beforeEach(async () => {
     await resetDatabase(client);
     await createUser(client, A, 'a@example.com');
+    await giveConsent(client, A);
   });
 
   it('a new mom who is not a member cannot write in the journal', async () => {
@@ -468,6 +470,7 @@ run('the safety-only check (SAFETY AND LEGAL 1)', () => {
     await resetDatabase(client);
     await createUser(client, A, 'a@example.com');
     await createUser(client, B, 'b@example.com');
+    await giveConsent(client, A, B);
     await client.query("insert into public.subscriptions (user_id, status, plan) values ($1, 'active', 'yearly'), ($2, 'active', 'yearly')", [A, B]);
   });
 
@@ -502,5 +505,53 @@ run('the safety-only check (SAFETY AND LEGAL 1)', () => {
     await expect(asUser(client, A, () => client.query('update public.support_screen_counts set shown = 0'))).rejects.toThrow(/permission denied/);
     await expect(asServer(client, () => client.query('select * from public.support_screen_counts'))).rejects.toThrow(/permission denied/);
     await expect(asUser(client, null, () => client.query('select public.record_support_shown()'))).rejects.toThrow(/permission denied/);
+  });
+});
+
+run('18+ and health data consent (SAFETY AND LEGAL 2 and 3)', () => {
+  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const write = () => client.query("insert into public.journal_entries (user_id, entry_date, body) values ($1, '2026-12-02', 'words')", [A]);
+  beforeAll(async () => {
+    await client.connect();
+  });
+  afterAll(async () => {
+    await client.end();
+  });
+  beforeEach(async () => {
+    await resetDatabase(client);
+    await createUser(client, A, 'a@example.com');
+    await client.query("insert into public.subscriptions (user_id, status, plan) values ($1, 'active', 'yearly')", [A]);
+  });
+
+  it('a member without consent cannot write in the journal', async () => {
+    await expect(asUser(client, A, write)).rejects.toThrow(/row-level security/);
+  });
+
+  it('she can record her consent (date and version) and her age, then write', async () => {
+    await asUser(client, A, async () => {
+      await client.query("update public.profiles set health_consent_at = now(), health_consent_version = 'health-2026-12-02', age_confirmed_at = now() where id = $1", [A]);
+      await write();
+    });
+  });
+
+  it('a consent date always comes with its version', async () => {
+    await expect(asUser(client, A, () => client.query('update public.profiles set health_consent_at = now() where id = $1', [A]))).rejects.toThrow(/profiles_consent_pair/);
+  });
+
+  it('after withdrawing she can still read and delete her entries, but not write or change them', async () => {
+    await giveConsent(client, A);
+    await write();
+    await asUser(client, A, async () => {
+      await client.query('update public.profiles set health_consent_at = null, health_consent_version = null where id = $1', [A]);
+      expect((await client.query('select body from public.journal_entries')).rows).toEqual([{ body: 'words' }]);
+      expect((await client.query("update public.journal_entries set body = 'x'")).rowCount).toBe(0);
+      expect((await client.query('delete from public.journal_entries')).rowCount).toBe(1);
+    });
+  });
+
+  it('the server can check her consent before using her words', async () => {
+    await giveConsent(client, A);
+    const r = await asServer(client, () => client.query('select public.has_health_consent($1) as ok', [A]));
+    expect(r.rows[0].ok).toBe(true);
   });
 });

@@ -148,7 +148,16 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   test set `_shared/data/safety-phrases.json`. App: `src/lib/safety.ts` (`checkText`, once-a-week
   `claimSupportLine` in localStorage), `src/components/SupportLine.tsx` (Level 1 quiet line). Levels stored only
   in `journal_entries.safety_level` / `prayers.safety_level`. Safety checks are NOT logged in `ai_calls`.
-- `src/pages/Gate.tsx` — `/` shows SignIn → Onboarding (6 steps) → Today. `Home` is the placeholder
+- `src/pages/Gate.tsx` — `/` shows SignIn (required "I'm 18 or older" checkbox; "I'm not 18 yet" →
+  `NotEighteen`) → `AgeCheck` (once, if `profiles.age_confirmed_at` is null; auto-records if ticked on this
+  phone, `scepter.age18`) → Onboarding (7 steps: 5 = promise + `NOT_A_PERSON`, 6 = health data consent,
+  7 = personalization, skipped without consent) → Today.
+- Consent: `src/data/consent.ts` (words + `CONSENT_VERSION`; change the version when the words change),
+  `ConsentDetails`, `/consent` page + `ConsentInvite` (shown instead of the journal editor and the prayer
+  sentence box without consent), Settings "Your words" (withdraw, optional `deleteTypedContent`). DB:
+  `profiles.health_consent_at/version`, `has_health_consent()`; journal insert/update need membership AND consent;
+  daily-prayer ignores her sentence without consent. `src/components/Checkbox.tsx` = real checkbox.
+- `src/test/wording.test.ts` — NEVER "therapy" check over user-facing text. `Home` is the placeholder
   shown only while Supabase isn't configured. `Settings` (`/settings`), DesignPreview (`/design`), NotFound.
 - `scripts/build-verses.ts` — builds `src/data/verses.json` (+ server copies, review doc). Run
   `node scripts/build-verses.ts` after editing `src/data/verse-library.json` or `fallback-prayers.json`.
@@ -184,8 +193,10 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 - 2026-12-02 — Safety check built (SAFETY AND LEGAL 1 + CRISIS CALIBRATION): three levels, every entry checked
   (locked or not), "I'm safe, take me back", Level 1 quiet line, anonymous Level 2 count, "Written with AI,
-  grounded in Scripture." on AI prayers. Old pattern check (`crisis.ts`) removed. Next: Barbara's phone test
-  (with M5's payment test), then 18+ and consent screens (waiting for the rest of point 4), then the journal.
+  grounded in Scripture." on AI prayers. Old pattern check (`crisis.ts`) removed.
+- 2026-12-02 — 18+ (sign-in + one-time AgeCheck), health data consent (onboarding step 6, /consent, Settings
+  withdraw), onboarding AI disclosure, no-persona prompt rules, NEVER "therapy" wording test, support screen
+  "can't reach out" line. Not yet published. Next: the four-step journal, then Barbara's phone test.
 
 - 2026-12-01 — Spec and CLAUDE.md created.
 - 2026-12-01 — Milestone 1 built and approved. Live at scepter-mom-app.github.io/App/.
@@ -260,6 +271,20 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   consent date + policy version.
 - **18+:** at sign-up, required "I'm 18 or older" checkbox; if not, stop kindly, create no account.
 - **AI disclosure:** every AI-written prayer, prompt, wisdom answer and recap shows "Written with AI,
-  grounded in Scripture." (grey fine print). Onboarding says once that prayers are written with AI and
-  Scepter is not a person (rest of point 4 and anything after it: awaiting Barbara's text).
+  grounded in Scripture." (grey fine print). Onboarding says once that prayers are written with AI and that
+  Scepter is not a person, a counselor or an emergency service (`src/data/disclosures.ts`).
+- **No persona:** the AI never says "I" as itself, never claims feelings, never presents itself as a friend,
+  companion or counselor. Prayers are in HER voice ("Lord, ...").
+- **Never "therapy":** user-facing text (app, emails, page titles, metadata) never uses therapy, therapist,
+  counseling, counselor, mental health support, treatment, diagnose. `src/test/wording.test.ts` fails the
+  build otherwise; exceptions: the Terms, the support page, and the onboarding disclosure (saying what Scepter
+  is not). AI drafts with these words fail validation. Every AI feature points to a professional or pastor
+  when a question needs one; never diagnoses or advises (medical, legal, financial, mental health).
+- **Pages (Milestone 10), plain English for lawyer review:** Terms (18+; not monitored by people; not an
+  emergency service; not therapy or professional advice; AI can make mistakes; limitation of liability; how to
+  cancel; Wisconsin law), Privacy Policy with a separate Consumer Health Data section, and "How Scepter keeps
+  you safe" (public). All three linked from onboarding, Settings and the footer (website links are in the
+  Website repo).
+- **Support screen** also says: "Scepter can't reach out to you or contact anyone for you. If you're in danger,
+  please call now."
 - Not reviewed by a lawyer yet; Barbara will before launch. Build so it's ready for that review.

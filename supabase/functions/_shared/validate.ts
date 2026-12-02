@@ -20,7 +20,11 @@ const BANNED: RegExp[] = [
   /\bI (prophesy|declare and decree)\b/i,
   /\b(God'?s|your) (specific )?will for (my|your) life is\b/i,
   /\byou (should|must) (leave|divorce|sue|quit)\b/i,
-  /\b(diagnos\w*|medication|dosage|prescri\w*|lawyer|attorney|therap(y|ist))\b/i,
+  /\b(diagnos\w*|medication|dosage|prescri\w*|lawyer|attorney)\b/i,
+  // NEVER "THERAPY" (Barbara, 2026-12-02): Scepter is a prayer and Scripture app.
+  /\b(therap(y|ies|ist|ists|eutic)|counsel(l)?(ing|or|ors)|mental[- ]health support|treatments?)\b/i,
+  // No persona: never the AI speaking about itself.
+  /\b(as an ai|i'?m an ai|i am an ai|language model|i'?m (always )?here for you|i care about you)\b/i,
   /\bYahweh\b/,
 ];
 

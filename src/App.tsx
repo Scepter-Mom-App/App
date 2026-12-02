@@ -11,6 +11,7 @@ import { Journal } from './pages/journal/Journal';
 import { EntryPage } from './pages/journal/EntryPage';
 import { Answered } from './pages/journal/Answered';
 import { JournalExport } from './pages/journal/JournalExport';
+import { Consent } from './pages/Consent';
 
 export function App() {
   return (
@@ -24,6 +25,7 @@ export function App() {
         <Route path="/membership" element={<Membership />} />
         <Route path="/prayers" element={<SavedPrayers />} />
         <Route path="/support" element={<CrisisSupport />} />
+        <Route path="/consent" element={<Consent />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/design" element={<DesignPreview />} />
         <Route path="*" element={<NotFound />} />

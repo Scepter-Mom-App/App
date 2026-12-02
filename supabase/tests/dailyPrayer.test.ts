@@ -10,11 +10,11 @@ const TODAY = '2026-12-02';
 const NOW = new Date('2026-12-02T13:00:00Z');
 
 function memoryStore(
-  opts: { aiCalls?: number; personalization?: boolean; journal?: { body: string; locked?: boolean }[]; status?: string | null; priorPrayers?: number } = {},
+  opts: { aiCalls?: number; personalization?: boolean; consent?: boolean; journal?: { body: string; locked?: boolean }[]; status?: string | null; priorPrayers?: number } = {},
 ) {
   const prayers: (PrayerRow & { user_id: string })[] = [];
   let aiCalls = opts.aiCalls ?? 0;
-  const profile = { first_name: 'Ruth', children_names: ['Eli'], heart_categories: [] as string[], personalization_enabled: opts.personalization ?? false };
+  const profile = { first_name: 'Ruth', children_names: ['Eli'], heart_categories: [] as string[], personalization_enabled: opts.personalization ?? false, health_consent_at: opts.consent === false ? null : '2026-12-01T00:00:00Z' };
   // Mirrors personalization_journal(): nothing unless personalization is on, never locked entries.
   const journalForPersonalization = vi.fn(async () =>
     profile.personalization_enabled ? (opts.journal ?? []).filter((e) => !e.locked).map((e) => e.body) : [],
@@ -156,6 +156,15 @@ describe('daily-prayer function', () => {
     const m = memoryStore();
     await handleDailyPrayer(post({ date: TODAY, categories: ['fear'], note: 'This laundry is killing me' }), deps(m.store, fakeAi()));
     for (const call of vi.mocked(m.store.logAiCalls).mock.calls) expect(call[1]).not.toContain('crisis');
+  });
+
+  it('without her consent, her typed sentence is not used or checked', async () => {
+    const { store } = memoryStore({ consent: false });
+    const ai = fakeAi();
+    const body = await (await handleDailyPrayer(post({ date: TODAY, categories: ['fear'], note: 'I want to die' }), deps(store, ai))).json();
+    expect(body.status).toBe('ok');
+    expect(ai.safety).not.toHaveBeenCalled();
+    expect(JSON.stringify(vi.mocked(ai.write).mock.calls)).not.toContain('I want to die');
   });
 
   it('never stores her typed sentence', async () => {
