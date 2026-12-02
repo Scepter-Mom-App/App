@@ -206,11 +206,11 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   (locked or not), "I'm safe, take me back", Level 1 quiet line, anonymous Level 2 count, "Written with AI,
   grounded in Scripture." on AI prayers. Old pattern check (`crisis.ts`) removed.
 - 2026-12-02 — Four-movement journal built (Come, Linger, Ask/Thank, Rise; Today / My story / Free write;
-  words; prayer requests; several entries a day; safety check on every entry). Not yet published.
+  words; prayer requests; several entries a day; safety check on every entry). Published 2026-12-02 (migrations + journal-prompts deployed).
   Next: Barbara's phone test (with the M5 payment test), then search and "Your week with God".
 - 2026-12-02 — 18+ (sign-in + one-time AgeCheck), health data consent (onboarding step 6, /consent, Settings
   withdraw), onboarding AI disclosure, no-persona prompt rules, NEVER "therapy" wording test, support screen
-  "can't reach out" line. Not yet published.
+  "can't reach out" line. Published 2026-12-02.
 
 - 2026-12-01 — Spec and CLAUDE.md created.
 - 2026-12-01 — Milestone 1 built and approved. Live at scepter-mom-app.github.io/App/.
