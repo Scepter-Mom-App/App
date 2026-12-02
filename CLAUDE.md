@@ -181,8 +181,10 @@ After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS f
   pasted later from a computer). Confirm-signup template: check it also includes {{ .Token }}.
 - 2026-12-01 — Migration 20261201000000_profiles applied to project lbyafoqqfougapkicbpv. Auth Site URL
   and redirect URL set to https://scepter-mom-app.github.io/App/.
-- 2026-12-02 — Milestone 5 built (Stripe test mode). Needs Barbara: publish OK, STRIPE_SECRET_KEY,
-  webhook endpoint + STRIPE_WEBHOOK_SECRET, Customer Portal saved in Stripe test mode.
+- 2026-12-02 — Milestone 5 published and connected in Stripe TEST mode: STRIPE_SECRET_KEY and
+  STRIPE_WEBHOOK_SECRET set in Supabase; webhook destination .../functions/v1/stripe-webhook with the 7
+  subscription/checkout events; Customer Portal saved (cancel at period end, no plan switching).
+  Journal export added. Waiting for Barbara's phone test with card 4242 4242 4242 4242.
 - 2026-12-01 — **Milestones 3 and 4 tested and approved by Barbara on her iPad** ("It's all working").
   Fixes on the way: service_role grants (42501), longer client wait + re-check for a saved prayer,
   CORS/500 hardening, today's journal entry shown in the list. Next: Milestone 5 (payments).

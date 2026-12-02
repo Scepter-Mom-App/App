@@ -13,8 +13,8 @@ Every key Scepter needs, where to create it, and exactly where it goes.
 | 2 | Resend API key (`re_…`, sending access, scepter.mom) | **Secret** | resend.com › API Keys | Supabase › Authentication › Emails › SMTP Settings › Password | Yes |
 | 3 | Anthropic API key (`sk-ant-…`) | **Secret** | console.anthropic.com › API Keys | Supabase › Edge Functions › Secrets › `ANTHROPIC_API_KEY` | Yes |
 | 3 | (optional) `AI_MODEL_PRAYER`, `AI_MODEL_CHECK`, `AI_DAILY_LIMIT` | Settings, not secret | — | Supabase › Edge Functions › Secrets (defaults: claude-sonnet-5-5, claude-haiku-5-5, 20) | n/a |
-| 5 | Stripe **test** secret key (`sk_test_…`) | **Secret** | Stripe (Test mode) › Developers › API keys | Supabase › Edge Functions › Secrets › `STRIPE_SECRET_KEY` | |
-| 5 | Stripe **test** webhook signing secret (`whsec_…`) | **Secret** | Stripe (Test mode) › Developers › Webhooks › endpoint `…/functions/v1/stripe-webhook` | Supabase › Edge Functions › Secrets › `STRIPE_WEBHOOK_SECRET` | |
+| 5 | Stripe **test** secret key (`sk_test_…`) | **Secret** | Stripe (Test mode) › Developers › API keys | Supabase › Edge Functions › Secrets › `STRIPE_SECRET_KEY` | Yes |
+| 5 | Stripe **test** webhook signing secret (`whsec_…`) | **Secret** | Stripe (Test mode) › Developers › Webhooks › endpoint `…/functions/v1/stripe-webhook` | Supabase › Edge Functions › Secrets › `STRIPE_WEBHOOK_SECRET` | Yes |
 | 5 | (optional) `APP_URL` | Setting | — | Supabase › Edge Functions › Secrets (default `https://scepter-mom-app.github.io/App/`; change when moving to app.scepter.mom) | n/a |
 
 Before launch, Stripe live mode needs its own `sk_live_…` key and a new live webhook secret.
