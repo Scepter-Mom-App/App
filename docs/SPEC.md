@@ -199,7 +199,7 @@ How it plays
 
 The cards
 1. Opening: "Your week with God" and the dates.
-2. Showing up: how many days she prayed and journaled, framed as gift, never score. Example: "You came boldly 4 times this week." Never mention missed days, never show a broken streak.
+2. Showing up: how many days she prayed and journaled, framed as gift, never score. [Barbara, 2026-12-06: do NOT use "You came boldly N times" (it reads as innuendo); new wording to be chosen.] Never mention missed days, never show a broken streak.
 3. Her words: the words she highlighted this week, shuffling into place, landing on the one she chose most or most recently.
 4. What you carried: the themes of her week, written by the AI in 1 to 2 warm sentences.
 5. What God did: prayers she marked answered and her Thank entries, listed simply.
@@ -429,3 +429,11 @@ That's the whole section.
   messages about her (support screens, recaps, prayers). (2) She may write more than one journal entry
   per day; the weekly recap counts days she showed up, not entries. (3) Confirmed: locked entries appear
   in her own search, are never used for personalization, prompts or recaps, and DO get the safety check.
+- 2026-12-06 — Barbara, on the design handoff (docs/design/sunday-recap.html, night-prayer.html):
+  never write "You came boldly N times" (innuendo); new wording pending. The recap may show "a prayer she
+  saved this week" (the app doesn't track which prayer she returned to most). Night prayer says "It will be
+  read aloud." (Scepter never says "I"). Voices: device speech for now; paid designed voices (e.g.
+  ElevenLabs) deferred, she'll return to it. The Her/Him voice choice appears the first time she opens
+  Night prayer and in Settings, not as an onboarding step. Still open: whether the handoff's look
+  (Fraunces + Inter, pastel colorways, moving blobs) is for these two screens only or the whole app, and
+  whether the recap's 6 magazine pages replace the 8 cards above.

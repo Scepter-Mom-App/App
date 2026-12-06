@@ -96,7 +96,7 @@
   <div class="stage center" id="sStart" style="gap: 34px">
     <div class="serif" style="font-size: 40px; line-height: 1.1; letter-spacing: -.02em; color: var(--text)">Lay it down,<br><span style="font-style: italic">mama.</span></div>
     <button class="begin" id="beginBtn" aria-label="Begin night prayer">begin</button>
-    <p style="margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted); max-width: 260px">I'll read it aloud. Set the phone down and close your eyes.</p>
+    <p style="margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted); max-width: 260px">It will be read aloud. Set the phone down and close your eyes.</p>
     <button id="changeVoice" style="border: none; background: transparent; color: var(--muted); font-size: 13px; text-decoration: underline; cursor: pointer; padding: 12px">voice: <span id="voiceName">her</span> · change</button>
   </div>
 
@@ -159,7 +159,7 @@ const SAMPLE = {
    Breathing cues are paced to the 4s-in / 6s-out circle. */
 function buildScript() {
   return [
-    { stage: 1, text: 'Let’s breathe together.', pause: 1500 },
+    { stage: 1, text: 'Three slow breaths.', pause: 1500 },
     { stage: 1, text: 'Breathe in.', pause: 3000 }, { stage: 1, text: 'And let it go.', pause: 5000 },
     { stage: 1, text: 'Breathe in.', pause: 3000 }, { stage: 1, text: 'And let it go.', pause: 5000 },
     { stage: 1, text: 'One more. Breathe in.', pause: 3000 }, { stage: 1, text: 'And let it go.', pause: 4000 },
