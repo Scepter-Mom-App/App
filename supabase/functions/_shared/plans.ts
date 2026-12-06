@@ -69,6 +69,9 @@ export function isPlanId(x: unknown): x is PlanId {
   return x === 'monthly' || x === 'yearly' || x === 'founding';
 }
 
+/** A gift membership: one free year, paid once (Barbara: $39). */
+export const GIFT = { amountCents: 3900, name: 'A year of Scepter, as a gift' } as const;
+
 /** "$4.99" / "$39" */
 export function formatPrice(cents: number): string {
   return cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`;
@@ -78,8 +81,11 @@ export function priceLine(p: Plan): string {
   return `${formatPrice(p.amountCents)} a ${p.interval}`;
 }
 
-/** Subscription states that give access. past_due keeps access while Stripe retries the card. */
-export const ACCESS_STATUSES = ['trialing', 'active', 'past_due'] as const;
+/**
+ * Membership states that give access. past_due keeps access while Stripe retries the card.
+ * 'gift' = a free year from a gift or church code (membership_status() in the database).
+ */
+export const ACCESS_STATUSES = ['trialing', 'active', 'past_due', 'gift'] as const;
 
 export function hasAccess(status: string | null | undefined): boolean {
   return (ACCESS_STATUSES as readonly string[]).includes(status ?? '');

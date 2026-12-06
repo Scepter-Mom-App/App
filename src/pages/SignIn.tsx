@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { Button, Checkbox, TextField } from '../components';
 import { AGE_KEY, NotEighteen, UNDER18_KEY } from './AgeCheck';
 import { useAuth } from '../auth/AuthProvider';
@@ -171,6 +172,9 @@ export function SignIn() {
         </Button>
       </form>
       <p className="fine">New here? The same link creates your account.</p>
+      <p className="fine">
+        Have a gift or church code? Sign in first, then <Link to="/redeem">enter it here</Link>. Or <Link to="/gift">give Scepter to a mom</Link>.
+      </p>
       <p>
         <Button variant="quiet" onClick={() => setUnder18(true)}>
           I’m not 18 yet

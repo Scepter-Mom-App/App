@@ -2,7 +2,12 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { FREE_PRAYERS, PLANS, hasAccess, isPlanId, type Plan, type PlanId } from '../../supabase/functions/_shared/plans.ts';
 
 export type Membership = {
-  status: string; // 'none' when she has never subscribed
+  /** Stripe's status, or 'gift' during a free year from a gift or church code; 'none' if neither. */
+  status: string;
+  /** Stripe's own status ('none' if she never subscribed): the portal is only for Stripe members. */
+  stripeStatus: string;
+  /** Her free year from a code, if she has one. */
+  codeYear: { kind: 'gift' | 'church'; churchName: string | null; endsAt: string } | null;
   plan: Plan | null;
   trialEnd: string | null;
   periodEnd: string | null;
@@ -21,13 +26,14 @@ export function freeLeft(m: Membership | null): number {
 }
 
 export async function fetchMembership(client: SupabaseClient, userId: string): Promise<Membership> {
-  const [sub, count] = await Promise.all([
+  const [sub, count, year] = await Promise.all([
     client
       .from('subscriptions')
       .select('status, plan, trial_end, current_period_end, cancel_at_period_end, had_trial')
       .eq('user_id', userId)
       .maybeSingle(),
     client.from('prayers').select('id', { count: 'exact', head: true }).eq('user_id', userId),
+    client.from('code_memberships').select('kind, church_name, ends_at').eq('user_id', userId).maybeSingle(),
   ]);
   if (sub.error) throw sub.error;
   const r = sub.data as {
@@ -38,8 +44,14 @@ export async function fetchMembership(client: SupabaseClient, userId: string): P
     cancel_at_period_end: boolean;
     had_trial: boolean;
   } | null;
+  const y = year.error ? null : (year.data as { kind: 'gift' | 'church'; church_name: string | null; ends_at: string } | null);
+  const codeYear = y ? { kind: y.kind, churchName: y.church_name, endsAt: y.ends_at } : null;
+  const stripeStatus = r?.status ?? 'none';
+  const yearActive = codeYear !== null && new Date(codeYear.endsAt).getTime() > Date.now();
   return {
-    status: r?.status ?? 'none',
+    status: hasAccess(stripeStatus) ? stripeStatus : yearActive ? 'gift' : stripeStatus,
+    stripeStatus,
+    codeYear,
     plan: r && isPlanId(r.plan) ? PLANS[r.plan] : null,
     trialEnd: r?.trial_end ?? null,
     periodEnd: r?.current_period_end ?? null,
@@ -69,6 +81,11 @@ export function describeMembership(m: Membership): string {
         : `${plan}.`;
     case 'past_due':
       return `${plan}. Your last payment didn’t go through. Please update your card.`;
+    case 'gift': {
+      const y = m.codeYear;
+      const from = y?.kind === 'church' && y.churchName ? `A year of Scepter from ${y.churchName}` : 'A year of Scepter, given to you';
+      return y ? `${from}. It ends on ${shortDate(y.endsAt)} and never charges you.` : `${from}.`;
+    }
     default: {
       const left = freeLeft(m);
       return left > 0 ? `Not a member yet. ${left} free ${left === 1 ? 'prayer' : 'prayers'} left.` : 'Not a member.';

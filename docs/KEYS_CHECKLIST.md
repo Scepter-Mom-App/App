@@ -15,7 +15,12 @@ Every key Scepter needs, where to create it, and exactly where it goes.
 | 3 | (optional) `AI_MODEL_PRAYER`, `AI_MODEL_CHECK`, `AI_DAILY_LIMIT` | Settings, not secret | — | Supabase › Edge Functions › Secrets (defaults: claude-sonnet-5-5, claude-haiku-5-5, 20) | n/a |
 | 5 | Stripe **test** secret key (`sk_test_…`) | **Secret** | Stripe (Test mode) › Developers › API keys | Supabase › Edge Functions › Secrets › `STRIPE_SECRET_KEY` | Yes |
 | 5 | Stripe **test** webhook signing secret (`whsec_…`) | **Secret** | Stripe (Test mode) › Developers › Webhooks › endpoint `…/functions/v1/stripe-webhook` | Supabase › Edge Functions › Secrets › `STRIPE_WEBHOOK_SECRET` | Yes |
+| 6 | Resend API key (`re_…`), for gift emails | **Secret** | resend.com › API Keys › Create (permission: Sending access, domain scepter.mom) | Supabase › Edge Functions › Secrets › `RESEND_API_KEY` | Yes |
 | 5 | (optional) `APP_URL` | Setting | — | Supabase › Edge Functions › Secrets (default `https://scepter-mom-app.github.io/App/`; change when moving to app.scepter.mom) | n/a |
+
+Until the Resend key is added, gift payments wait: Stripe retries the gift email for up to three days, and the buyer still sees her gift card right after paying.
+
+Admin page (`/admin`): add your account once in Supabase › Table Editor › `admins` › Insert row › `user_id` = your user id (Authentication › Users). Never put an email or id in the code.
 
 Before launch, Stripe live mode needs its own `sk_live_…` key and a new live webhook secret.
 

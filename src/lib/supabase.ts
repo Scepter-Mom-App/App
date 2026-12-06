@@ -13,3 +13,8 @@ export const supabase: SupabaseClient | null =
 export function authRedirectUrl(): string {
   return `${window.location.origin}${import.meta.env.BASE_URL}`;
 }
+
+/** The app's own address, ending with "/" (e.g. https://scepter-mom-app.github.io/App/). */
+export function appUrl(): string {
+  return `${window.location.origin}${import.meta.env.BASE_URL}`;
+}

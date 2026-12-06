@@ -26,9 +26,10 @@ const store: JournalPromptsStore = {
     return error || !data.user ? null : data.user.id;
   },
   async membershipStatus(userId) {
-    const { data, error } = await admin.from('subscriptions').select('status').eq('user_id', userId).maybeSingle();
+    // Stripe status, or 'gift' during a free year from a gift or church code.
+    const { data, error } = await admin.rpc('membership_status', { p_user: userId });
     if (error) throw error;
-    return (data?.status as string | undefined) ?? null;
+    return (data as string | null) ?? null;
   },
   async personalizationEnabled(userId) {
     const { data, error } = await admin.from('profiles').select('personalization_enabled').eq('id', userId).maybeSingle();

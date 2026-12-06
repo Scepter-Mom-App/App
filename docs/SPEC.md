@@ -473,3 +473,12 @@ That's the whole section.
   * Checked: "What you carried" in a full week shows at most the 2 most recent open requests under "He hasn't
     forgotten these." on slate blue (text 10.5:1 on the ground, 5.1:1 over the blobs); in a quiet week the
     section is absent.
+- 2026-12-06 — Milestone 6, Barbara's choices: gift codes are emailed to the buyer through Resend (free
+  plan, key `RESEND_API_KEY` in Supabase secrets), from no-reply@scepter.mom with replies to
+  scepter.mom.app@gmail.com. If a mom who already has a membership enters a code, the code is kept unused
+  and she's told kindly she can pass it on or use it after her membership ends; billing is unchanged.
+  Church codes are made on a small admin page (`/admin`) that only admin accounts can open: church name,
+  number of codes (1–500), last day the codes can be used; the page shows each church's codes and how
+  many are used, and copies the unused ones with their links. A redeemed code gives one free year; a
+  church code's end date stops unused codes only, not years already started. Gift price $39 (`GIFT` in
+  plans.ts). Wrong codes: 10 tries a day.

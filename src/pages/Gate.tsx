@@ -5,6 +5,8 @@ import { Onboarding } from './onboarding/Onboarding';
 import { Today } from './today/Today';
 import { Button } from '../components';
 import { AgeCheck } from './AgeCheck';
+import { Navigate } from 'react-router-dom';
+import { readPendingCode } from '../lib/gifts';
 
 /** Decides what the front page shows: sign in, onboarding, or her day. */
 export function Gate() {
@@ -33,5 +35,7 @@ export function Gate() {
   }
   if (profile && !profile.age_confirmed_at) return <AgeCheck />;
   if (!profile?.onboarded_at) return <Onboarding />;
+  // She opened a gift link before signing in: take her back to it now that she's ready.
+  if (readPendingCode()) return <Navigate to="/redeem" replace />;
   return <Today />;
 }

@@ -7,6 +7,7 @@
  */
 import type Stripe from 'stripe';
 import { PLANS, hasAccess, isPlanId, type PlanId } from './plans.ts';
+import { fulfilGift, isGiftSession, type GiftDeps } from './gifts.ts';
 
 export type SubscriptionRow = {
   user_id: string;
@@ -27,6 +28,8 @@ export type BillingStore = {
   saveSubscription(row: Partial<SubscriptionRow> & { user_id: string }): Promise<void>;
   /** Founding places left (founding_spots_left() in the database). */
   foundingSpotsLeft(): Promise<number>;
+  /** Is she in a free year from a gift or church code? */
+  codeYearActive?(userId: string): Promise<boolean>;
 };
 
 type StripeLike = Pick<Stripe, 'customers' | 'checkout' | 'billingPortal' | 'subscriptions' | 'webhooks'>;
@@ -93,7 +96,7 @@ export function checkoutParams(opts: {
 export function supabaseBillingStore(admin: {
   auth: { getUser(token: string): Promise<{ data: { user: { id: string; email?: string | null } | null }; error: unknown }> };
   from(table: string): any; // eslint-disable-line @typescript-eslint/no-explicit-any
-  rpc(fn: string): PromiseLike<{ data: unknown; error: unknown }>;
+  rpc(fn: string, args?: Record<string, unknown>): PromiseLike<{ data: unknown; error: unknown }>;
 }): BillingStore {
   return {
     async userFromToken(token) {
@@ -113,6 +116,11 @@ export function supabaseBillingStore(admin: {
       const { data, error } = await admin.rpc('founding_spots_left');
       if (error) throw error;
       return Number(data ?? 0);
+    },
+    async codeYearActive(userId) {
+      const { data, error } = await admin.rpc('membership_status', { p_user: userId });
+      if (error) throw error;
+      return data === 'gift';
     },
   };
 }
@@ -152,6 +160,8 @@ export async function handleBilling(
     if (!isPlanId(body.plan) || !PLANS[body.plan].available) return json(400, { error: 'plan' }, cors);
     if (body.plan === 'founding' && (await deps.store.foundingSpotsLeft()) <= 0) return json(410, { error: 'founding closed' }, cors);
     if (existing && hasAccess(existing.status)) return json(409, { error: 'already a member' }, cors);
+    // A gift or church year is a membership too: no second one on top of it.
+    if (await deps.store.codeYearActive?.(user.id)) return json(409, { error: 'already a member' }, cors);
 
     let customerId = existing?.stripe_customer_id ?? null;
     if (!customerId) {
@@ -186,7 +196,14 @@ const SUBSCRIPTION_EVENTS = new Set([
  */
 export async function handleStripeWebhook(
   req: Request,
-  deps: { stripe: StripeLike; store: BillingStore; webhookSecret: string; cryptoProvider?: Stripe.CryptoProvider },
+  deps: {
+    stripe: StripeLike;
+    store: BillingStore;
+    webhookSecret: string;
+    cryptoProvider?: Stripe.CryptoProvider;
+    /** Gift purchases (one-time payments): make the code and email it to the buyer. */
+    gifts?: GiftDeps;
+  },
 ): Promise<Response> {
   if (req.method !== 'POST') return new Response('method', { status: 405 });
   const signature = req.headers.get('Stripe-Signature');
@@ -204,6 +221,11 @@ export async function handleStripeWebhook(
   let userHint: string | null = null;
   if (event.type === 'checkout.session.completed') {
     const s = event.data.object as Stripe.Checkout.Session;
+    if (isGiftSession(s)) {
+      if (!deps.gifts) return new Response('gifts not set up', { status: 500 }); // Stripe retries later
+      await fulfilGift(s, deps.gifts, { email: true });
+      return new Response('ok', { status: 200 });
+    }
     subscriptionId = typeof s.subscription === 'string' ? s.subscription : s.subscription?.id ?? null;
     userHint = s.client_reference_id ?? null;
   } else if (SUBSCRIPTION_EVENTS.has(event.type)) {

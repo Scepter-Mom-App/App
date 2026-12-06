@@ -16,6 +16,10 @@ import { PrayerRequests } from './pages/journal/PrayerRequests';
 import { Words } from './pages/journal/Words';
 import { Consent } from './pages/Consent';
 import { Recap } from './pages/recap/Recap';
+import { Gift } from './pages/gift/Gift';
+import { GiftThanks } from './pages/gift/GiftThanks';
+import { Redeem } from './pages/gift/Redeem';
+import { Admin } from './pages/gift/Admin';
 
 export function App() {
   return (
@@ -33,6 +37,10 @@ export function App() {
         <Route path="/journal/:date" element={<Navigate to="/journal" replace />} />
         <Route path="/recap/:week" element={<Recap />} />
         <Route path="/membership" element={<Membership />} />
+        <Route path="/gift" element={<Gift />} />
+        <Route path="/gift/thanks" element={<GiftThanks />} />
+        <Route path="/redeem" element={<Redeem />} />
+        <Route path="/admin" element={<Admin />} />
         <Route path="/prayers" element={<SavedPrayers />} />
         <Route path="/support" element={<CrisisSupport />} />
         <Route path="/consent" element={<Consent />} />

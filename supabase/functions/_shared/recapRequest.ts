@@ -12,6 +12,7 @@
  * otherwise from the categories she chose. Every AI line passes the rule checks and the second review;
  * otherwise words chosen ahead of time are used. Never a count, never a missed day.
  */
+import { hasAccess } from './plans.ts';
 import { withTimeout } from './generate.ts';
 import type { AiKind } from './dailyPrayer.ts';
 import { pickVerse, type Library } from './picker.ts';
@@ -78,7 +79,6 @@ export type RecapDeps = {
 const json = (status: number, body: unknown, headers: Record<string, string>) =>
   new Response(JSON.stringify(body), { status, headers: { ...headers, 'Content-Type': 'application/json' } });
 
-const MEMBER = ['trialing', 'active', 'past_due'];
 
 /** The look-back is offered Sunday to Tuesday; allow for time zones on either side. */
 export function weekIsOpen(weekStart: string, now: Date): boolean {
@@ -122,7 +122,7 @@ export async function handleWeeklyRecap(req: Request, deps: RecapDeps, cors: Rec
   if (existing) return json(200, { recap: existing }, cors);
 
   if (!weekIsOpen(weekStart, now())) return json(400, { error: 'week' }, cors);
-  if (!MEMBER.includes((await store.membershipStatus(userId)) ?? '')) return json(200, { recap: null, reason: 'membership' }, cors);
+  if (!hasAccess(await store.membershipStatus(userId))) return json(200, { recap: null, reason: 'membership' }, cors);
 
   const end = addDays(weekStart, 6);
   const [prayers, journal] = await Promise.all([store.weekPrayers(userId, weekStart, end), store.journalWeek(userId, weekStart)]);

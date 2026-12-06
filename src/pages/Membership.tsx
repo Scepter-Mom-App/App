@@ -91,9 +91,14 @@ export function Membership() {
         <Link to="/" className="btn btn--primary btn--block">
           Back to today
         </Link>
-        <Button variant="quiet" disabled={busy} onClick={() => go(() => openPortal(client))}>
-          Manage or cancel membership
-        </Button>
+        {m.status !== 'gift' ? (
+          <Button variant="quiet" disabled={busy} onClick={() => go(() => openPortal(client))}>
+            Manage or cancel membership
+          </Button>
+        ) : null}
+        <p className="fine">
+          <Link to="/gift">Give Scepter to a mom</Link>
+        </p>
         {error ? (
           <p className="notice" role="alert">
             {error}
@@ -150,6 +155,9 @@ export function Membership() {
         <li>If your membership ever ends, you can still read and delete your journal entries.</li>
         <li>Payments are handled securely by Stripe. Scepter never sees your card number.</li>
       </ul>
+      <p className="fine">
+        Have a gift or church code? <Link to="/redeem">Enter it here</Link>. Want to bless another mom? <Link to="/gift">Give Scepter</Link>.
+      </p>
       {error ? (
         <p className="notice" role="alert">
           {error}

@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { deleteTypedContent, hasConsent, setPersonalization, withdrawHealthConsent } from '../lib/profile';
 import { errorDetail } from '../lib/errors';
 import { describeMembership, fetchMembership, isMember, openPortal, type Membership } from '../lib/membership';
+import { isAdmin } from '../lib/gifts';
 
 /** Settings. Kept deliberately short; more arrives in later milestones. */
 export function Settings() {
@@ -17,9 +18,12 @@ export function Settings() {
   const [withdrawing, setWithdrawing] = useState(false);
   const [consentStatus, setConsentStatus] = useState('');
 
+  const [admin, setAdmin] = useState(false);
+
   useEffect(() => {
     if (!client || !session) return;
     fetchMembership(client, session.user.id).then(setMembership, () => {});
+    isAdmin(client).then(setAdmin);
   }, [client, session]);
 
   if (!client || (ready && (!session || !profile?.onboarded_at))) return <Navigate to="/" replace />;
@@ -81,7 +85,7 @@ export function Settings() {
           </p>
         ) : null}
         {/* Members and former members can take their journal with them. */}
-        {membership && (isMember(membership) || membership.status !== 'none') ? (
+        {membership && (isMember(membership) || membership.status !== 'none' || membership.codeYear) ? (
           <>
             <Link to="/journal/export" className="btn btn--secondary btn--block">
               Export my journal
@@ -141,7 +145,7 @@ export function Settings() {
           Membership
         </h2>
         <p>{membership ? describeMembership(membership) : 'One moment…'}</p>
-        {membership && membership.status !== 'none' && membership.status !== 'incomplete_expired' ? (
+        {membership && membership.stripeStatus !== 'none' && membership.stripeStatus !== 'incomplete_expired' ? (
           <Button
             variant="secondary"
             block
@@ -166,12 +170,28 @@ export function Settings() {
             Become a member
           </Link>
         ) : null}
+        <p className="fine">
+          {membership && !isMember(membership) ? (
+            <>
+              <Link to="/redeem">Have a gift or church code?</Link> ·{' '}
+            </>
+          ) : null}
+          <Link to="/gift">Give Scepter to a mom</Link>
+        </p>
         {billingError ? (
           <p className="notice" role="alert">
             {billingError}
           </p>
         ) : null}
       </section>
+
+      {admin ? (
+        <section className="section">
+          <Link to="/admin" className="btn btn--secondary btn--block">
+            Admin: codes
+          </Link>
+        </section>
+      ) : null}
 
       <section className="section">
         <Button variant="secondary" onClick={signOut}>

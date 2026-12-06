@@ -3,6 +3,7 @@
 import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 import { handleStripeWebhook, supabaseBillingStore } from '../_shared/billing.ts';
+import { resendSender, supabaseGiftStore } from '../_shared/gifts.ts';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
 
@@ -12,6 +13,12 @@ const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY')
 // Created only once a key is set: the Stripe library refuses to start without one.
 const stripe = env('STRIPE_SECRET_KEY') ? new Stripe(env('STRIPE_SECRET_KEY'), { httpClient: Stripe.createFetchHttpClient() }) : null;
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
+const APP_URL = env('APP_URL') || 'https://scepter-mom-app.github.io/App/';
+// Gift emails go out through Resend. Without the key, gift payments answer 500 and Stripe retries
+// for up to three days, so nothing is lost while the key is being set.
+const gifts = env('RESEND_API_KEY')
+  ? { store: supabaseGiftStore(admin), sendEmail: resendSender(env('RESEND_API_KEY')), appUrl: APP_URL }
+  : undefined;
 
 Deno.serve(async (req) => {
   if (!stripe || !env('STRIPE_WEBHOOK_SECRET')) return new Response('payments not set up yet', { status: 503 });
@@ -21,6 +28,7 @@ Deno.serve(async (req) => {
       store: supabaseBillingStore(admin),
       webhookSecret: env('STRIPE_WEBHOOK_SECRET'),
       cryptoProvider,
+      gifts,
     });
   } catch (e) {
     const err = e as { name?: string; message?: string };

@@ -27,7 +27,7 @@ export function JournalExport() {
       .then(([all, m]) => {
         setEntries(all);
         // Members and former members (anyone who has ever joined).
-        setAllowed(isMember(m) || m.status !== 'none');
+        setAllowed(isMember(m) || m.status !== 'none' || m.codeYear !== null);
       })
       .catch(() => {
         setEntries([]);

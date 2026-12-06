@@ -418,6 +418,118 @@
   padding: 10px 0;
 }
 
+/* Gifts and codes (Milestone 6) */
+.gift,
+.redeem,
+.gift-thanks,
+.admin {
+  --space: 20px;
+}
+.field--code .field__input,
+.redeem__code {
+  font-family: var(--sans);
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+.redeem__code {
+  font-size: 1.5rem;
+  color: var(--tyrian);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 14px 0;
+  text-align: center;
+}
+.notice--calm {
+  border-left-color: var(--gilt);
+}
+.gift-card {
+  background: var(--white);
+  border-top: 3px solid var(--tyrian);
+  padding: 32px 26px 28px;
+  display: grid;
+  gap: 16px;
+  max-width: 30rem;
+}
+.gift-card__title {
+  font-family: var(--serif);
+  font-size: var(--text-h2);
+  line-height: 1.05;
+  color: var(--ink);
+  margin: 8px 0 0;
+}
+.gift-card__lede,
+.gift-card__how {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+  margin: 0;
+}
+.gift-card__message {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: var(--text-prayer);
+  line-height: 1.45;
+  white-space: pre-line;
+  margin: 0;
+}
+.gift-card__code {
+  display: grid;
+  gap: 6px;
+  text-align: center;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  padding: 18px 0;
+}
+.gift-card__label {
+  font-size: var(--text-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+.gift-card__value {
+  font-size: 1.75rem;
+  letter-spacing: 0.1em;
+  color: var(--tyrian);
+  font-variant-numeric: tabular-nums;
+}
+.gift-card__how strong {
+  font-weight: 500;
+  word-break: break-all;
+}
+.gift-card__verse {
+  font-family: var(--serif);
+  font-size: var(--text-sm);
+  color: var(--grey);
+  margin: 0;
+}
+.gift-card__verse i {
+  color: var(--ink);
+}
+.admin__batches > li {
+  border-top: 1px solid var(--rule);
+  padding: 14px 0;
+}
+.admin__church {
+  font-family: var(--serif);
+  font-size: var(--text-lg);
+  margin: 0;
+}
+.admin__code {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px solid var(--rule);
+  padding: 8px 0;
+}
+.admin__code-text {
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+}
+.admin__code--used .admin__code-text {
+  color: var(--grey);
+  text-decoration: line-through;
+}
+
 /* Journal export: a branded, print-ready document */
 .journal-doc__tools {
   margin-bottom: 28px;
@@ -534,6 +646,11 @@
   .page {
     padding: 0 !important;
     max-width: none !important;
+  }
+  .gift-card {
+    margin: 0 auto;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   .journal-doc__page {
     box-shadow: none;

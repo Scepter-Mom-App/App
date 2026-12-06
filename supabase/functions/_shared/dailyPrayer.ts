@@ -270,11 +270,12 @@ export function supabaseStore(admin: SupabaseClient): Store {
       if (error) throw error;
     },
     async membership(userId) {
-      const sub = await admin.from('subscriptions').select('status').eq('user_id', userId).maybeSingle();
+      // Stripe status, or 'gift' during a free year from a gift or church code.
+      const sub = await admin.rpc('membership_status', { p_user: userId });
       if (sub.error) throw sub.error;
       const { count, error } = await admin.from('prayers').select('id', { count: 'exact', head: true }).eq('user_id', userId);
       if (error) throw error;
-      return { status: (sub.data?.status as string | undefined) ?? null, prayersCount: count ?? 0 };
+      return { status: (sub.data as string | null) ?? null, prayersCount: count ?? 0 };
     },
     async insertPrayer(row) {
       const { data, error } = await admin.from('prayers').insert(row).select(COLUMNS).single();

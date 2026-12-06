@@ -150,6 +150,12 @@ export function fakeSupabase(
     recaps?: Record<string, unknown>[];
     /** What the weekly-recap function returns (default: { recap: null, reason: 'quiet' }), or an Error. */
     recapResult?: unknown;
+    /** Her free year from a gift or church code (code_memberships row), if any. */
+    codeYear?: Record<string, unknown> | null;
+    /** What the gift function returns (default: a Stripe URL), or an Error. */
+    giftResult?: unknown;
+    /** Results for other database functions by name (redeem_code, is_admin, church_batches…), or an Error. */
+    rpcResults?: Record<string, unknown>;
   } = {},
 ) {
   const prayers: PrayerRowFake[] = opts.prayers ? [...opts.prayers] : [];
@@ -198,6 +204,8 @@ export function fakeSupabase(
     const result =
       name === 'billing'
         ? (opts.billingResult ?? { url: 'https://checkout.stripe.com/test' })
+        : name === 'gift'
+          ? (opts.giftResult ?? { url: 'https://checkout.stripe.com/gift' })
         : name === 'safety-check'
           ? opts.safetyResult instanceof Error
             ? opts.safetyResult
@@ -232,10 +240,22 @@ export function fakeSupabase(
                 ? subscriptionsTable
                 : table === 'weekly_recaps'
                   ? recapsTable
-                  : profilesTable,
+                  : table === 'code_memberships'
+                    ? codeYearTable
+                    : profilesTable,
     ),
     functions: { invoke },
-    rpc: vi.fn(async (fn: string) => (fn === 'founding_spots_left' ? { data: opts.foundingSpotsLeft ?? 500, error: null } : { data: null, error: { message: 'unknown' } })),
+    rpc: vi.fn(async (fn: string, _args?: unknown) => {
+      if (fn === 'founding_spots_left') return { data: opts.foundingSpotsLeft ?? 500, error: null };
+      if (opts.rpcResults && fn in opts.rpcResults) {
+        const v = opts.rpcResults[fn];
+        return v instanceof Error ? { data: null, error: v } : { data: typeof v === 'function' ? (v as (a: unknown) => unknown)(_args) : v, error: null };
+      }
+      return fn === 'is_admin' ? { data: false, error: null } : { data: null, error: { message: 'unknown' } };
+    }),
+  };
+  const codeYearTable = {
+    select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: opts.codeYear ?? null, error: null }) }) }),
   };
 
   const profilesTable = {

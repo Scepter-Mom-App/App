@@ -739,3 +739,6 @@ run('“Your week with God”: weekly look-backs', () => {
     await asServer(client, () => client.query("insert into public.ai_calls (user_id, kind) values ($1, 'recap')", [A]));
   });
 });
+
+// Gift and church codes: in their own file, run here so database tests never overlap.
+import './codes.rls';

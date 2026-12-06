@@ -206,10 +206,24 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   App: `src/lib/recap.ts` (own rows via RLS: highlighted word, saved prayer, answered, open requests; locked left
   out), `src/pages/recap/Recap.tsx` at `/recap/:week` (+ `src/styles/recap.css`, phone + iPad), `RecapCard`
   (Sun–Tue, top of Today and Journal), "Look-backs" in the journal. Write back → `/journal/new/free` with the prompt.
+- Gifts and church codes (Milestone 6, Barbara 2026-12-06): migration `20261212000000_gifts_and_codes.sql`
+  (`admins` + `is_admin()`, `code_batches`, `membership_codes` (XXXXX-XXXXX, no 0/O/1/I), `code_memberships`
+  (her free year), `code_attempts` (10 wrong a day); `redeem_code()` → ok/invalid/used/expired/member/too_many;
+  `membership_status()` (Stripe status, else 'gift' in a code year) used by every function; `has_membership`
+  counts code years; admin RPCs check `is_admin()`). Barbara's admin row is added by hand in the dashboard.
+  `_shared/gifts.ts` (gift checkout $39 `GIFT` in plans.ts, `handleGift` checkout/card, `fulfilGift`,
+  `giftEmail`, `resendSender`) + function `gift/` (no account). Webhook makes the code and emails the buyer
+  once (needs `RESEND_API_KEY`; without it answers 500 so Stripe retries). App: `src/lib/gifts.ts`,
+  `src/pages/gift/` (`/gift`, `/gift/thanks` printable card, `/redeem` with pending code saved before
+  sign-in → Gate sends her back, `/admin`). Paying member redeeming → code kept ('member'). DB tests in
+  `supabase/tests/codes.rls.ts`, imported by `rls.test.ts` (database tests must never run in parallel files).
 - Running head: Journal and Settings links once onboarded.
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
+
+- 2026-12-06 — Milestone 6 built (gifts, church codes, redeem, admin page). Waiting: Barbara's Resend key +
+  admin row, her phone test, then "Publish".
 
 - 2026-12-06 — "Your week with God" built (brand look, magazine, skipped empty pages, no counts, iPad layout,
   Sunday card, Look-backs). Published 2026-12-06 (migration + weekly-recap function). **Approved by Barbara on her

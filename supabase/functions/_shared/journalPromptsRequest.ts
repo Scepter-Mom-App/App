@@ -11,6 +11,7 @@
  * Every AI prompt must pass the rule checks and the second review; otherwise the library prompts are
  * used exactly as written.
  */
+import { hasAccess } from './plans.ts';
 import { withTimeout } from './generate.ts';
 import { libraryPrompts, promptProblems, type EntryPrompts } from './journalLibrary.ts';
 import type { AiKind } from './dailyPrayer.ts';
@@ -45,7 +46,6 @@ export type JournalPromptsDeps = {
 const json = (status: number, body: unknown, headers: Record<string, string>) =>
   new Response(JSON.stringify(body), { status, headers: { ...headers, 'Content-Type': 'application/json' } });
 
-const MEMBER = ['trialing', 'active', 'past_due'];
 
 export async function handleJournalPrompts(req: Request, deps: JournalPromptsDeps, cors: Record<string, string> = {}): Promise<Response> {
   const now = deps.now ?? (() => new Date());
@@ -68,7 +68,7 @@ export async function handleJournalPrompts(req: Request, deps: JournalPromptsDep
   const fromLibrary = () => json(200, { prompts: library, source: 'library' }, cors);
 
   if (!deps.ai) return fromLibrary();
-  if (!MEMBER.includes((await deps.store.membershipStatus(userId)) ?? '')) return fromLibrary();
+  if (!hasAccess(await deps.store.membershipStatus(userId))) return fromLibrary();
   const since = new Date(now().getTime() - 24 * 3600 * 1000);
   if ((await deps.store.aiCallsSince(userId, since)) >= (deps.dailyAiLimit ?? 20)) return fromLibrary();
 
