@@ -496,3 +496,8 @@ That's the whole section.
   approved design, made by the phone (no files, no licenses; see docs/AUDIO_CREDITS.md). After "I can rest now.
   God is in charge." the hum fades to silence over 10 minutes, with nothing to set. Free for every signed-in mom,
   member or not. Voice: her or his, asked the first time and changeable in Settings (saved on that phone).
+- 2026-12-06 — Barbara, night prayer phone test: (1) on her iPad the hum played but the voice was silent; fixed
+  by starting the voice first in her tap, retrying with the device's default voice if her chosen voice fails,
+  skipping novelty voices, and a quiet note on screen if the device still won't read aloud. (2) No fourth
+  "breathe in": the circle now follows the voice, exactly three breaths. (3) The opening and closing sound
+  feels dark; she will choose a new one later (until then the current hum and chimes stay).

@@ -29,6 +29,13 @@ describe('the night prayers', () => {
     }
   });
 
+  it('has exactly three breaths, and the circle follows the voice', () => {
+    const script = nightScript(nightPlan(new Date(2026, 11, 6, 22)), NIGHT_ENDING);
+    expect(script.filter((l) => l.breath === 'in')).toHaveLength(3);
+    expect(script.filter((l) => l.breath === 'out')).toHaveLength(3);
+    expect(script.filter((l) => /breathe in/i.test(l.text))).toHaveLength(3);
+  });
+
   it('always end with the same words', () => {
     expect(NIGHT_ENDING).toBe('I can rest now. God is in charge.');
     const script = nightScript(nightPlan(new Date(2026, 11, 6, 22)), NIGHT_ENDING);
@@ -72,7 +79,9 @@ describe('choosing the voice', () => {
 
   it('picks a woman’s or a man’s English voice on the phone, skipping premium voices that may not be downloaded', () => {
     expect(pickVoice(voices, 'her')?.name).toBe('Samantha');
-    expect(pickVoice(voices, 'him')?.name).toBe('Fred');
+    expect(pickVoice(voices, 'him')?.name).toBe('Daniel');
+    // Robotic novelty voices are never used.
+    expect(pickVoice([v('Fred'), v('Zarvox'), v('Aaron')], 'him')?.name).toBe('Aaron');
     expect(pickVoice([v('Google UK English Female', 'en-GB'), v('Google UK English Male', 'en-GB')], 'him')?.name).toBe('Google UK English Male');
   });
 
@@ -124,12 +133,12 @@ describe('the night prayer screen', () => {
     renderAt('/night', fakeSupabase({ signedIn: true, profile: ONBOARDED }).client);
     fireEvent.click(await screen.findByRole('button', { name: 'Begin' }));
     expect(screen.getByText('Three slow breaths.')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /tap anywhere to move on/ }));
+    fireEvent.click(screen.getByRole('button', { name: /tap anywhere to move on/i }));
     expect(screen.getByText(`${plan.verse.ref} · World English Bible`)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /tap anywhere to move on/ }));
+    fireEvent.click(screen.getByRole('button', { name: /tap anywhere to move on/i }));
     expect(screen.getByText(plan.prayer[0])).toBeInTheDocument();
     expect(screen.getByText(plan.prayer[1])).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /tap anywhere to move on/ }));
+    fireEvent.click(screen.getByRole('button', { name: /tap anywhere to move on/i }));
     expect(screen.getByText('I can rest now.')).toBeInTheDocument();
     expect(screen.getByText('God is in charge.')).toBeInTheDocument();
     // At the end a stray tap changes nothing.
@@ -149,6 +158,14 @@ describe('the night prayer screen', () => {
       });
     }
     expect(screen.getByText('I can rest now.')).toBeInTheDocument();
+  });
+
+  it('if the device can’t read aloud, it says so quietly and the words stay on screen', async () => {
+    localStorage.setItem('scepter.nightVoice', 'her');
+    renderAt('/night', fakeSupabase({ signedIn: true, profile: ONBOARDED }).client);
+    fireEvent.click(await screen.findByRole('button', { name: 'Begin' }));
+    expect(screen.getByRole('status')).toHaveTextContent('This device isn’t reading aloud right now, so the words stay on screen.');
+    expect(screen.getByText('Three slow breaths.')).toBeInTheDocument();
   });
 
   it('needs her to be signed in', () => {

@@ -208,26 +208,20 @@
   inset: 0;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(150, 70, 110, 0.55) 0%, rgba(60, 30, 90, 0.35) 45%, rgba(7, 3, 10, 0) 72%);
-  animation: night-breath 10s ease-in-out infinite;
+  transform: scale(0.55);
+  opacity: 0.45;
+  transition: transform 5s ease-in-out, opacity 5s ease-in-out;
 }
 .night__breath--ring {
   inset: 22%;
   background: none;
   border: 1px solid rgba(201, 185, 180, 0.25);
 }
-@keyframes night-breath {
-  0% {
-    transform: scale(0.55);
-    opacity: 0.45;
-  }
-  40% {
-    transform: scale(1);
-    opacity: 0.9;
-  }
-  100% {
-    transform: scale(0.55);
-    opacity: 0.45;
-  }
+/* The circle follows the voice: it grows on each "breathe in" and settles on "let it go". Three times only. */
+.night__circle--in .night__breath {
+  transform: scale(1);
+  opacity: 0.9;
+  transition-duration: 4s;
 }
 .night__bword {
   position: absolute;
@@ -235,37 +229,14 @@
   font-style: italic;
   font-size: 1.625rem;
   color: var(--n-ink);
+  animation: night-word 1.2s ease both;
 }
-.night__bword--in {
-  animation: night-in 10s ease-in-out infinite;
-}
-.night__bword--out {
-  animation: night-out 10s ease-in-out infinite;
-}
-@keyframes night-in {
-  0%,
-  38% {
-    opacity: 1;
-  }
-  42%,
-  96% {
+@keyframes night-word {
+  from {
     opacity: 0;
   }
-  100% {
+  to {
     opacity: 1;
-  }
-}
-@keyframes night-out {
-  0%,
-  38% {
-    opacity: 0;
-  }
-  44%,
-  94% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
   }
 }
 
@@ -325,6 +296,19 @@
   font-size: var(--text-xs);
   color: var(--n-mute);
   cursor: pointer;
+}
+.night__silent {
+  position: absolute;
+  z-index: 3;
+  left: var(--n-m);
+  right: var(--n-m);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 112px);
+  margin: 0 auto;
+  max-width: 26em;
+  text-align: center;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--n-mute);
 }
 .night__dim {
   position: absolute;
@@ -453,23 +437,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   .night__blob,
-  .night__breath,
-  .night__stage {
+  .night__stage,
+  .night__bword {
     animation: none;
+  }
+  .night__breath {
+    transition: none;
   }
   /* Still dims, but in one quiet step after the last words, not a slow fade. */
   .night__dim--on {
     animation: night-dim 0.01s 12s both;
-  }
-  /* Show both words instead of fading between them. */
-  .night__bword--in,
-  .night__bword--out {
-    animation: none;
-    position: static;
-    display: block;
-  }
-  .night__circle {
-    flex-direction: column;
-    gap: 8px;
   }
 }

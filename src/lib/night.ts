@@ -30,11 +30,13 @@ export function setVoicePref(v: VoicePref): void {
 
 // Common English voices on iPhone, iPad, Mac, Android, Windows and Chrome.
 const HER = /samantha|ava|allison|susan|victoria|karen|moira|tessa|serena|zoe|nicky|joelle|kate|fiona|martha|catherine|veena|aria|jenny|zira|female|woman/i;
-const HIM = /daniel|alex\b|aaron|fred|tom\b|arthur|evan|nathan|oliver|rishi|gordon|lee\b|reed|guy|david|mark|james|male|\bman\b/i;
+const HIM = /daniel|alex\b|aaron|tom\b|arthur|evan|nathan|oliver|rishi|gordon|lee\b|guy|david|mark|james|male|\bman\b/i;
+// Novelty and robotic voices that iPhone and Mac list alongside the real ones. Never used.
+const ODD = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|kathy|fred|eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley/i;
 
 /** The calmest likely match: an English voice of her choice, the phone's better-quality versions first. */
 export function pickVoice(voices: SpeechSynthesisVoice[], pref: VoicePref | null): SpeechSynthesisVoice | null {
-  const english = voices.filter((v) => /^en([-_]|$)/i.test(v.lang));
+  const english = voices.filter((v) => /^en([-_]|$)/i.test(v.lang) && !ODD.test(v.name));
   if (!english.length) return null;
   const wanted = pref === 'him' ? HIM : pref === 'her' ? HER : null;
   // "female" contains "male": check her list first when she asked for him, and skip those.
@@ -68,15 +70,22 @@ export function spokenRef(ref: string): string {
 }
 
 /** What is read aloud, in order, with the pause after each line (ms). Stage 1 breathe, 2 verse, 3 prayer, 4 rest. */
-export function nightScript(plan: NightPlan, ending: string): { stage: 1 | 2 | 3 | 4; text: string; pause: number }[] {
+export type Breath = 'in' | 'out';
+export type NightLine = { stage: 1 | 2 | 3 | 4; text: string; pause: number; breath?: Breath };
+
+/**
+ * Exactly three breaths. The circle follows these lines (grows on "in", settles on "out"), so the
+ * screen never shows a breath the voice didn't say (Barbara, 2026-12-06: no fourth "breathe in").
+ */
+export function nightScript(plan: NightPlan, ending: string): NightLine[] {
   return [
     { stage: 1, text: 'Three slow breaths.', pause: 1500 },
-    { stage: 1, text: 'Breathe in.', pause: 3000 },
-    { stage: 1, text: 'And let it go.', pause: 5000 },
-    { stage: 1, text: 'Breathe in.', pause: 3000 },
-    { stage: 1, text: 'And let it go.', pause: 5000 },
-    { stage: 1, text: 'One more. Breathe in.', pause: 3000 },
-    { stage: 1, text: 'And let it go.', pause: 4000 },
+    { stage: 1, text: 'Breathe in.', pause: 3000, breath: 'in' },
+    { stage: 1, text: 'And let it go.', pause: 4000, breath: 'out' },
+    { stage: 1, text: 'Breathe in.', pause: 3000, breath: 'in' },
+    { stage: 1, text: 'And let it go.', pause: 4000, breath: 'out' },
+    { stage: 1, text: 'One more. Breathe in.', pause: 3000, breath: 'in' },
+    { stage: 1, text: 'And let it go.', pause: 3000, breath: 'out' },
     { stage: 2, text: `${spokenRef(plan.verse.ref)} ${forSpeech(plan.verse.text)}`, pause: 3000 },
     { stage: 3, text: plan.prayer[0], pause: 1500 },
     { stage: 3, text: plan.prayer[1], pause: 3000 },

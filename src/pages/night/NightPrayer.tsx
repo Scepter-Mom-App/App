@@ -5,7 +5,7 @@ import { CrisisLine } from '../../components/CrisisLine';
 import { withSmallCaps } from '../../components/Scripture';
 import { NIGHT_ENDING } from '../../data/nightPrayers';
 import '../../styles/night.css';
-import { getVoicePref, makeNightSound, nightPlan, nightScript, pickVoice, setVoicePref, SLEEP_FADE_SECONDS, type VoicePref } from '../../lib/night';
+import { getVoicePref, makeNightSound, type Breath, nightPlan, nightScript, pickVoice, setVoicePref, SLEEP_FADE_SECONDS, type VoicePref } from '../../lib/night';
 
 type Stage = 0 | 1 | 2 | 3 | 4;
 const LABELS = ['', 'Breathe', 'Verse', 'Prayer', 'Rest'];
@@ -20,8 +20,11 @@ export function NightPrayer() {
   const [plan] = useState(() => nightPlan());
   const [voice, setVoice] = useState<VoicePref | null>(getVoicePref);
   const [stage, setStage] = useState<Stage>(0);
+  const [breath, setBreath] = useState<Breath | null>(null);
+  // Shown only if the phone won't read aloud, so she knows the words are still there.
+  const [silent, setSilent] = useState<string | null>(null);
   const stageRef = useRef<Stage>(0);
-  const run = useRef({ id: 0, timer: 0 as ReturnType<typeof setTimeout> | 0, wake: null as WakeLockSentinel | null });
+  const run = useRef({ id: 0, timer: 0 as ReturnType<typeof setTimeout> | 0, wake: null as WakeLockSentinel | null, spoke: false, plainVoice: false });
   const sound = useRef<ReturnType<typeof makeNightSound> | null>(null);
   const script = nightScript(plan, NIGHT_ENDING);
 
@@ -51,7 +54,7 @@ export function NightPrayer() {
     setStage(s);
   }
 
-  function speak(text: string, done: () => void) {
+  function speak(text: string, done: () => void, retry = true) {
     const id = run.current.id;
     let finished = false;
     const finish = () => {
@@ -64,31 +67,56 @@ export function NightPrayer() {
     const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
     if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
       clearTimeout(fallback);
+      setSilent('no voice on this device');
       run.current.timer = setTimeout(finish, text.length * 75);
       return;
     }
     try {
       const u = new SpeechSynthesisUtterance(text);
       u.rate = 0.82;
-      const v = pickVoice(synth.getVoices(), voice);
+      u.volume = 1;
+      // If her chosen voice ever fails, the phone's own default voice is used from then on.
+      const v = run.current.plainVoice ? null : pickVoice(synth.getVoices(), voice);
       if (v) {
         u.voice = v;
         u.lang = v.lang;
+      } else {
+        u.lang = 'en-US';
       }
+      u.onstart = () => {
+        run.current.spoke = true;
+        setSilent(null);
+      };
       u.onend = () => {
         clearTimeout(fallback);
         finish();
       };
-      u.onerror = u.onend;
+      u.onerror = (e) => {
+        if (e.error === 'interrupted' || e.error === 'canceled') return;
+        clearTimeout(fallback);
+        if (retry && v && !finished && id === run.current.id) {
+          run.current.plainVoice = true;
+          speak(text, done, false);
+          return;
+        }
+        if (!run.current.spoke) setSilent(e.error || 'error');
+        finish();
+      };
+      if (synth.paused) synth.resume(); // iPad can leave speech paused after another app used the sound
       synth.speak(u);
-    } catch {
-      /* fallback timer moves on */
+      // Nothing heard after a few seconds: say so quietly, and keep going on screen.
+      setTimeout(() => {
+        if (!run.current.spoke && id === run.current.id) setSilent((d) => d ?? 'no sound started');
+      }, 3500);
+    } catch (e) {
+      setSilent(e instanceof Error ? e.message : 'error');
     }
   }
 
   function step(i: number) {
     if (i >= script.length) return;
     const line = script[i];
+    if (line.breath) setBreath(line.breath);
     if (line.stage !== stageRef.current) {
       show(line.stage);
       if (line.stage === 4) {
@@ -121,6 +149,8 @@ export function NightPrayer() {
     } catch {
       /* older iOS: silent mode still applies */
     }
+    // The voice starts first, inside her tap, so iPhone and iPad allow it; then the hum.
+    jumpTo(1);
     sound.current = makeNightSound();
     sound.current.unlock();
     sound.current.strike(146.8, 0, 0.35);
@@ -131,7 +161,6 @@ export function NightPrayer() {
         run.current.wake = w;
       })
       .catch(() => {});
-    jumpTo(1); // speaks at once, inside her tap, so iPhone allows the voice
   }
 
   function moveOn() {
@@ -204,13 +233,14 @@ export function NightPrayer() {
 
         {stage === 1 ? (
           <div className="night__stage night__stage--center">
-            <div className="night__circle">
+            <div className={`night__circle${breath ? ` night__circle--${breath}` : ''}`}>
               <div className="night__breath" aria-hidden="true" />
               <div className="night__breath night__breath--ring" aria-hidden="true" />
-              <span className="night__bword night__bword--in">breathe in</span>
-              <span className="night__bword night__bword--out" aria-hidden="true">
-                and let it go
-              </span>
+              {breath ? (
+                <span key={breath} className="night__bword">
+                  {breath === 'in' ? 'breathe in' : 'and let it go'}
+                </span>
+              ) : null}
             </div>
             <p className="night__hint">Three slow breaths.</p>
           </div>
@@ -244,8 +274,13 @@ export function NightPrayer() {
 
       {stage >= 1 && stage <= 3 ? (
         <button type="button" className="night__playing" onClick={moveOn}>
-          Reading aloud · tap anywhere to move on
+          {silent ? 'Tap anywhere to move on' : 'Reading aloud · tap anywhere to move on'}
         </button>
+      ) : null}
+      {silent && stage >= 1 ? (
+        <p className="night__silent" role="status">
+          This device isn’t reading aloud right now, so the words stay on screen. Check that the volume is up. (Details: {silent})
+        </p>
       ) : null}
       <div className={`night__dim${stage === 4 ? ' night__dim--on' : ''}`} aria-hidden="true" />
       <footer className="night__foot">
