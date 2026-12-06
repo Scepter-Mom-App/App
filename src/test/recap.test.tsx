@@ -101,10 +101,13 @@ describe('Your week with God', () => {
     // Her two most recent open requests; never one from a locked entry.
     expect(within(page).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Patience with my oldest.', 'A way through this month’s bills.']);
     expect(within(page).getByText('Page 02 of 06')).toBeInTheDocument();
+    // The line goes out one equal step per page.
+    expect(page.querySelector('.rc-pbar')).toHaveStyle({ width: `${(2 / 6) * 100}%` });
     expect(within(page).getByText('Written with AI, grounded in Scripture.')).toBeInTheDocument();
 
     await userEvent.click(within(page).getByRole('button', { name: 'Next page' }));
     expect(screen.getByRole('heading', { name: 'Every prayer, heard.' })).toBeInTheDocument();
+    expect(document.querySelector('.rc-pbar')).toHaveStyle({ width: '50%' });
     expect(screen.getByText('One you saved: “Lord, give me patience for the small moments.”')).toBeInTheDocument();
     expect(screen.queryByText('Written with AI, grounded in Scripture.')).toBeNull();
 

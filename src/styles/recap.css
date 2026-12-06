@@ -319,10 +319,13 @@
 }
 .rc-pbar {
   height: 6px;
-  width: 120px;
   margin-top: 28px;
   transform-origin: left;
+  /* Draws in once when a page opens from Contents; then grows or shrinks to each page's length. */
   animation: rc-draw 2.6s cubic-bezier(0.33, 0, 0.2, 1) 0.3s both;
+  transition:
+    width 1.6s cubic-bezier(0.33, 0, 0.2, 1),
+    background-color 1.2s ease;
 }
 .rc-title {
   font-family: var(--serif);
@@ -521,7 +524,6 @@
     font-size: 1.0625rem;
   }
   .rc-pbar {
-    width: 180px;
     height: 7px;
     margin-top: 40px;
   }

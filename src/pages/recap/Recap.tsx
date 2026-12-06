@@ -269,7 +269,8 @@ export function Recap() {
                 Contents
               </button>
             </div>
-            <div key={page.key} className="rc-pbar" style={{ background: look.ink }} aria-hidden="true" />
+            {/* The line goes out one equal step per page: page 3 of 7 reaches three sevenths of the way. */}
+            <div className="rc-pbar" style={{ background: look.ink, width: `${((current! + 1) / pages.length) * 100}%` }} aria-hidden="true" />
             {page.key === 'verse' && page.verseRef ? (
               <>
                 <h1 id="rc-title" ref={titleRef} tabIndex={-1} className="rc-title rc-title--verse" style={{ fontSize: titleSize(look.size, vp) }}>
