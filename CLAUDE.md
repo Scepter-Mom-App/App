@@ -222,8 +222,10 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 ## Progress
 
-- 2026-12-06 — Milestone 6 built and published (migration + gift function). Waiting: Barbara's Resend key +
-  admin row, her phone test, then "Publish".
+- 2026-12-06 — Milestone 6 built and published (migration + gift function). Barbara added her admins row,
+  made church codes on /admin and tested redeeming: **approved by Barbara 2026-12-06** ("everything is tested
+  and works"). Not confirmed by her yet: `RESEND_API_KEY` set in Supabase (gift emails wait without it).
+  Next: Milestone 7, Ask for Wisdom.
 
 - 2026-12-06 — "Your week with God" built (brand look, magazine, skipped empty pages, no counts, iPad layout,
   Sunday card, Look-backs). Published 2026-12-06 (migration + weekly-recap function). **Approved by Barbara on her
