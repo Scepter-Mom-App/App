@@ -222,7 +222,7 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 ## Progress
 
-- 2026-12-06 — Milestone 6 built (gifts, church codes, redeem, admin page). Waiting: Barbara's Resend key +
+- 2026-12-06 — Milestone 6 built and published (migration + gift function). Waiting: Barbara's Resend key +
   admin row, her phone test, then "Publish".
 
 - 2026-12-06 — "Your week with God" built (brand look, magazine, skipped empty pages, no counts, iPad layout,
