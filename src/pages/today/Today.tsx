@@ -12,6 +12,7 @@ import type { ReturnState, SupportState } from '../../lib/safety';
 import { hasConsent } from '../../lib/profile';
 import { ConsentInvite } from '../Consent';
 import { RecapCard } from '../recap/RecapCard';
+import { isNightHours } from '../../data/nightPrayers';
 
 /** Her choices while she is on the support screen, so "I'm safe, take me back" can continue. */
 const PENDING_KEY = 'scepter.pendingPrayer';
@@ -90,12 +91,20 @@ export function Today() {
     setPhase('done');
   }
 
+  // 8 PM to 5 AM her time: night prayer is the main button (Barbara, 2026-12-02).
+  const night = isNightHours(new Date());
   const greeting = (
     <>
       <RecapCard from="/" />
       <h1 className="h-serif today__greeting">
         {greetingFor()}, {profile?.first_name}.
       </h1>
+      {night ? (
+        <Link to="/night" className="today__night">
+          <span className="today__night-title">Night prayer</span>
+          <span className="today__night-hint">Lay it down. It will be read aloud.</span>
+        </Link>
+      ) : null}
     </>
   );
 
@@ -135,6 +144,11 @@ export function Today() {
           <Link to="/wisdom" className="btn btn--quiet">
             Ask for wisdom
           </Link>
+          {night ? null : (
+            <Link to="/night" className="btn btn--quiet">
+              Night prayer
+            </Link>
+          )}
         </p>
       </div>
     );
@@ -202,6 +216,11 @@ export function Today() {
         <Link to="/wisdom" className="btn btn--quiet">
           Ask for wisdom
         </Link>
+        {night ? null : (
+          <Link to="/night" className="btn btn--quiet">
+            Night prayer
+          </Link>
+        )}
       </p>
     </form>
   );

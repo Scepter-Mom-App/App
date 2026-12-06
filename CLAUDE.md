@@ -225,10 +225,19 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   App: `src/lib/wisdom.ts` (offline danger phrases still → support), `src/pages/wisdom/` (`/wisdom`, `/wisdom/saved`,
   `WisdomAnswerView`), `src/data/wisdomSample.ts` (made-up example shown to non-members). Tests: `supabase/tests/
   wisdom.test.ts`, `wisdom.rls.ts`, `src/test/wisdom.test.tsx`.
+- Night prayer (Milestone 8, Barbara 2026-12-06): `/night` (`src/pages/night/NightPrayer.tsx`, `src/styles/night.css`,
+  approved design docs/design/recap-and-night-brand.html). `src/data/nightPrayers.ts` (30 pre-written prayers, Barbara
+  to review; `NIGHT_ENDING` never changes; `nightIndex` rotation; `isNightHours` 8 PM–5 AM). `src/lib/night.ts`
+  (voice pref in localStorage `scepter.nightVoice`, `pickVoice`, `nightPlan` = rest verse + prayer, `nightScript`,
+  `makeNightSound` Web Audio hum, `SLEEP_FADE_SECONDS`=600). Free for every signed-in mom; no AI, no server.
+  Today: main dark button 8 PM–5 AM, else a quiet link. Settings: "Night prayer voice". Wake lock while it plays.
 - Running head: Journal and Settings links once onboarded.
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
+
+- 2026-12-06 — Milestone 8 (night prayer) built: on branch, waiting for Barbara's review of the 30 prayers,
+  her "Publish" and phone test. Nothing on the server changes when it publishes (app only).
 
 - 2026-12-06 — Milestone 7 (Ask for Wisdom) built and published on Barbara's "Publish" (migration + `wisdom`
   function). **Approved by Barbara 2026-12-06** after her phone test (answer, save, delete, Level 2 → support screen).

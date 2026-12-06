@@ -490,3 +490,9 @@ That's the whole section.
   line. Answers (2–3 library verses in WEB text, 2–4 things to weigh, a short prayer in her voice, an optional
   note pointing to a professional or pastor) are kept only if she taps Save (`/wisdom/saved`, delete anytime;
   removed with "delete my typed words"). 3 answers a day. The question is never stored unless she saves it.
+- 2026-12-06 — Milestone 8 (night prayer), Barbara's choices: a pre-written set of 30 night prayers in her
+  voice rotates each night (every prayer once before any repeats; before 5 AM counts as the evening before),
+  with a rest verse from the library in WEB text; no AI. Background sound is the soft hum and chimes from the
+  approved design, made by the phone (no files, no licenses; see docs/AUDIO_CREDITS.md). After "I can rest now.
+  God is in charge." the hum fades to silence over 10 minutes, with nothing to set. Free for every signed-in mom,
+  member or not. Voice: her or his, asked the first time and changeable in Settings (saved on that phone).

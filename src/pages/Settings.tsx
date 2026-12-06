@@ -6,6 +6,7 @@ import { deleteTypedContent, hasConsent, setPersonalization, withdrawHealthConse
 import { errorDetail } from '../lib/errors';
 import { describeMembership, fetchMembership, isMember, openPortal, type Membership } from '../lib/membership';
 import { isAdmin } from '../lib/gifts';
+import { getVoicePref, setVoicePref, type VoicePref } from '../lib/night';
 
 /** Settings. Kept deliberately short; more arrives in later milestones. */
 export function Settings() {
@@ -19,6 +20,7 @@ export function Settings() {
   const [consentStatus, setConsentStatus] = useState('');
 
   const [admin, setAdmin] = useState(false);
+  const [voice, setVoice] = useState<VoicePref | null>(getVoicePref);
 
   useEffect(() => {
     if (!client || !session) return;
@@ -138,6 +140,26 @@ export function Settings() {
             {consentStatus}
           </p>
         ) : null}
+      </section>
+
+      <section className="stack section" aria-labelledby="set-night">
+        <h2 id="set-night" className="choice-group__title">
+          Night prayer voice
+        </h2>
+        <div className="choice-group__list">
+          {(['her', 'him'] as const).map((v) => (
+            <Choice
+              key={v}
+              label={v === 'her' ? 'Her voice' : 'His voice'}
+              selected={voice === v}
+              onToggle={() => {
+                setVoicePref(v);
+                setVoice(v);
+              }}
+            />
+          ))}
+        </div>
+        <p className="fine">Read aloud by this phone’s own voice. Saved on this phone only.</p>
       </section>
 
       <section className="stack section" aria-labelledby="set-membership">

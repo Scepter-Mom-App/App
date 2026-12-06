@@ -22,6 +22,7 @@ import { Redeem } from './pages/gift/Redeem';
 import { Admin } from './pages/gift/Admin';
 import { Wisdom } from './pages/wisdom/Wisdom';
 import { SavedWisdom } from './pages/wisdom/SavedWisdom';
+import { NightPrayer } from './pages/night/NightPrayer';
 
 export function App() {
   return (
@@ -45,6 +46,7 @@ export function App() {
         <Route path="/admin" element={<Admin />} />
         <Route path="/wisdom" element={<Wisdom />} />
         <Route path="/wisdom/saved" element={<SavedWisdom />} />
+        <Route path="/night" element={<NightPrayer />} />
         <Route path="/prayers" element={<SavedPrayers />} />
         <Route path="/support" element={<CrisisSupport />} />
         <Route path="/consent" element={<Consent />} />

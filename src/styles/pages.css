@@ -757,3 +757,33 @@
   font-size: 0.75rem;
   color: var(--grey-light);
 }
+
+/* Night prayer: the main button on Today from 8 PM to 5 AM (Barbara, 2026-12-02) */
+.today__night {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px 22px 20px;
+  background: #07030a;
+  color: #d9cbc6;
+  text-decoration: none;
+  border-top: 3px solid var(--tyrian);
+}
+.today__night:focus-visible {
+  outline: 3px solid var(--tyrian);
+  outline-offset: 3px;
+}
+.today__night-title {
+  font-family: var(--serif);
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+.today__night-title::after {
+  content: ' →' / '';
+  font-family: var(--sans);
+  font-size: 1.25rem;
+}
+.today__night-hint {
+  font-size: var(--text-sm);
+  color: #a8979a;
+}
