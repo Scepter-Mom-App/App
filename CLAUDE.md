@@ -231,7 +231,9 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 ## Progress
 
 - 2026-12-06 — Milestone 7 (Ask for Wisdom) built and published on Barbara's "Publish" (migration + `wisdom`
-  function). Waiting for her phone test and OK. Barbara confirmed `RESEND_API_KEY` is set in Supabase.
+  function). **Approved by Barbara 2026-12-06** after her phone test (answer, save, delete, Level 2 → support screen).
+  Her change: AI note on wisdom answers smaller + lighter (`--grey-light`, lightest AA grey). Barbara confirmed
+  `RESEND_API_KEY` is set in Supabase. Next: Milestone 8, night prayer.
 
 - 2026-12-06 — Milestone 6 built and published (migration + gift function). Barbara added her admins row,
   made church codes on /admin and tested redeeming: **approved by Barbara 2026-12-06** ("everything is tested
