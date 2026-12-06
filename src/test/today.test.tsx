@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderAt } from './renderApp';
 import { fakeSupabase, type PrayerRowFake } from './fakeSupabase';
@@ -75,7 +75,8 @@ describe('daily prayer', () => {
     await user.click(screen.getByRole('button', { name: 'Pray with me' }));
     expect(await screen.findByText(/Thank you for telling us/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Call 911' })).toBeInTheDocument();
-    expect(fake.raw.rpc).toHaveBeenCalledWith('record_support_shown');
+    // Counted once the support screen has loaded (it may land just after the screen appears).
+    await waitFor(() => expect(fake.raw.rpc).toHaveBeenCalledWith('record_support_shown'));
 
     fake.raw.functions.invoke.mockImplementation(async () => ({ data: okBody(), error: null }));
     await user.click(screen.getByRole('button', { name: 'I’m safe, take me back' }));
