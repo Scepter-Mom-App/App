@@ -461,3 +461,15 @@ That's the whole section.
   5. No prayer count anywhere. Page "Your prayers" = "Every prayer, heard." + a prayer she saved.
   Pages, in order: Your week in a word, What you carried, Your prayers, A win worth celebrating,
   What God did, A verse for the week, Write back (3 to 7 pages).
+- 2026-12-06 — Barbara, iPad and preview controls (docs/design/recap-and-night-brand.html):
+  * Phone layout of both screens stays exactly as approved. From 768px wide (iPad portrait and landscape):
+    recap contents in two columns (cover left, "In this issue" right, vertically centred) in landscape, and one
+    centred ~640px column with a bigger word and roomier list in portrait; recap pages in a centred ~640px
+    column with larger type, bigger prev/next and Contents, and blobs scaled to the whole screen (still gliding);
+    night prayer centred with a larger breathing circle, text and Begin button, dim blobs covering the screen,
+    just as dark. Safe areas respected; Split View and Slide Over fall back to the phone layout and scroll.
+  * The "Sample: a full week / a quiet week" buttons and the "Sunday recap / Night prayer" switch are for the
+    preview only, behind a PREVIEW flag. They must never appear in the real app.
+  * Checked: "What you carried" in a full week shows at most the 2 most recent open requests under "He hasn't
+    forgotten these." on slate blue (text 10.5:1 on the ground, 5.1:1 over the blobs); in a quiet week the
+    section is absent.

@@ -9,7 +9,9 @@
    PICTURE the moving colour blobs from the handoff, unchanged
    COLOUR handoff colourways per page; brand paper #F5F4F2 + Tyrian #66023C on the contents
    TYPE EB Garamond (words, prayers, Scripture) + Schibsted Grotesk (labels, buttons)
-   LAYOUT one phone-width column; a small switch at the bottom moves between the two screens */
+   LAYOUT phone: one column (unchanged). iPad (768px and up): contents in two columns in landscape, one centred
+   640px column in portrait; pages and night prayer centred in a 640px column, type scaled up, blobs scaled to
+   the whole screen. Preview-only controls (sample weeks, screen switch) show only when PREVIEW is on. */
 :root{color-scheme:light;--paper:#F5F4F2;--ink:#1B1320;--tyrian:#66023C;--grey:#6E6672;--rule:#D8D3D6;--serif:'EB Garamond',Garamond,'Times New Roman',serif;--sans:'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;--m:max(22px,env(safe-area-inset-left,0px))}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -18,6 +20,7 @@ body{font:16px/1.5 var(--sans);color:var(--ink);-webkit-font-smoothing:antialias
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .screen{position:fixed;inset:0;overflow:hidden}
+#cover{overflow-y:auto;-webkit-overflow-scrolling:touch}
 .sc{font-variant:small-caps}
 .blob{position:absolute;filter:blur(30px);pointer-events:none;transition:left 1.6s ease,top 1.6s ease,width 1.6s ease,height 1.6s ease,opacity 1.6s ease,background-color 1.6s ease}
 @keyframes lavaA{0%,100%{border-radius:60% 40% 55% 45%/50% 60% 40% 50%;transform:translate(0,0) rotate(0) scale(1)}33%{border-radius:38% 62% 45% 55%/62% 38% 60% 40%;transform:translate(34px,-44px) rotate(24deg) scale(1.14)}66%{border-radius:55% 45% 32% 68%/40% 56% 44% 60%;transform:translate(-28px,32px) rotate(-16deg) scale(.9)}}
@@ -84,18 +87,90 @@ button{font:inherit;color:inherit}
 .dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 .dim.on{animation:dim 9s 3s ease both}
 @keyframes dim{from{opacity:0}to{opacity:.75}}
+.nlead{font-size:clamp(2.5rem,11vw,3.25rem);line-height:1.08}
+.nhint{margin:0;font-size:.9375rem;line-height:1.6;max-width:17em}
+.bcircle{position:relative;width:260px;height:260px;display:flex;align-items:center;justify-content:center}
+.bword{position:absolute;font-style:italic;font-size:1.625rem}
+.nverse{font-size:clamp(1.75rem,7.5vw,2.25rem);line-height:1.3}
+.nref{margin-top:12px;font-size:.8125rem;letter-spacing:.02em;color:#A8979A}
+.nprayer{margin:0;font-size:1.375rem;line-height:1.55}
+.nend{font-size:clamp(2rem,9vw,2.5rem);line-height:1.2}
 /* Preview switch (not part of the design) */
 .switch{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:10;display:flex;background:#fff;border:1px solid var(--ink);font-size:.875rem}
 .switch button{border:0;background:#fff;color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer;white-space:nowrap}
 .switch button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+/* ===== iPad and up (phone layout above is unchanged) ===== */
+@media (min-width:768px){
+  :root{--m:max(48px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));--col:640px;--edge:max(var(--m),calc((100% - var(--col)) / 2))}
+  .marker{font-size:.9375rem}
+  .wordmark{font-size:1.875rem}
+  /* contents: one centred column (portrait) */
+  #cover{overflow-y:auto}
+  #cb0{left:44%!important;top:6vh!important;width:50vw!important;height:30vh!important}
+  #cb1{left:-8vw!important;top:36vh!important;width:38vw!important;height:20vh!important}
+  #cb2{right:-8vw!important;bottom:0!important;width:40vw!important;height:28vh!important}
+  .cgrid{position:relative;min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 56px) 0 calc(env(safe-area-inset-bottom,0px) + 96px)}
+  .cgrid .wrap{max-width:calc(var(--col) + 2 * var(--m));padding-top:0;width:100%}
+  .cgrid .toc{max-width:calc(var(--col) + 2 * var(--m));margin-top:56px;padding-bottom:0;width:100%}
+  .word{font-size:clamp(5rem,min(15vw,11vh),9rem);margin:40px 0 28px}
+  .dek{font-size:1.625rem;margin-top:26px}
+  .row{min-height:76px;gap:22px}
+  .row .num{font-size:.9375rem;width:28px}
+  .row .t{font-size:1.875rem}
+  .row .dot{width:14px;height:14px}
+  /* pages */
+  #page{overflow-y:auto}
+  #page.open{display:flex;flex-direction:column}
+  #page .wrap{width:100%;max-width:calc(var(--col) + 2 * var(--m));padding-top:calc(env(safe-area-inset-top,0px) + 56px)}
+  .linkbtn{font-size:1.0625rem}
+  .pbar{width:96px;height:7px;margin-top:40px}
+  .title{margin-top:30px}
+  .body{font-size:1.75rem;margin-top:30px;max-width:22em}
+  .plist{font-size:1.75rem;max-width:22em;margin-top:30px}
+  .plist li{padding:16px 0}
+  .psec{margin-top:44px;max-width:22em}
+  .psec__head{font-size:1rem}
+  .plist--sm{font-size:1.5rem;margin-top:10px}
+  .ref{font-size:1rem;margin-top:14px}
+  .btn{min-height:60px;padding:18px 34px;font-size:1.125rem;margin-top:40px}
+  .pager{position:relative;left:auto;right:auto;bottom:auto;width:calc(100% - 2 * var(--m));max-width:var(--col);margin:auto auto 0;padding:48px 0 calc(env(safe-area-inset-bottom,0px) + 96px)}
+  .sq{width:64px;height:64px;font-size:1.375rem}
+  /* night prayer */
+  #nb0{left:-10vw!important;top:4vh!important;width:62vw!important;height:44vh!important}
+  #nb1{right:-12vw!important;top:42vh!important;width:58vw!important;height:46vh!important}
+  #nb2{left:12vw!important;bottom:-6vh!important;width:50vw!important;height:34vh!important}
+  #night .blob{filter:blur(80px)}
+  .ntop{left:var(--edge);right:var(--edge);top:calc(env(safe-area-inset-top,0px) + 56px)}
+  .ntop .nserif{font-size:1.625rem!important}
+  .stage{padding:calc(env(safe-area-inset-top,0px) + 120px) var(--edge) calc(env(safe-area-inset-bottom,0px) + 140px)}
+  .stage.ntext{align-items:center;text-align:center}
+  .nlead{font-size:4.75rem}
+  .nhint{font-size:1.1875rem;max-width:20em}
+  .begin{min-height:72px;padding:0 64px;font-size:1.25rem}
+  .bcircle{width:min(420px,70vw,52vh);height:min(420px,70vw,52vh)}
+  .bword{font-size:2.5rem}
+  .nverse{font-size:2.875rem}
+  .nref{font-size:1rem;margin-top:18px}
+  .nprayer{font-size:2rem}
+  .nend{font-size:3.75rem}
+  .playing{font-size:1rem;bottom:calc(env(safe-area-inset-bottom,0px) + 96px)}
+}
+/* iPad landscape (full screen or a wide Split View): cover left, contents right */
+@media (min-width:900px) and (orientation:landscape){
+  .cgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;column-gap:6vw;max-width:1240px;margin:0 auto;padding-left:var(--m);padding-right:var(--m)}
+  .cgrid .wrap,.cgrid .toc{max-width:none;margin:0;padding-left:0;padding-right:0}
+  .word{font-size:clamp(5rem,min(10vw,15vh),9.5rem)}
+  .row{min-height:68px}
+}
 @media (prefers-reduced-motion:reduce){.lava1,.lava2,.lava3,.n1,.n2,.n3,.bar,.pbar{animation:none}.blob{transition:none}#page.open,.stage.on{animation:none}}
 </style>
 
 <!-- ===== Sunday recap: contents ===== -->
 <div class="screen" id="cover">
-  <div class="blob lava1" style="left:38%;top:90px;width:300px;height:190px;background:#F2B5C0"></div>
-  <div class="blob lava2" style="left:-60px;top:230px;width:220px;height:110px;background:#E9A0B0;opacity:.7"></div>
-  <div class="blob lava3" style="right:-60px;bottom:0;width:200px;height:160px;background:#F2C9CF;opacity:.8"></div>
+  <div class="blob lava1" id="cb0" style="left:38%;top:90px;width:300px;height:190px;background:#F2B5C0"></div>
+  <div class="blob lava2" id="cb1" style="left:-60px;top:230px;width:220px;height:110px;background:#E9A0B0;opacity:.7"></div>
+  <div class="blob lava3" id="cb2" style="right:-60px;bottom:0;width:200px;height:160px;background:#F2C9CF;opacity:.8"></div>
+  <div class="cgrid">
   <div class="wrap">
     <div class="mast">
       <span class="wordmark">Scepter<b>.</b></span>
@@ -106,9 +181,10 @@ button{font:inherit;color:inherit}
     <p class="dek" id="dek">Your week, in seven short pages. Read them in any order.</p>
   </div>
   <div class="toc">
-    <div class="weeks" role="group" aria-label="Preview a sample week"><button id="wkFull" aria-pressed="true">Sample: a full week</button><button id="wkQuiet" aria-pressed="false">Sample: a quiet week</button></div>
+    <div class="weeks" data-preview hidden role="group" aria-label="Preview a sample week"><button id="wkFull" aria-pressed="true">Sample: a full week</button><button id="wkQuiet" aria-pressed="false">Sample: a quiet week</button></div>
     <p class="marker" style="margin:0 0 10px"><i style="color:var(--tyrian)">In this issue</i><span style="color:var(--grey)">Nov 30 – Dec 6</span></p>
     <div id="tocRows"></div>
+  </div>
   </div>
   <svg class="grain" aria-hidden="true" style="opacity:.18;mix-blend-mode:multiply"><filter id="g1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#g1)"/></svg>
 </div>
@@ -142,40 +218,40 @@ button{font:inherit;color:inherit}
 
 <!-- ===== Night prayer ===== -->
 <div class="screen" id="night">
-  <div class="blob n1" style="left:-120px;top:80px;width:380px;height:300px;background:#3A0F28;opacity:.55"></div>
-  <div class="blob n2" style="right:-110px;top:460px;width:340px;height:320px;background:#191540;opacity:.6"></div>
-  <div class="blob n3" style="left:60px;bottom:-20px;width:260px;height:220px;background:#2A0D20;opacity:.45"></div>
+  <div class="blob n1" id="nb0" style="left:-120px;top:80px;width:380px;height:300px;background:#3A0F28;opacity:.55"></div>
+  <div class="blob n2" id="nb1" style="right:-110px;top:460px;width:340px;height:320px;background:#191540;opacity:.6"></div>
+  <div class="blob n3" id="nb2" style="left:60px;bottom:-20px;width:260px;height:220px;background:#2A0D20;opacity:.45"></div>
   <svg class="grain" aria-hidden="true" style="opacity:.07;mix-blend-mode:screen"><filter id="gN"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gN)"/></svg>
   <div class="ntop"><span><span class="nserif" style="font-size:1.25rem">Scepter<b style="font-weight:400;color:#C9637E">.</b></span></span><span class="marker"><i>Night prayer</i><span id="stepLabel"></span></span></div>
 
   <div class="stage center" id="s0" style="gap:30px">
-    <div class="nserif" style="font-size:clamp(2.5rem,11vw,3.25rem);line-height:1.08">Lay it down,<br><i>mama.</i></div>
+    <div class="nserif nlead">Lay it down,<br><i>mama.</i></div>
     <button class="begin" id="beginBtn">Begin</button>
-    <p style="margin:0;font-size:.9375rem;line-height:1.6;max-width:17em">It will be read aloud. Set the phone down and close your eyes.</p>
+    <p class="nhint">It will be read aloud. Set the phone down and close your eyes.</p>
   </div>
   <div class="stage center" id="s1">
-    <div style="position:relative;width:260px;height:260px;display:flex;align-items:center;justify-content:center">
+    <div class="bcircle">
       <div class="breath" aria-hidden="true" style="position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(150,70,110,.55) 0%,rgba(60,30,90,.35) 45%,rgba(7,3,10,0) 72%);filter:blur(6px)"></div>
       <div class="breath" aria-hidden="true" style="position:absolute;inset:22%;border-radius:50%;border:1px solid rgba(201,185,180,.25)"></div>
-      <span class="inL nserif" style="position:absolute;font-style:italic;font-size:1.625rem">breathe in</span>
-      <span class="outL nserif" style="position:absolute;font-style:italic;font-size:1.625rem">and let it go</span>
+      <span class="inL nserif bword">breathe in</span>
+      <span class="outL nserif bword">and let it go</span>
     </div>
-    <p style="margin:40px 0 0;font-size:.9375rem">Three slow breaths.</p>
+    <p class="nhint" style="margin-top:40px">Three slow breaths.</p>
   </div>
-  <div class="stage" id="s2" style="gap:0">
-    <div class="nserif" style="font-size:clamp(1.75rem,7.5vw,2.25rem);line-height:1.3">In peace I will both lay myself down and sleep, for you alone, <span class="sc">Lord</span>, make me live in safety.</div>
-    <div style="margin-top:12px;font-size:.8125rem;letter-spacing:.02em;color:#A8979A">Psalm 4:8 · World English Bible</div>
+  <div class="stage ntext" id="s2" style="gap:0">
+    <div class="nserif nverse">In peace I will both lay myself down and sleep, for you alone, <span class="sc">Lord</span>, make me live in safety.</div>
+    <div class="nref">Psalm 4:8 · World English Bible</div>
   </div>
-  <div class="stage" id="s3" style="gap:18px"></div>
+  <div class="stage ntext" id="s3" style="gap:18px"></div>
   <div class="stage center" id="s4" style="gap:10px">
-    <div class="nserif" style="font-size:clamp(2rem,9vw,2.5rem);line-height:1.2">I can rest now.</div>
-    <div class="nserif" style="font-style:italic;font-size:clamp(2rem,9vw,2.5rem);line-height:1.2">God is in charge.</div>
+    <div class="nserif nend">I can rest now.</div>
+    <div class="nserif nend"><i>God is in charge.</i></div>
   </div>
   <div class="dim" id="dim"></div>
   <div class="playing" id="playing">Reading aloud · tap anywhere to move on</div>
 </div>
 
-<div class="switch" role="group" aria-label="Preview">
+<div class="switch" data-preview hidden role="group" aria-label="Preview">
   <button id="swR" aria-pressed="true">Sunday recap</button>
   <button id="swN" aria-pressed="false">Night prayer</button>
 </div>
@@ -183,6 +259,10 @@ button{font:inherit;color:inherit}
 <script>
 {
 const $ = (id) => document.getElementById(id);
+// Preview-only controls (sample weeks, the screen switch). In the app this is always false, so they never render.
+const PREVIEW = true;
+if (PREVIEW) document.querySelectorAll('[data-preview]').forEach((el) => { el.hidden = false; });
+const wide = () => window.matchMedia('(min-width:768px)').matches;
 // Sample weeks for the preview. In the app these come from her week.
 const WEEKS = {
   full: {
@@ -252,19 +332,13 @@ function fillList(ul, items, ink) {
 function openPage(i) {
   current = i; seen.add(i);
   const p = PAGES[i], page = $('page');
-  const scale = Math.min(window.innerWidth, 520) / 390;
   page.style.backgroundColor = p.bg; page.style.color = p.ink;
-  p.layout.forEach((l, k) => {
-    const el = $('b' + k);
-    el.style.left = l[0] * scale + 'px'; el.style.top = l[1] * scale + 'px';
-    el.style.width = l[2] * scale + 'px'; el.style.height = l[3] * scale + 'px';
-    el.style.backgroundColor = p.swash; el.style.opacity = OPACITY[k];
-  });
+  placeBlobs(p);
   $('pNumK').textContent = p.num; $('pKicker').textContent = p.kicker;
   const bar = $('pBar'); bar.style.background = p.ink; bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
   const t = $('pTitle');
   if (p.verse) { t.innerHTML = p.verse; t.style.lineHeight = '1.3'; } else { t.textContent = p.title; t.style.lineHeight = ''; }
-  t.style.fontSize = `clamp(${p.size * .75}rem, ${p.size * 4}vw, ${p.size}rem)`;
+  sizeTitle(p);
   $('pBody').textContent = p.body || ''; $('pBody').hidden = !p.body;
   fillList($('pList'), p.list, p.ink);
   $('pSecHead').textContent = p.section ? p.section.head : '';
@@ -279,6 +353,26 @@ function openPage(i) {
   page.classList.add('open');
   renderToc();
 }
+// Blobs: phone layout as designed (390 x 844). On iPad the same layout is stretched to the whole screen.
+function placeBlobs(p) {
+  const W = window.innerWidth, H = window.innerHeight;
+  const sx = wide() ? W / 390 : Math.min(W, 520) / 390;
+  const sy = wide() ? H / 844 : sx;
+  const ss = wide() ? Math.sqrt(sx * sy) * 1.15 : sx;
+  p.layout.forEach((l, k) => {
+    const el = $('b' + k);
+    el.style.left = l[0] * sx + 'px'; el.style.top = l[1] * sy + 'px';
+    el.style.width = l[2] * ss + 'px'; el.style.height = l[3] * ss + 'px';
+    el.style.backgroundColor = p.swash; el.style.opacity = OPACITY[k];
+  });
+}
+function sizeTitle(p) {
+  const t = $('pTitle');
+  t.style.fontSize = wide() ? `${p.size * 1.4}rem` : `clamp(${p.size * .75}rem, ${p.size * 4}vw, ${p.size}rem)`;
+}
+// Rotation, Split View and Slide Over change the window size: re-fit the open page.
+let fit = 0;
+window.addEventListener('resize', () => { cancelAnimationFrame(fit); fit = requestAnimationFrame(() => { if (current !== null) { placeBlobs(PAGES[current]); sizeTitle(PAGES[current]); } }); });
 $('contentsBtn').onclick = () => { $('page').classList.remove('open'); current = null; };
 $('nextBtn').onclick = () => openPage((current + 1) % PAGES.length);
 $('prevBtn').onclick = () => openPage((current + PAGES.length - 1) % PAGES.length);
@@ -290,7 +384,7 @@ loadWeek('full');
 /* ---------- Night prayer (the phone's built-in voice stands in for now) ---------- */
 const PRAYER = ['Lord, today was full. I gave what I had, and where I fell short, Your grace covers it.',
   'I hand You the worries I can’t fix tonight. Watch over my child while we sleep. Quiet my mind and hold my heart.'];
-$('s3').innerHTML = PRAYER.map((t) => `<p class="nserif" style="margin:0;font-size:1.375rem;line-height:1.55">${t}</p>`).join('');
+$('s3').innerHTML = PRAYER.map((t) => `<p class="nserif nprayer">${t}</p>`).join('');
 const SCRIPT = [
   { s: 1, t: 'Three slow breaths.', p: 1500 },
   { s: 1, t: 'Breathe in.', p: 3000 }, { s: 1, t: 'And let it go.', p: 5000 },
