@@ -3,7 +3,7 @@
  * In her voice ("Lord, ..."), short enough to hear half asleep. Two parts each: shown as two
  * paragraphs and read aloud with a pause between. No Scripture quoted here (the verse comes from
  * the WEB file), no "should", no guilt. Every night prayer ends with NIGHT_ENDING, never changed.
- * Drafted for Barbara's review.
+ * Prayers 1–17: Barbara's revised wording (2026-12-06). 18–30: draft, waiting for the rest of her revision.
  */
 export const NIGHT_ENDING = 'I can rest now. God is in charge.';
 
@@ -26,7 +26,7 @@ export const NIGHT_PRAYERS: readonly (readonly [string, string])[] = [
   ],
   [
     'Lord, I bring You the things I couldn’t say out loud today.',
-    'You already know them. Hold them for me while I sleep, and give me peace in their place.',
+    'You already know them. I cast them on You, because You care for me. Give me peace in their place.',
   ],
   [
     'Lord, thank You for the small good things today: a kind word, a laugh, a moment of quiet.',
@@ -42,7 +42,7 @@ export const NIGHT_PRAYERS: readonly (readonly [string, string])[] = [
   ],
   [
     'Lord, I can’t solve tomorrow tonight. I give it to You.',
-    'Tomorrow’s needs will meet Your mercy in the morning. For now, help me simply rest.',
+    'Tomorrow’s needs will meet Your mercy in the morning.',
   ],
   [
     'Lord, I forgive myself for the hurried words and the things left undone, because You already have.',
@@ -53,7 +53,7 @@ export const NIGHT_PRAYERS: readonly (readonly [string, string])[] = [
     'Provide for what we need, and help me trust You with the rest. Keep us safe until morning.',
   ],
   [
-    'Lord, my heart is heavy tonight. I don’t have to carry it into sleep.',
+    'Lord, if my heart is heavy tonight, I don’t have to carry it into sleep.',
     'I set it down in Your hands. Hold me close, and let me feel that I am not forgotten.',
   ],
   [
@@ -62,7 +62,7 @@ export const NIGHT_PRAYERS: readonly (readonly [string, string])[] = [
   ],
   [
     'Lord, quiet the list in my head. The dishes, the forms, the calls can all wait.',
-    'Right now I am Yours, and this is the time to rest.',
+    'Right now I am Yours, and nothing else needs me.',
   ],
   [
     'Lord, bless the ones I love as they sleep. Guard their dreams and their hearts.',
@@ -70,11 +70,11 @@ export const NIGHT_PRAYERS: readonly (readonly [string, string])[] = [
   ],
   [
     'Lord, I was strong for everyone today. Tonight I don’t have to be.',
-    'I can be small and tired in Your presence. Hold me the way I hold my little ones.',
+    'I can be small and tired in Your presence. Hold me the way I hold my children.',
   ],
   [
     'Lord, thank You for the strength You gave me today, more than I knew I had.',
-    'Now give me sleep that restores it, so I can meet tomorrow with a soft heart.',
+    'Now restore it while I sleep, so I can meet tomorrow with a soft heart.',
   ],
   [
     'Lord, I give You my fears about money, about the future, about doing this right.',
