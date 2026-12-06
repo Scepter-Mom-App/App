@@ -447,3 +447,17 @@ That's the whole section.
   (open prayer requests, "He hasn't forgotten these."), 07 A verse for the week, 08 Write back (opens the
   journal). No "showing up" count anywhere. Replaces the 8 story cards above; the privacy, AI and safety
   rules above still apply.
+- 2026-12-06 — Barbara, recap changes (replace the 8-page list above):
+  1. "Still in His hands" is no longer its own page. "What you carried" keeps her themes, then, only if she
+     has open prayer requests, a small section headed "He hasn't forgotten these." with at most 2 open
+     requests, the most recent. "What you carried" uses the deep slate blue colorway (#2E3550 ground,
+     #F2EEF4 text, blobs #55629A, darkened so text over them stays readable).
+  2. "What God did" stays its own page, as is: answered prayers and Thank entries, warm sand colors.
+  3. Skip empty pages entirely (no empty page, no placeholder): e.g. no "What God did" without answered
+     prayers or Thank entries, no "A win worth celebrating" without a win, no "Your prayers" without a
+     saved prayer, no requests section without open requests. Contents, page numbers and prev/next follow
+     only the pages showing. Always shown: "Your week in a word", "A verse for the week", "Write back".
+  4. Cover line uses the real page count as a word: "Your week, in six short pages. Read them in any order."
+  5. No prayer count anywhere. Page "Your prayers" = "Every prayer, heard." + a prayer she saved.
+  Pages, in order: Your week in a word, What you carried, Your prayers, A win worth celebrating,
+  What God did, A verse for the week, Write back (3 to 7 pages).
