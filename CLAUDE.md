@@ -230,12 +230,12 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 ## Progress
 
-- 2026-12-06 — Milestone 7 (Ask for Wisdom) built: on branch, waiting for Barbara's "Publish" and phone test.
-  Publishing applies the migration and deploys the `wisdom` function (added to supabase.yml).
+- 2026-12-06 — Milestone 7 (Ask for Wisdom) built and published on Barbara's "Publish" (migration + `wisdom`
+  function). Waiting for her phone test and OK. Barbara confirmed `RESEND_API_KEY` is set in Supabase.
 
 - 2026-12-06 — Milestone 6 built and published (migration + gift function). Barbara added her admins row,
   made church codes on /admin and tested redeeming: **approved by Barbara 2026-12-06** ("everything is tested
-  and works"). Not confirmed by her yet: `RESEND_API_KEY` set in Supabase (gift emails wait without it).
+  and works"). `RESEND_API_KEY` set in Supabase (confirmed by Barbara 2026-12-06).
   Next: Milestone 7, Ask for Wisdom.
 
 - 2026-12-06 — "Your week with God" built (brand look, magazine, skipped empty pages, no counts, iPad layout,
