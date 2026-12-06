@@ -236,8 +236,8 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 ## Progress
 
-- 2026-12-06 — Milestone 8 (night prayer) built: on branch, waiting for Barbara's review of the 30 prayers,
-  her "Publish" and phone test. Nothing on the server changes when it publishes (app only).
+- 2026-12-06 — Milestone 8 (night prayer) published on Barbara's "Publish" (app only). Prayers 1–17 are her revised
+  wording; her paste was cut off in prayer 18, so 18–30 are still drafts until she sends the rest. Waiting: phone test.
 
 - 2026-12-06 — Milestone 7 (Ask for Wisdom) built and published on Barbara's "Publish" (migration + `wisdom`
   function). **Approved by Barbara 2026-12-06** after her phone test (answer, save, delete, Level 2 → support screen).
