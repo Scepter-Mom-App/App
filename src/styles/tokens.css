@@ -12,6 +12,7 @@
   --tyrian-2: #7e1250; /* secondary */
   --gilt: #a88550; /* sparingly: thin rules and small ornaments only, never text */
   --grey: #6e6672;
+  --grey-light: #756d79; /* lightest grey that still passes WCAG AA on paper: the AI note on wisdom answers */
   --rule: #d8d3d6;
 
   /* Type */

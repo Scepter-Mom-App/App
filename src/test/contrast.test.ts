@@ -18,6 +18,7 @@ const WHITE = '#FFFFFF';
 const TEXT_PAIRS: [string, string, string][] = [
   ['ink on paper', '#1B1320', PAPER],
   ['grey on paper', '#6E6672', PAPER],
+  ['light grey (AI note) on paper', '#756D79', PAPER],
   ['grey on white', '#6E6672', WHITE],
   ['tyrian on paper', '#66023C', PAPER],
   ['secondary on paper', '#7E1250', PAPER],

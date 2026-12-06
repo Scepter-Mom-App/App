@@ -751,3 +751,9 @@
   text-decoration: none;
   color: inherit;
 }
+
+/* Barbara, 2026-12-06: the AI note on wisdom answers is lighter and smaller (still WCAG AA). */
+.wisdom-answer .ai-note {
+  font-size: 0.75rem;
+  color: var(--grey-light);
+}
