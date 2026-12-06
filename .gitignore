@@ -19,3 +19,4 @@ coverage/
 
 # Downloaded sources (rebuilt by scripts)
 .cache/
+*.tsbuildinfo
