@@ -16,9 +16,13 @@ Every key Scepter needs, where to create it, and exactly where it goes.
 | 5 | Stripe **test** secret key (`sk_test_…`) | **Secret** | Stripe (Test mode) › Developers › API keys | Supabase › Edge Functions › Secrets › `STRIPE_SECRET_KEY` | Yes |
 | 5 | Stripe **test** webhook signing secret (`whsec_…`) | **Secret** | Stripe (Test mode) › Developers › Webhooks › endpoint `…/functions/v1/stripe-webhook` | Supabase › Edge Functions › Secrets › `STRIPE_WEBHOOK_SECRET` | Yes |
 | 6 | Resend API key (`re_…`), for gift emails | **Secret** | resend.com › API Keys › Create (permission: Sending access, domain scepter.mom) | Supabase › Edge Functions › Secrets › `RESEND_API_KEY` | Yes |
+| 9 | Push keys for morning reminders (VAPID) | Made automatically | The `reminders` function creates the pair once and keeps it in table `push_keys` (server only; the private half never leaves the database) | Nothing to paste | Already done |
+| 9 | (optional) `PUSH_SUBJECT` | Setting | — | Supabase › Edge Functions › Secrets (default `https://scepter.mom`) | n/a |
 | 5 | (optional) `APP_URL` | Setting | — | Supabase › Edge Functions › Secrets (default `https://scepter-mom-app.github.io/App/`; change when moving to app.scepter.mom) | n/a |
 
 Until the Resend key is added, gift payments wait: Stripe retries the gift email for up to three days, and the buyer still sees her gift card right after paying.
+
+Morning reminders run every 5 minutes from the database (pg_cron + pg_net, turned on by migration `20261214000000_reminders.sql`). To check: Supabase › Integrations › Cron › job `scepter-morning-reminders`.
 
 Admin page (`/admin`): add your account once in Supabase › Table Editor › `admins` › Insert row › `user_id` = your user id (Authentication › Users). Never put an email or id in the code.
 

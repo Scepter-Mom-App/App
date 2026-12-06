@@ -7,6 +7,7 @@ import { greetingFor } from '../../lib/greeting';
 import { localDate } from '../../lib/dates';
 import { fetchPrayerFor, requestPrayer, type Prayer } from '../../lib/prayer';
 import { PrayerCard } from './PrayerCard';
+import { ReminderOffer } from './ReminderOffer';
 import { fetchMembership, freeLeft, isMember, type Membership } from '../../lib/membership';
 import type { ReturnState, SupportState } from '../../lib/safety';
 import { hasConsent } from '../../lib/profile';
@@ -137,6 +138,7 @@ export function Today() {
       <div className="today stack">
         {greeting}
         <PrayerCard prayer={prayer} onChange={setPrayer} />
+        <ReminderOffer />
         <p className="today__links">
           <Link to="/prayers" className="btn btn--quiet">
             My saved prayers

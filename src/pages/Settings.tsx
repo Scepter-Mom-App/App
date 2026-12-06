@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { Button, Choice } from '../components';
+import { Button, Choice, TextField } from '../components';
 import { useAuth } from '../auth/AuthProvider';
 import { deleteTypedContent, hasConsent, setPersonalization, withdrawHealthConsent } from '../lib/profile';
 import { errorDetail } from '../lib/errors';
 import { describeMembership, fetchMembership, isMember, openPortal, type Membership } from '../lib/membership';
 import { isAdmin } from '../lib/gifts';
 import { getVoicePref, setVoicePref, type VoicePref } from '../lib/night';
+import { needsHomeScreen, pushSupported, remindersOn, turnOffReminders, turnOnReminders } from '../lib/reminders';
+import { setReminderTime } from '../lib/profile';
 
 /** Settings. Kept deliberately short; more arrives in later milestones. */
 export function Settings() {
@@ -21,6 +23,49 @@ export function Settings() {
 
   const [admin, setAdmin] = useState(false);
   const [voice, setVoice] = useState<VoicePref | null>(getVoicePref);
+  const [reminder, setReminder] = useState<boolean | null>(null);
+  const [reminderBusy, setReminderBusy] = useState(false);
+  const [reminderNote, setReminderNote] = useState('');
+  const [time, setTime] = useState(() => (profile?.reminder_time ?? '06:30').slice(0, 5));
+
+  useEffect(() => {
+    remindersOn().then(setReminder, () => setReminder(false));
+  }, []);
+
+  async function toggleReminder() {
+    if (!client || !session || reminderBusy) return;
+    setReminderBusy(true);
+    setReminderNote('');
+    if (reminder) {
+      await turnOffReminders(client).catch(() => {});
+      setReminder(false);
+      setReminderNote('Reminders are off on this phone.');
+    } else {
+      const r = await turnOnReminders(client, session.user.id);
+      setReminder(r === 'on');
+      setReminderNote(
+        r === 'on'
+          ? 'Reminders are on. See you in the morning.'
+          : r === 'denied'
+            ? 'Your phone didn’t allow notifications. You can allow them for Scepter in your phone’s Settings, then try again.'
+            : r === 'unsupported'
+              ? 'This browser can’t show reminders. Try adding Scepter to your home screen.'
+              : 'We couldn’t turn reminders on just now. Please try again in a moment.',
+      );
+    }
+    setReminderBusy(false);
+  }
+
+  async function saveTime(value: string) {
+    setTime(value);
+    if (!client || !session || !/^\d{2}:\d{2}$/.test(value)) return;
+    try {
+      setProfile(await setReminderTime(client, session.user.id, value));
+      setReminderNote('Reminder time saved.');
+    } catch (e) {
+      setReminderNote(`We couldn’t save that just now. Please try again. (Details: ${errorDetail(e)})`);
+    }
+  }
 
   useEffect(() => {
     if (!client || !session) return;
@@ -138,6 +183,34 @@ export function Settings() {
         {consentStatus ? (
           <p className="fine" role="status">
             {consentStatus}
+          </p>
+        ) : null}
+      </section>
+
+      <section className="stack section" aria-labelledby="set-reminder">
+        <h2 id="set-reminder" className="choice-group__title">
+          Morning reminder
+        </h2>
+        <TextField label="Reminder time" type="time" value={time} onChange={(e) => void saveTime(e.target.value)} />
+        {needsHomeScreen() ? (
+          <Link to="/home-screen" state={{ from: '/settings' }} className="btn btn--secondary btn--block">
+            Add Scepter to your home screen
+          </Link>
+        ) : pushSupported() ? (
+          <div className="choice-group__list" aria-busy={reminderBusy}>
+            <Choice
+              label="Remind me on this phone"
+              hint="Every morning: “Your prayer for today is ready.”"
+              selected={reminder === true}
+              onToggle={() => void toggleReminder()}
+            />
+          </div>
+        ) : (
+          <p className="fine">This browser can’t show reminders. Adding Scepter to your home screen may help.</p>
+        )}
+        {reminderNote ? (
+          <p className="fine" role="status">
+            {reminderNote}
           </p>
         ) : null}
       </section>

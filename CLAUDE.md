@@ -231,10 +231,22 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   (voice pref in localStorage `scepter.nightVoice`, `pickVoice`, `nightPlan` = rest verse + prayer, `nightScript`,
   `makeNightSound` Web Audio hum, `SLEEP_FADE_SECONDS`=600). Free for every signed-in mom; no AI, no server.
   Today: main dark button 8 PM–5 AM, else a quiet link. Settings: "Night prayer voice". Wake lock while it plays.
+- Morning reminders (Milestone 9, Barbara 2026-12-06): migration `20261214000000_reminders.sql` (`push_subscriptions`
+  per phone, owner insert/select/delete, service_role select/delete + update(last_sent_on); `push_keys` VAPID pair,
+  service_role only; `due_reminders(now)` service_role only: her time zone, within 3 h, once a day, member/gift/free
+  prayers left; pg_cron job `scepter-morning-reminders` every 5 min → pg_net POST `reminders` {action:'send'}).
+  `_shared/webpush.ts` (VAPID + aes128gcm with WebCrypto, no library), `_shared/remindersRequest.ts` + function
+  `reminders/` ('key' → public key, made once; 'send' → only what's due; 404/410 removes the phone). App:
+  `public/push-sw.js` (importScripts in vite.config: show + open on tap), `src/lib/reminders.ts`, `ReminderOffer`
+  (Today, under her prayer, once), `/home-screen` guide (`HomeScreenGuide.tsx`), Settings "Morning reminder".
+  Tests: `supabase/tests/reminders.rls.ts`, `reminders.test.ts`, `src/test/reminders.test.tsx`.
 - Running head: Journal and Settings links once onboarded.
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
+
+- 2026-12-06 — Milestone 9 (morning reminders) built: on branch, waiting for Barbara's "Publish" and phone test.
+  Publishing applies the migration (turns on pg_cron + pg_net, schedules the job) and deploys `reminders`.
 
 - 2026-12-06 — Milestone 8 (night prayer) published. **Approved by Barbara 2026-12-06** on her iPad ("All is
   functioning well") once silent mode was off (iPad mutes web speech in silent mode). Later, by Barbara: replace the

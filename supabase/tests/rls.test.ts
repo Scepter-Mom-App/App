@@ -745,3 +745,6 @@ import './codes.rls';
 
 // Ask for Wisdom: saved answers.
 import './wisdom.rls';
+
+// Morning reminders: phones and the due list.
+import './reminders.rls';

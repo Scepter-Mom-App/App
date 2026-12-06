@@ -46,7 +46,7 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check Supabase functions with Deno
-        run: for f in daily-prayer billing stripe-webhook gift wisdom; do (cd supabase/functions/$f && deno check index.ts); done
+        run: for f in daily-prayer billing stripe-webhook gift wisdom reminders; do (cd supabase/functions/$f && deno check index.ts); done
       - run: npm test
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/scepter_test

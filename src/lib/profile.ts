@@ -122,3 +122,8 @@ export async function deleteTypedContent(client: SupabaseClient, userId: string)
   const notes = await client.from('prayers').update({ answered_note: null, rating_note: null }).eq('user_id', userId);
   if (notes.error) throw notes.error;
 }
+
+/** Her morning reminder time ("HH:MM", her time zone). Also follows the phone's current time zone. */
+export function setReminderTime(client: SupabaseClient, userId: string, time: string): Promise<Profile> {
+  return updateProfile(client, userId, { reminder_time: time, timezone: deviceTimeZone() });
+}

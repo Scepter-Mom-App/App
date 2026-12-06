@@ -158,6 +158,8 @@ export function fakeSupabase(
     wisdomSaved?: Record<string, unknown>[];
     /** What the wisdom function returns, or an Error (with an optional context status). */
     wisdomResult?: unknown;
+    /** What the "reminders" function returns for { action: "key" }. */
+    remindersResult?: unknown;
     /** Results for other database functions by name (redeem_code, is_admin, church_batches…), or an Error. */
     rpcResults?: Record<string, unknown>;
   } = {},
@@ -210,6 +212,8 @@ export function fakeSupabase(
         ? (opts.billingResult ?? { url: 'https://checkout.stripe.com/test' })
         : name === 'wisdom'
           ? (opts.wisdomResult ?? new Error('unavailable'))
+        : name === 'reminders'
+          ? (opts.remindersResult ?? { publicKey: 'B' + 'A'.repeat(86) })
         : name === 'gift'
           ? (opts.giftResult ?? { url: 'https://checkout.stripe.com/gift' })
         : name === 'safety-check'
@@ -250,6 +254,8 @@ export function fakeSupabase(
                     ? codeYearTable
                     : table === 'wisdom_saved'
                     ? wisdomTable
+                    : table === 'push_subscriptions'
+                    ? pushTable
                     : profilesTable,
     ),
     functions: { invoke },
@@ -264,6 +270,8 @@ export function fakeSupabase(
   };
   const wisdomRows = (opts.wisdomSaved ? [...opts.wisdomSaved] : []) as ({ id: string } & Record<string, unknown>)[];
   const wisdomTable = writable(wisdomRows, 'ws', () => ({}));
+  const pushRows = [] as ({ id: string } & Record<string, unknown>)[];
+  const pushTable = writable(pushRows, 'ps', () => ({}));
   const codeYearTable = {
     select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: opts.codeYear ?? null, error: null }) }) }),
   };
@@ -351,6 +359,9 @@ export function fakeSupabase(
     getProfile: () => profile,
     wisdomRows,
     wisdomInsert: wisdomTable.insert,
+    pushRows,
+    pushInsert: pushTable.insert,
+    pushDelete: pushTable.delete,
     wisdomDelete: wisdomTable.delete,
   };
 }

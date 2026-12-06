@@ -35,6 +35,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Morning reminders: show the notification and open Scepter on tap (public/push-sw.js).
+        importScripts: ['push-sw.js'],
         // Deep links open the app even when offline.
         navigateFallback: 'index.html',
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],

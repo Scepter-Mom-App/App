@@ -501,3 +501,9 @@ That's the whole section.
   skipping novelty voices, and a quiet note on screen if the device still won't read aloud. (2) No fourth
   "breathe in": the circle now follows the voice, exactly three breaths. (3) The opening and closing sound
   feels dark; she will choose a new one later (until then the current hum and chimes stay).
+- 2026-12-06 — Milestone 9 (morning reminders), Barbara's choices: offered once, on Today, right after her first
+  prayer ("Get a gentle reminder each morning?" Turn on / Not now; Not now = not offered again on that phone);
+  always in Settings ("Morning reminder": time + on/off for this phone). The add-to-home-screen guide appears only
+  when she turns reminders on in Safari on iPhone/iPad (and from Settings). Every day at her time, no day picker.
+  Message: "Your prayer for today is ready, [name]." Sent only to moms who can receive a prayer that day (member,
+  gift year or free prayers left), so it never leads to a paywall; not sent if more than 3 hours late.
