@@ -482,3 +482,11 @@ That's the whole section.
   many are used, and copies the unused ones with their links. A redeemed code gives one free year; a
   church code's end date stops unused codes only, not years already started. Gift price $39 (`GIFT` in
   plans.ts). Wrong codes: 10 tries a day.
+- 2026-12-06 — Milestone 7 (Ask for Wisdom), Barbara's choices: a quiet "Ask for wisdom" link on Today
+  (`/wisdom`). Answers are for members (gift and church years count). "Show, don't just invite": non-members
+  see one made-up example answer, clearly labelled "An example", and asking shows a calm invitation to
+  membership; her words aren't kept. "Safety comes before the paywall": every question gets the safety check
+  first, for everyone; Level 2 shows the support screen before any invitation or limit; Level 1 adds the quiet
+  line. Answers (2–3 library verses in WEB text, 2–4 things to weigh, a short prayer in her voice, an optional
+  note pointing to a professional or pastor) are kept only if she taps Save (`/wisdom/saved`, delete anytime;
+  removed with "delete my typed words"). 3 answers a day. The question is never stored unless she saves it.

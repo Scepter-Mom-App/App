@@ -18,6 +18,11 @@ import {
   RECAP_SCHEMA,
   RECAP_SYSTEM,
   recapUserMessage,
+  WISDOM_CHECK_SYSTEM,
+  WISDOM_SCHEMA,
+  wisdomCheckMessage,
+  wisdomSystem,
+  wisdomUserMessage,
   journalPromptsUserMessage,
   SAFETY_SYSTEM,
   THEMES_SCHEMA,
@@ -31,6 +36,8 @@ import type { Draft } from './validate.ts';
 import type { Level } from './safety.ts';
 import type { JournalPromptsAi, PromptTriple } from './journalPromptsRequest.ts';
 import type { RecapAiDeps, RecapDraft } from './recapRequest.ts';
+import type { WisdomAi } from './wisdomRequest.ts';
+import type { WisdomDraft } from './wisdom.ts';
 
 export type Models = { prayer: string; check: string };
 
@@ -50,14 +57,46 @@ function parseJson<T>(text: string, what: string): T {
   }
 }
 
-export type Ai = AiDeps & JournalPromptsAi & RecapAiDeps & {
+export type Ai = AiDeps & JournalPromptsAi & RecapAiDeps & Pick<WisdomAi, 'wisdom' | 'reviewWisdom'> & {
   /** The safety-only check (safety.ts): chooses Level 0, 1 or 2. Throws if it can't answer. */
   safety: (text: string) => Promise<Level>;
   themes: (entries: string[]) => Promise<string[]>;
 };
 
-export function makeAi(client: Anthropic, models: Models): Ai {
+/** Pass the verse library's references to enable Ask for Wisdom (its system prompt lists them). */
+export function makeAi(client: Anthropic, models: Models, wisdomRefs: string[] = []): Ai {
+  const WISDOM_SYSTEM = wisdomSystem(wisdomRefs);
   return {
+    async wisdom(question): Promise<WisdomDraft> {
+      const res = await client.beta.messages.create({
+        model: models.prayer,
+        max_tokens: 3000,
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+        // The system prompt (with the verse list) is the same for everyone: cache it.
+        system: [{ type: 'text', text: WISDOM_SYSTEM, cache_control: { type: 'ephemeral' } }],
+        messages: [{ role: 'user', content: wisdomUserMessage(question) }],
+        output_config: { effort: 'low', format: { type: 'json_schema', schema: WISDOM_SCHEMA } },
+      });
+      if (res.stop_reason !== 'end_turn') throw new Error(`wisdom stopped: ${res.stop_reason}`);
+      const out = parseJson<WisdomDraft>(textOf(res.content), 'wisdom');
+      if (!Array.isArray(out.verse_refs) || !Array.isArray(out.weigh) || typeof out.prayer !== 'string') throw new Error('wisdom: missing fields');
+      return { verse_refs: out.verse_refs, weigh: out.weigh, prayer: out.prayer, help_note: typeof out.help_note === 'string' ? out.help_note : '' };
+    },
+
+    async reviewWisdom(question, verses, d): Promise<Review> {
+      const res = await client.messages.create({
+        model: models.check,
+        max_tokens: 1500,
+        system: WISDOM_CHECK_SYSTEM,
+        messages: [{ role: 'user', content: wisdomCheckMessage(question, verses, d) }],
+        output_config: { effort: 'low', format: { type: 'json_schema', schema: CHECK_SCHEMA } },
+      });
+      if (res.stop_reason !== 'end_turn') return { pass: false, problems: [`review stopped: ${res.stop_reason}`] };
+      const out = parseJson<Review>(textOf(res.content), 'wisdom review');
+      return { pass: out.pass === true, problems: Array.isArray(out.problems) ? out.problems : [] };
+    },
+
     async write(input): Promise<Draft> {
       const res = await client.beta.messages.create({
         model: models.prayer,

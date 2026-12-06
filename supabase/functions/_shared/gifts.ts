@@ -11,6 +11,9 @@
  */
 import type Stripe from 'stripe';
 import { GIFT, formatPrice } from './plans.ts';
+import { cleanText } from './text.ts';
+
+export { cleanText };
 
 export const NAME_MAX = 60;
 export const MESSAGE_MAX = 300;
@@ -42,16 +45,6 @@ type StripeLike = {
 
 const json = (status: number, body: unknown, headers: Record<string, string>) =>
   new Response(JSON.stringify(body), { status, headers: { ...headers, 'Content-Type': 'application/json' } });
-
-/** Plain, single-spaced text; nothing invisible; cut to length. */
-export function cleanText(x: unknown, max: number, multiline = false): string | null {
-  if (typeof x !== 'string') return null;
-  // eslint-disable-next-line no-control-regex
-  let s = x.replace(/[\u0000-\u0008\u000B-\u001F\u007F\u200B-\u200F\u2028-\u202E\u2060-\u206F\uFEFF]/g, '');
-  s = multiline ? s.replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n') : s.replace(/\s+/g, ' ');
-  s = s.trim().slice(0, max).trim();
-  return s || null;
-}
 
 export function isGiftSession(s: Pick<Stripe.Checkout.Session, 'mode' | 'metadata'>): boolean {
   return s.mode === 'payment' && s.metadata?.kind === 'gift';

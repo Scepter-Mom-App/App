@@ -742,3 +742,6 @@ run('“Your week with God”: weekly look-backs', () => {
 
 // Gift and church codes: in their own file, run here so database tests never overlap.
 import './codes.rls';
+
+// Ask for Wisdom: saved answers.
+import './wisdom.rls';

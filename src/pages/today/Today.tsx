@@ -132,6 +132,9 @@ export function Today() {
           <Link to="/prayers" className="btn btn--quiet">
             My saved prayers
           </Link>
+          <Link to="/wisdom" className="btn btn--quiet">
+            Ask for wisdom
+          </Link>
         </p>
       </div>
     );
@@ -195,6 +198,9 @@ export function Today() {
       <p className="today__links">
         <Link to="/prayers" className="btn btn--quiet">
           My saved prayers
+        </Link>
+        <Link to="/wisdom" className="btn btn--quiet">
+          Ask for wisdom
         </Link>
       </p>
     </form>

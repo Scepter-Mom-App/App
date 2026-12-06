@@ -115,7 +115,7 @@ export function hasConsent(profile: Profile | null | undefined): boolean {
  * Prayer sentences are never stored.
  */
 export async function deleteTypedContent(client: SupabaseClient, userId: string): Promise<void> {
-  for (const table of ['prayer_requests', 'highlighted_words', 'journal_entries']) {
+  for (const table of ['prayer_requests', 'highlighted_words', 'journal_entries', 'wisdom_saved']) {
     const res = await client.from(table).delete().eq('user_id', userId);
     if (res.error) throw res.error;
   }

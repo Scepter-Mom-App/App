@@ -418,6 +418,43 @@
   padding: 10px 0;
 }
 
+/* Ask for Wisdom (Milestone 7) */
+.wisdom {
+  --space: 20px;
+}
+.wisdom__question {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: var(--text-prayer);
+  line-height: 1.45;
+  white-space: pre-line;
+  margin: 0;
+}
+.wisdom-answer__verses {
+  --space: 24px;
+}
+.wisdom-answer__weigh li {
+  border-top: 1px solid var(--rule);
+  padding: 12px 0;
+}
+.wisdom-answer__weigh li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.wisdom__example {
+  border-top: 1px solid var(--rule);
+  padding-top: 28px;
+  margin-top: 12px;
+}
+.wisdom__saved {
+  border-top: 1px solid var(--rule);
+  padding-top: 20px;
+}
+.today__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+
 /* Gifts and codes (Milestone 6) */
 .gift,
 .redeem,

@@ -217,10 +217,21 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   `src/pages/gift/` (`/gift`, `/gift/thanks` printable card, `/redeem` with pending code saved before
   sign-in → Gate sends her back, `/admin`). Paying member redeeming → code kept ('member'). DB tests in
   `supabase/tests/codes.rls.ts`, imported by `rls.test.ts` (database tests must never run in parallel files).
+- Ask for Wisdom (Milestone 7, Barbara 2026-12-06): migration `20261213000000_wisdom.sql` (`wisdom_saved`, only
+  when she taps Save; insert needs membership + consent; service_role nothing; ai_calls kind 'wisdom').
+  `_shared/wisdom.ts` (rules `wisdomProblems`, 6 `FALLBACK_WISDOM`, `WISDOM_DAILY`=3), `_shared/text.ts` (`cleanText`),
+  `_shared/wisdomRequest.ts` + function `wisdom/`: order consent 403 → safety (Level 2 → `crisis`, for everyone) →
+  membership (`paywall`) → 3 a day (`limit`) → AI (review + 1 retry) else fallback. Question never stored or logged.
+  App: `src/lib/wisdom.ts` (offline danger phrases still → support), `src/pages/wisdom/` (`/wisdom`, `/wisdom/saved`,
+  `WisdomAnswerView`), `src/data/wisdomSample.ts` (made-up example shown to non-members). Tests: `supabase/tests/
+  wisdom.test.ts`, `wisdom.rls.ts`, `src/test/wisdom.test.tsx`.
 - Running head: Journal and Settings links once onboarded.
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
+
+- 2026-12-06 — Milestone 7 (Ask for Wisdom) built: on branch, waiting for Barbara's "Publish" and phone test.
+  Publishing applies the migration and deploys the `wisdom` function (added to supabase.yml).
 
 - 2026-12-06 — Milestone 6 built and published (migration + gift function). Barbara added her admins row,
   made church codes on /admin and tested redeeming: **approved by Barbara 2026-12-06** ("everything is tested

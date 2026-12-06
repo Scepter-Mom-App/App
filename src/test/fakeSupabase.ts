@@ -154,6 +154,10 @@ export function fakeSupabase(
     codeYear?: Record<string, unknown> | null;
     /** What the gift function returns (default: a Stripe URL), or an Error. */
     giftResult?: unknown;
+    /** Her saved wisdom rows. */
+    wisdomSaved?: Record<string, unknown>[];
+    /** What the wisdom function returns, or an Error (with an optional context status). */
+    wisdomResult?: unknown;
     /** Results for other database functions by name (redeem_code, is_admin, church_batches…), or an Error. */
     rpcResults?: Record<string, unknown>;
   } = {},
@@ -204,6 +208,8 @@ export function fakeSupabase(
     const result =
       name === 'billing'
         ? (opts.billingResult ?? { url: 'https://checkout.stripe.com/test' })
+        : name === 'wisdom'
+          ? (opts.wisdomResult ?? new Error('unavailable'))
         : name === 'gift'
           ? (opts.giftResult ?? { url: 'https://checkout.stripe.com/gift' })
         : name === 'safety-check'
@@ -242,6 +248,8 @@ export function fakeSupabase(
                   ? recapsTable
                   : table === 'code_memberships'
                     ? codeYearTable
+                    : table === 'wisdom_saved'
+                    ? wisdomTable
                     : profilesTable,
     ),
     functions: { invoke },
@@ -254,6 +262,8 @@ export function fakeSupabase(
       return fn === 'is_admin' ? { data: false, error: null } : { data: null, error: { message: 'unknown' } };
     }),
   };
+  const wisdomRows = (opts.wisdomSaved ? [...opts.wisdomSaved] : []) as ({ id: string } & Record<string, unknown>)[];
+  const wisdomTable = writable(wisdomRows, 'ws', () => ({}));
   const codeYearTable = {
     select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: opts.codeYear ?? null, error: null }) }) }),
   };
@@ -339,5 +349,8 @@ export function fakeSupabase(
     recaps,
     recapUpdate,
     getProfile: () => profile,
+    wisdomRows,
+    wisdomInsert: wisdomTable.insert,
+    wisdomDelete: wisdomTable.delete,
   };
 }
