@@ -212,8 +212,10 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 ## Progress
 
 - 2026-12-06 — "Your week with God" built (brand look, magazine, skipped empty pages, no counts, iPad layout,
-  Sunday card, Look-backs). Published 2026-12-06 (migration + weekly-recap function). Next: Barbara's phone
-  test on a Sun/Mon/Tue after praying or writing that week.
+  Sunday card, Look-backs). Published 2026-12-06 (migration + weekly-recap function). **Approved by Barbara on her
+  iPad 2026-12-06** ("That looks great"). Her changes: page line grows one equal step per page (page n of N =
+  n/N of the width); shapes glide between pages; colours switch on the tap. iPad smoothness: no live CSS blur
+  or blend modes over moving colour (soft radial-gradient shapes, pre-drawn grain tile); move by transform only.
 
 - 2026-12-02 — Safety check built (SAFETY AND LEGAL 1 + CRISIS CALIBRATION): three levels, every entry checked
   (locked or not), "I'm safe, take me back", Level 1 quiet line, anonymous Level 2 count, "Written with AI,
