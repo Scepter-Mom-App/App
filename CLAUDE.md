@@ -236,9 +236,10 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 ## Progress
 
-- 2026-12-06 — Milestone 8 (night prayer) published on Barbara's "Publish" (app only). Prayers 1–17 are her revised
-  wording; her paste was cut off in prayer 18, so 18–30 are still drafts until she sends the rest. Phone test: voice
-  silent on her iPad (fixes on branch), fourth breath removed; new intro/exit sound to be chosen by her later.
+- 2026-12-06 — Milestone 8 (night prayer) published. **Approved by Barbara 2026-12-06** on her iPad ("All is
+  functioning well") once silent mode was off (iPad mutes web speech in silent mode). Later, by Barbara: replace the
+  voices (designed voices), choose a lighter intro/exit sound, send prayers 18–30 (her paste was cut off; 1–17 are
+  hers). Next: Milestone 9, morning reminders + add-to-home-screen guide.
 
 - 2026-12-06 — Milestone 7 (Ask for Wisdom) built and published on Barbara's "Publish" (migration + `wisdom`
   function). **Approved by Barbara 2026-12-06** after her phone test (answer, save, delete, Level 2 → support screen).
