@@ -437,3 +437,8 @@ That's the whole section.
   Night prayer and in Settings, not as an onboarding step. Still open: whether the handoff's look
   (Fraunces + Inter, pastel colorways, moving blobs) is for these two screens only or the whole app, and
   whether the recap's 6 magazine pages replace the 8 cards above.
+- 2026-12-06 — Barbara approved the brand version of both screens (docs/design/recap-and-night-brand.html):
+  EB Garamond + Schibsted Grotesk, wordmark, Tyrian bar, thin rules, square buttons, sentence-case labels,
+  WEB Scripture with reference beneath; KEEP the handoff's colored backgrounds and slow-moving blobs (recap
+  colorways per page; near-black night screen). Fraunces/Inter are not used. Still open: the recap's 6
+  magazine pages vs the 8 cards, and the new wording for the "showing up" line.

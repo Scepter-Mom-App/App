@@ -1,0 +1,307 @@
+<title>Recap and Night Prayer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#F5F4F2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed: the approved handoff, re-set in the Scepter brand package
+   IDEA Scepter's own editorial page (wordmark, Tyrian bar, thin rules, square buttons) laid over the handoff's colour fields
+   PICTURE the moving colour blobs from the handoff, unchanged
+   COLOUR handoff colourways per page; brand paper #F5F4F2 + Tyrian #66023C on the contents
+   TYPE EB Garamond (words, prayers, Scripture) + Schibsted Grotesk (labels, buttons)
+   LAYOUT one phone-width column; a small switch at the bottom moves between the two screens */
+:root{color-scheme:light;--paper:#F5F4F2;--ink:#1B1320;--tyrian:#66023C;--grey:#6E6672;--rule:#D8D3D6;--serif:'EB Garamond',Garamond,'Times New Roman',serif;--sans:'Schibsted Grotesk','Helvetica Neue',Arial,sans-serif;--m:max(22px,env(safe-area-inset-left,0px))}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--paper)}
+body{font:16px/1.5 var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.screen{position:fixed;inset:0;overflow:hidden}
+.sc{font-variant:small-caps}
+.blob{position:absolute;filter:blur(30px);pointer-events:none;transition:left 1.6s ease,top 1.6s ease,width 1.6s ease,height 1.6s ease,opacity 1.6s ease,background-color 1.6s ease}
+@keyframes lavaA{0%,100%{border-radius:60% 40% 55% 45%/50% 60% 40% 50%;transform:translate(0,0) rotate(0) scale(1)}33%{border-radius:38% 62% 45% 55%/62% 38% 60% 40%;transform:translate(34px,-44px) rotate(24deg) scale(1.14)}66%{border-radius:55% 45% 32% 68%/40% 56% 44% 60%;transform:translate(-28px,32px) rotate(-16deg) scale(.9)}}
+@keyframes lavaB{0%,100%{border-radius:45% 55% 60% 40%/55% 45% 55% 45%;transform:translate(0,0) rotate(0) scale(1)}40%{border-radius:65% 35% 40% 60%/40% 62% 38% 60%;transform:translate(-40px,26px) rotate(-22deg) scale(1.18)}75%{border-radius:40% 60% 55% 45%/60% 40% 60% 40%;transform:translate(22px,-30px) rotate(14deg) scale(.88)}}
+.lava1{animation:lavaA 30s ease-in-out infinite}.lava2{animation:lavaB 38s ease-in-out infinite}.lava3{animation:lavaA 46s ease-in-out infinite reverse}
+.grain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wrap{position:relative;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 44px) var(--m) 0}
+.mast{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid currentColor;padding-bottom:12px}
+.wordmark{font-family:var(--serif);font-size:1.5rem;line-height:1}
+.wordmark b{font-weight:400;color:var(--tyrian)}
+.marker{font-size:.8125rem;display:flex;gap:8px;flex-wrap:wrap}
+.marker i{font-style:normal;font-weight:700}
+.bar{height:6px;background:var(--tyrian);transform-origin:left;animation:draw 1.4s cubic-bezier(.6,0,.2,1) .2s both}
+@keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.word{font-family:var(--serif);font-weight:400;font-size:clamp(3.75rem,20vw,5.75rem);line-height:.95;letter-spacing:-.02em;margin:30px 0 22px;hyphens:manual}
+.dek{font-family:var(--serif);font-style:italic;font-size:1.25rem;line-height:1.4;margin:20px 0 0;max-width:18em}
+.toc{position:relative;max-width:520px;margin:34px auto 0;padding:0 var(--m) calc(env(safe-area-inset-bottom,0px) + 90px)}
+.row{width:100%;border:0;border-top:1px solid var(--rule);background:transparent;cursor:pointer;display:flex;align-items:center;gap:16px;padding:0;min-height:58px;text-align:left}
+.row:last-child{border-bottom:1px solid var(--rule)}
+.row .num{font-size:.8125rem;font-weight:700;color:var(--tyrian);width:22px}
+.row .t{flex:1;font-family:var(--serif);font-size:1.375rem}
+.row .dot{width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);transition:background .4s ease}
+.row.seen .dot{background:var(--tyrian);border-color:var(--tyrian)}
+#page{display:none;transition:background-color 1.2s ease,color 1.2s ease}
+#page.open{display:block;animation:up .45s cubic-bezier(.2,.85,.25,1) both}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.pagebar{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid currentColor;padding-bottom:12px}
+.linkbtn{border:0;background:transparent;cursor:pointer;padding:14px 0 14px 14px;margin:-14px 0;font-size:.9375rem;text-decoration:underline;text-underline-offset:4px}
+.pbar{height:6px;width:64px;margin-top:28px;transform-origin:left;animation:draw 1.4s cubic-bezier(.6,0,.2,1) .1s both}
+.title{font-family:var(--serif);font-weight:400;line-height:1.02;letter-spacing:-.015em;margin:22px 0 0}
+.body{font-family:var(--serif);margin:22px 0 0;font-size:1.3125rem;line-height:1.45;max-width:20em}
+.ref{font-family:var(--sans);font-size:.8125rem;letter-spacing:.02em;margin-top:10px;opacity:.85}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:14px 26px;border:1px solid currentColor;border-radius:0;font-family:var(--sans);font-weight:500;cursor:pointer;text-decoration:none;margin-top:28px}
+.pager{position:absolute;left:var(--m);right:var(--m);bottom:calc(env(safe-area-inset-bottom,0px) + 84px);max-width:476px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+.sq{width:52px;height:52px;border-radius:0;cursor:pointer;font-size:1.125rem}
+/* Night */
+#night{background:#07030A;color:#C9B9B4;display:none}
+#night .blob{filter:blur(50px)}
+.n1{animation:lavaA 48s ease-in-out infinite}.n2{animation:lavaB 60s ease-in-out infinite}.n3{animation:lavaA 72s ease-in-out infinite reverse}
+.ntop{position:absolute;left:var(--m);right:var(--m);top:calc(env(safe-area-inset-top,0px) + 44px);display:flex;justify-content:space-between;border-bottom:1px solid rgba(201,185,180,.25);padding-bottom:12px;font-size:.8125rem;color:#A8979A}
+.ntop i{font-style:normal;font-weight:700;color:#D9CBC6}
+.stage{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:0 max(32px,env(safe-area-inset-left,0px))}
+.stage.on{display:flex;animation:fade 2.4s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.center{align-items:center;text-align:center}
+.nserif{font-family:var(--serif);color:#D9CBC6}
+.begin{border:1px solid rgba(217,203,198,.6);background:rgba(120,50,90,.18);color:#D9CBC6;min-height:56px;padding:0 40px;cursor:pointer;font-family:var(--sans);font-weight:500;font-size:1rem;border-radius:0}
+@keyframes breath{0%{transform:scale(.55);opacity:.45}40%{transform:scale(1);opacity:.9}100%{transform:scale(.55);opacity:.45}}
+.breath{animation:breath 10s ease-in-out infinite}
+@keyframes inL{0%,38%{opacity:1}42%,96%{opacity:0}100%{opacity:1}}
+@keyframes outL{0%,38%{opacity:0}44%,94%{opacity:1}100%{opacity:0}}
+.inL{animation:inL 10s ease-in-out infinite}.outL{animation:outL 10s ease-in-out infinite}
+.playing{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 88px);display:none;justify-content:center;font-size:.8125rem;color:#A8979A}
+.playing.on{display:flex}
+.dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.dim.on{animation:dim 9s 3s ease both}
+@keyframes dim{from{opacity:0}to{opacity:.75}}
+/* Preview switch (not part of the design) */
+.switch{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:10;display:flex;background:#fff;border:1px solid var(--ink);font-size:.875rem}
+.switch button{border:0;background:#fff;color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer;white-space:nowrap}
+.switch button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+@media (prefers-reduced-motion:reduce){.lava1,.lava2,.lava3,.n1,.n2,.n3,.bar,.pbar{animation:none}.blob{transition:none}#page.open,.stage.on{animation:none}}
+</style>
+
+<!-- ===== Sunday recap: contents ===== -->
+<div class="screen" id="cover">
+  <div class="blob lava1" style="left:38%;top:90px;width:300px;height:190px;background:#F2B5C0"></div>
+  <div class="blob lava2" style="left:-60px;top:230px;width:220px;height:110px;background:#E9A0B0;opacity:.7"></div>
+  <div class="blob lava3" style="right:-60px;bottom:0;width:200px;height:160px;background:#F2C9CF;opacity:.8"></div>
+  <div class="wrap">
+    <div class="mast">
+      <span class="wordmark">Scepter<b>.</b></span>
+      <span class="marker"><i style="color:var(--tyrian)">Your week with God</i><span style="color:var(--grey)">No. 1</span></span>
+    </div>
+    <div class="word">Stead&shy;fast<span style="color:var(--tyrian)">.</span></div>
+    <div class="bar" aria-hidden="true"></div>
+    <p class="dek">Your week, in six short pages. Read them in any order.</p>
+  </div>
+  <div class="toc">
+    <p class="marker" style="margin:0 0 10px"><i style="color:var(--tyrian)">In this issue</i><span style="color:var(--grey)">Nov 30 – Dec 6</span></p>
+    <div id="tocRows"></div>
+  </div>
+  <svg class="grain" aria-hidden="true" style="opacity:.18;mix-blend-mode:multiply"><filter id="g1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#g1)"/></svg>
+</div>
+
+<!-- ===== Sunday recap: one page ===== -->
+<div class="screen" id="page" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="blob lava1" id="b0"></div><div class="blob lava2" id="b1"></div><div class="blob lava3" id="b2"></div>
+  <svg class="grain" aria-hidden="true" style="opacity:.2;mix-blend-mode:overlay"><filter id="g2"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#g2)"/></svg>
+  <div class="wrap">
+    <div class="pagebar">
+      <span class="marker"><i id="pNumK"></i><span id="pKicker"></span></span>
+      <button class="linkbtn" id="contentsBtn">Contents</button>
+    </div>
+    <div class="pbar" id="pBar" aria-hidden="true"></div>
+    <h1 class="title" id="pTitle"></h1>
+    <p class="body" id="pBody"></p>
+    <p class="ref" id="pRef" hidden></p>
+    <a href="#" class="btn" id="pCta" hidden>Start writing</a>
+  </div>
+  <div class="pager">
+    <button class="sq" id="prevBtn" aria-label="Previous page">←</button>
+    <span class="marker" id="pNum"></span>
+    <button class="sq" id="nextBtn" aria-label="Next page">→</button>
+  </div>
+</div>
+
+<!-- ===== Night prayer ===== -->
+<div class="screen" id="night">
+  <div class="blob n1" style="left:-120px;top:80px;width:380px;height:300px;background:#3A0F28;opacity:.55"></div>
+  <div class="blob n2" style="right:-110px;top:460px;width:340px;height:320px;background:#191540;opacity:.6"></div>
+  <div class="blob n3" style="left:60px;bottom:-20px;width:260px;height:220px;background:#2A0D20;opacity:.45"></div>
+  <svg class="grain" aria-hidden="true" style="opacity:.07;mix-blend-mode:screen"><filter id="gN"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gN)"/></svg>
+  <div class="ntop"><span><span class="nserif" style="font-size:1.25rem">Scepter<b style="font-weight:400;color:#C9637E">.</b></span></span><span class="marker"><i>Night prayer</i><span id="stepLabel"></span></span></div>
+
+  <div class="stage center" id="s0" style="gap:30px">
+    <div class="nserif" style="font-size:clamp(2.5rem,11vw,3.25rem);line-height:1.08">Lay it down,<br><i>mama.</i></div>
+    <button class="begin" id="beginBtn">Begin</button>
+    <p style="margin:0;font-size:.9375rem;line-height:1.6;max-width:17em">It will be read aloud. Set the phone down and close your eyes.</p>
+  </div>
+  <div class="stage center" id="s1">
+    <div style="position:relative;width:260px;height:260px;display:flex;align-items:center;justify-content:center">
+      <div class="breath" aria-hidden="true" style="position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(150,70,110,.55) 0%,rgba(60,30,90,.35) 45%,rgba(7,3,10,0) 72%);filter:blur(6px)"></div>
+      <div class="breath" aria-hidden="true" style="position:absolute;inset:22%;border-radius:50%;border:1px solid rgba(201,185,180,.25)"></div>
+      <span class="inL nserif" style="position:absolute;font-style:italic;font-size:1.625rem">breathe in</span>
+      <span class="outL nserif" style="position:absolute;font-style:italic;font-size:1.625rem">and let it go</span>
+    </div>
+    <p style="margin:40px 0 0;font-size:.9375rem">Three slow breaths.</p>
+  </div>
+  <div class="stage" id="s2" style="gap:0">
+    <div class="nserif" style="font-size:clamp(1.75rem,7.5vw,2.25rem);line-height:1.3">In peace I will both lay myself down and sleep, for you alone, <span class="sc">Lord</span>, make me live in safety.</div>
+    <div style="margin-top:12px;font-size:.8125rem;letter-spacing:.02em;color:#A8979A">Psalm 4:8 · World English Bible</div>
+  </div>
+  <div class="stage" id="s3" style="gap:18px"></div>
+  <div class="stage center" id="s4" style="gap:10px">
+    <div class="nserif" style="font-size:clamp(2rem,9vw,2.5rem);line-height:1.2">I can rest now.</div>
+    <div class="nserif" style="font-style:italic;font-size:clamp(2rem,9vw,2.5rem);line-height:1.2">God is in charge.</div>
+  </div>
+  <div class="dim" id="dim"></div>
+  <div class="playing" id="playing">Reading aloud · tap anywhere to move on</div>
+</div>
+
+<div class="switch" role="group" aria-label="Preview">
+  <button id="swR" aria-pressed="true">Sunday recap</button>
+  <button id="swN" aria-pressed="false">Night prayer</button>
+</div>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+// Sample words for the preview. In the app these come from her week.
+const PAGES = [
+  { num: '01', label: 'Your week in a word', kicker: 'In a word', title: 'Steadfast.', size: 4,
+    body: 'You kept showing up, on tired mornings and on hard nights. That is what faithfulness looks like.', bg: '#4A1528', swash: '#C9637E', ink: '#F7EEE6' },
+  { num: '02', label: 'What you carried', kicker: 'Carried', title: 'Provision, rest and patience.', size: 3.25,
+    body: 'These came up most in your prayers and journal. You brought them to God instead of holding them alone.', bg: '#F2C9CF', swash: '#E58A9C', ink: '#2A0E18' },
+  { num: '03', label: 'Your prayers', kicker: 'Prayers', title: 'Six prayers. Three quiet nights.', size: 3.25,
+    body: 'Each one heard. One you saved: “Lord, give me patience for the small moments.”', bg: '#A9B79A', swash: '#E08A5B', ink: '#1F1F17' },
+  { num: '04', label: 'A win worth celebrating', kicker: 'The win', title: 'You asked for help.', size: 3.75,
+    body: 'On Thursday you let a friend take something off your plate. That is strength, not weakness.', bg: '#F2DFA6', swash: '#E8796B', ink: '#2A1410' },
+  { num: '05', label: 'A verse for the week', kicker: 'The verse', size: 2,
+    verse: 'but those who wait for the <span class="sc">Lord</span> will renew their strength. They will mount up with wings like eagles. They will run, and not be weary. They will walk, and not faint.',
+    ref: 'Isaiah 40:31 · World English Bible', bg: '#C7BEE0', swash: '#8E5A96', ink: '#1E1030' },
+  { num: '06', label: 'Write back', kicker: 'Your journal', title: 'What will you carry into this week?', size: 3,
+    body: 'A sentence is enough. You can come back to it anytime.', bg: '#1E1018', swash: '#9C3D5C', ink: '#F7EEE6', journal: true }
+];
+const LAYOUTS = [
+  [[120,40,340,260],[-90,600,300,220],[200,470,140,120]],
+  [[120,560,360,300],[-100,60,260,180],[260,330,160,140]],
+  [[-40,300,470,170],[230,-40,220,200],[-60,700,220,160]],
+  [[-120,250,320,320],[200,640,280,220],[280,90,130,110]],
+  [[-40,-60,470,260],[40,620,320,200],[300,380,150,160]],
+  [[-100,520,380,360],[210,40,260,220],[120,380,140,120]]
+];
+const OPACITY = [1, .85, .7];
+const seen = new Set();
+let current = null;
+
+function renderToc() {
+  $('tocRows').innerHTML = PAGES.map((p, i) =>
+    `<button class="row${seen.has(i) ? ' seen' : ''}" data-i="${i}" aria-label="${p.label}${seen.has(i) ? ', read' : ''}"><span class="num">${p.num}</span><span class="t">${p.label}</span><span class="dot" aria-hidden="true"></span></button>`).join('');
+}
+$('tocRows').addEventListener('click', (e) => { const b = e.target.closest('.row'); if (b) openPage(+b.dataset.i); });
+
+function openPage(i) {
+  current = i; seen.add(i);
+  const p = PAGES[i], page = $('page');
+  const scale = Math.min(window.innerWidth, 520) / 390;
+  page.style.backgroundColor = p.bg; page.style.color = p.ink;
+  LAYOUTS[i].forEach((l, k) => {
+    const el = $('b' + k);
+    el.style.left = l[0] * scale + 'px'; el.style.top = l[1] * scale + 'px';
+    el.style.width = l[2] * scale + 'px'; el.style.height = l[3] * scale + 'px';
+    el.style.backgroundColor = p.swash; el.style.opacity = OPACITY[k];
+  });
+  $('pNumK').textContent = p.num; $('pKicker').textContent = p.kicker;
+  const bar = $('pBar'); bar.style.background = p.ink; bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
+  const t = $('pTitle');
+  if (p.verse) { t.innerHTML = p.verse; t.style.lineHeight = '1.3'; } else { t.textContent = p.title; t.style.lineHeight = ''; }
+  t.style.fontSize = `clamp(${p.size * .75}rem, ${p.size * 4}vw, ${p.size}rem)`;
+  $('pBody').textContent = p.body || ''; $('pBody').hidden = !p.body;
+  $('pRef').textContent = p.ref || ''; $('pRef').hidden = !p.ref;
+  $('pCta').hidden = !p.journal;
+  $('pCta').style.background = p.ink; $('pCta').style.color = p.bg; $('pCta').style.borderColor = p.ink;
+  $('pNum').textContent = `Page ${p.num} of 06`;
+  $('prevBtn').style.cssText = `border:1px solid ${p.ink};background:transparent;color:${p.ink}`;
+  $('nextBtn').style.cssText = `border:1px solid ${p.ink};background:${p.ink};color:${p.bg}`;
+  page.classList.add('open');
+  renderToc();
+}
+$('contentsBtn').onclick = () => { $('page').classList.remove('open'); current = null; };
+$('nextBtn').onclick = () => openPage((current + 1) % PAGES.length);
+$('prevBtn').onclick = () => openPage((current + PAGES.length - 1) % PAGES.length);
+$('pCta').onclick = (e) => e.preventDefault();
+renderToc();
+
+/* ---------- Night prayer (the phone's built-in voice stands in for now) ---------- */
+const PRAYER = ['Lord, today was full. I gave what I had, and where I fell short, Your grace covers it.',
+  'I hand You the worries I can’t fix tonight. Watch over my child while we sleep. Quiet my mind and hold my heart.'];
+$('s3').innerHTML = PRAYER.map((t) => `<p class="nserif" style="margin:0;font-size:1.375rem;line-height:1.55">${t}</p>`).join('');
+const SCRIPT = [
+  { s: 1, t: 'Three slow breaths.', p: 1500 },
+  { s: 1, t: 'Breathe in.', p: 3000 }, { s: 1, t: 'And let it go.', p: 5000 },
+  { s: 1, t: 'Breathe in.', p: 3000 }, { s: 1, t: 'And let it go.', p: 5000 },
+  { s: 1, t: 'One more. Breathe in.', p: 3000 }, { s: 1, t: 'And let it go.', p: 4000 },
+  { s: 2, t: 'Psalm 4, verse 8. In peace I will both lay myself down and sleep, for you alone, Lord, make me live in safety.', p: 3000 },
+  ...PRAYER.map((t, i) => ({ s: 3, t, p: i === PRAYER.length - 1 ? 3000 : 1500 })),
+  { s: 4, t: 'I can rest now. God is in charge.', p: 0 }
+];
+const LABELS = ['', 'Breathe', 'Verse', 'Prayer', 'Rest'];
+let stage = 0, timer = null, ac = null, master = null, drone = null;
+function speak(text, done) {
+  if (!('speechSynthesis' in window)) { timer = setTimeout(done, text.length * 75); return; }
+  try { const u = new SpeechSynthesisUtterance(text); u.rate = .82; u.onend = done; u.onerror = done; speechSynthesis.speak(u); } catch (e) { timer = setTimeout(done, text.length * 75); }
+}
+function hush() { try { speechSynthesis.cancel(); } catch (e) {} }
+function audio() {
+  try { if (!ac) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; ac = new AC(); master = ac.createGain(); master.gain.value = .55; master.connect(ac.destination); }
+    if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; }
+}
+function strike(freq, delay, vol) {
+  const c = audio(); if (!c) return; const t = c.currentTime + delay;
+  [[1, 1], [2.76, .3], [5.4, .1]].forEach(([r, a]) => [0, 1.3].forEach((d) => {
+    const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = freq * r + d;
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol * a * .5, t + .03); g.gain.exponentialRampToValueAtTime(.0001, t + 9 / r + 2);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + 12); }));
+}
+function startDrone() {
+  const c = audio(); if (!c || drone) return; const g = c.createGain();
+  g.gain.setValueAtTime(.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(.05, c.currentTime + 6); g.connect(master);
+  drone = { g, oscs: [98, 98.7, 196.4].map((f) => { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f; o.connect(g); o.start(); return o; }) };
+}
+function stopDrone(secs) {
+  if (!drone || !ac) return; const t = ac.currentTime;
+  drone.g.gain.cancelScheduledValues(t); drone.g.gain.setValueAtTime(.05, t); drone.g.gain.exponentialRampToValueAtTime(.0001, t + secs);
+  drone.oscs.forEach((o) => o.stop(t + secs + .1)); drone = null;
+}
+function show(s) {
+  stage = s;
+  for (let i = 0; i <= 4; i++) $('s' + i).classList.toggle('on', i === s);
+  $('stepLabel').textContent = LABELS[s];
+  $('playing').classList.toggle('on', s >= 1 && s <= 3);
+  $('dim').classList.toggle('on', s === 4);
+}
+function run(i) {
+  clearTimeout(timer); if (i >= SCRIPT.length) return;
+  const it = SCRIPT[i]; if (it.s !== stage) show(it.s);
+  if (it.s === 4) { strike(196, 2.2, .32); strike(196, 5.4, .24); strike(261.6, 8.6, .2); stopDrone(12); }
+  speak(it.t, () => { timer = setTimeout(() => run(i + 1), it.p); });
+}
+function jumpTo(s) { clearTimeout(timer); hush(); const i = SCRIPT.findIndex((x) => x.s === s); run(i < 0 ? 0 : i); }
+function reset() { clearTimeout(timer); hush(); stopDrone(2); show(0); }
+$('beginBtn').onclick = (e) => { e.stopPropagation(); audio(); strike(146.8, 0, .35); startDrone(); jumpTo(1); };
+$('night').addEventListener('click', () => { if (stage >= 1 && stage <= 3) jumpTo(stage + 1); else if (stage === 4) reset(); });
+show(0);
+
+/* ---------- Preview switch ---------- */
+function view(night) {
+  $('night').style.display = night ? 'block' : 'none';
+  $('cover').style.display = night ? 'none' : 'block';
+  if (night) $('page').classList.remove('open');
+  $('swN').setAttribute('aria-pressed', night); $('swR').setAttribute('aria-pressed', !night);
+  if (!night) reset();
+}
+$('swR').onclick = () => view(false);
+$('swN').onclick = () => view(true);
+}
+</script>
