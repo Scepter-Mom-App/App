@@ -249,7 +249,6 @@ export function Recap() {
 
       {page && look ? (
         <section
-          key={page.key}
           className="rc-screen rc-page"
           role="dialog"
           aria-modal="true"
@@ -270,7 +269,7 @@ export function Recap() {
                 Contents
               </button>
             </div>
-            <div className="rc-pbar" style={{ background: look.ink }} aria-hidden="true" />
+            <div key={page.key} className="rc-pbar" style={{ background: look.ink }} aria-hidden="true" />
             {page.key === 'verse' && page.verseRef ? (
               <>
                 <h1 id="rc-title" ref={titleRef} tabIndex={-1} className="rc-title rc-title--verse" style={{ fontSize: titleSize(look.size, vp) }}>
