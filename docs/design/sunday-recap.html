@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scepter · Sunday Recap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300;1,9..144,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* ===== Scepter Sunday Recap — "the sunday issue" (editorial style) ===== */
+  :root { --cream: #F3ECE2; --ink: #2A0E18; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--cream); }
+  body { font-family: 'Inter', system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; }
+  .screen { position: fixed; inset: 0; overflow: hidden; }
+  .serif { font-family: 'Fraunces', Georgia, serif; }
+
+  /* Lava-lamp blobs: blurred, slowly morphing, drifting */
+  .blob { position: absolute; filter: blur(30px); pointer-events: none;
+    transition: left 1.6s ease, top 1.6s ease, width 1.6s ease, height 1.6s ease, opacity 1.6s ease, background-color 1.6s ease; }
+  @keyframes lavaA { 0%,100% { border-radius: 60% 40% 55% 45%/50% 60% 40% 50%; transform: translate(0,0) rotate(0) scale(1); }
+    33% { border-radius: 38% 62% 45% 55%/62% 38% 60% 40%; transform: translate(34px,-44px) rotate(24deg) scale(1.14); }
+    66% { border-radius: 55% 45% 32% 68%/40% 56% 44% 60%; transform: translate(-28px,32px) rotate(-16deg) scale(.9); } }
+  @keyframes lavaB { 0%,100% { border-radius: 45% 55% 60% 40%/55% 45% 55% 45%; transform: translate(0,0) rotate(0) scale(1); }
+    40% { border-radius: 65% 35% 40% 60%/40% 62% 38% 60%; transform: translate(-40px,26px) rotate(-22deg) scale(1.18); }
+    75% { border-radius: 40% 60% 55% 45%/60% 40% 60% 40%; transform: translate(22px,-30px) rotate(14deg) scale(.88); } }
+  .lava1 { animation: lavaA 30s ease-in-out infinite; }
+  .lava2 { animation: lavaB 38s ease-in-out infinite; }
+  .lava3 { animation: lavaA 46s ease-in-out infinite reverse; }
+
+  /* Film grain */
+  .grain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  /* Cover / contents */
+  .cover { position: relative; padding: calc(env(safe-area-inset-top) + 56px) 28px 0; max-width: 520px; margin: 0 auto; }
+  .mast { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--ink); padding-bottom: 10px; }
+  .mast .logo { font-size: 22px; letter-spacing: .14em; }
+  .label { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; }
+  .word { font-weight: 300; font-size: clamp(64px, 23vw, 92px); line-height: .9; letter-spacing: -.04em; margin-top: 34px; hyphens: manual; }
+  .dek { margin: 18px 0 0; font-style: italic; font-size: 19px; line-height: 1.35; max-width: 290px; }
+  .toc { position: relative; max-width: 520px; margin: 44px auto 0; padding: 0 28px calc(env(safe-area-inset-bottom) + 24px); }
+  .row { width: 100%; border: none; border-top: 1px solid rgba(42,14,24,.22); background: transparent; cursor: pointer;
+    display: flex; align-items: center; gap: 16px; padding: 0; min-height: 62px; text-align: left; color: var(--ink); }
+  .row .num { font-size: 12px; font-weight: 500; width: 22px; }
+  .row .t { flex: 1; font-family: 'Fraunces', Georgia, serif; font-size: 23px; letter-spacing: -.01em; }
+  .row .dot { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--ink); transition: background .4s ease; }
+  .row.seen .dot { background: var(--ink); }
+
+  /* Page (opened card) */
+  #page { display: none; transition: background-color 1.2s ease, color 1.2s ease; }
+  #page.open { display: block; animation: up .45s cubic-bezier(.2,.85,.25,1) both; }
+  @keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .pagebar { position: relative; margin: calc(env(safe-area-inset-top) + 56px) 28px 0; display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid currentColor; padding-bottom: 10px; }
+  .linkbtn { border: none; background: transparent; color: inherit; cursor: pointer; padding: 14px 0 14px 14px; margin: -14px 0; }
+  .pagebody { position: relative; padding: 40px 28px 0; max-width: 520px; }
+  .title { font-weight: 300; line-height: .95; letter-spacing: -.035em; }
+  .body { margin: 26px 0 0; font-size: 19px; line-height: 1.45; max-width: 310px; }
+  .cta { display: inline-block; margin-top: 26px; padding: 14px 26px; border-radius: 999px; text-decoration: none; font-size: 15px; font-weight: 500; }
+  .pager { position: absolute; left: 28px; right: 28px; bottom: calc(env(safe-area-inset-bottom) + 40px); display: flex; justify-content: space-between; align-items: center; }
+  .circ { width: 52px; height: 52px; border-radius: 50%; cursor: pointer; font-size: 18px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lava1, .lava2, .lava3 { animation: none; }
+    .blob { transition: none; }
+    #page.open { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Contents / cover ===== -->
+<div class="screen" id="cover">
+  <div class="blob lava1" style="left: 38%; top: 90px; width: 300px; height: 190px; background: #F2B5C0"></div>
+  <div class="blob lava2" style="left: -60px; top: 230px; width: 220px; height: 110px; background: #E9A0B0; opacity: .7"></div>
+  <div class="blob lava3" style="right: -60px; bottom: 0; width: 200px; height: 160px; background: #F2C9CF; opacity: .8"></div>
+
+  <div class="cover">
+    <div class="mast">
+      <span class="logo serif">SCEPTER</span>
+      <!-- TODO(app): issue number = weeks since she joined -->
+      <span class="label">the sunday issue · no. <span id="issueNo">48</span></span>
+    </div>
+    <!-- TODO(app): her week's word from the recap generator. &shy; lets long words break nicely. -->
+    <div class="word serif" id="coverWord">stead&shy;fast<span style="font-style: italic">.</span></div>
+    <p class="dek serif">Your week, in five short pages. Read them in any order.</p>
+  </div>
+
+  <div class="toc">
+    <div class="label" style="letter-spacing: .16em; padding-bottom: 10px">In this issue</div>
+    <div id="tocRows"></div>
+  </div>
+
+  <svg class="grain" aria-hidden="true" style="opacity: .2; mix-blend-mode: multiply"><filter id="g1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#g1)"/></svg>
+</div>
+
+<!-- ===== Opened page ===== -->
+<div class="screen" id="page" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+  <div class="blob lava1" id="b0"></div>
+  <div class="blob lava2" id="b1"></div>
+  <div class="blob lava3" id="b2"></div>
+  <svg class="grain" aria-hidden="true" style="opacity: .22; mix-blend-mode: overlay"><filter id="g2"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#g2)"/></svg>
+
+  <div class="pagebar">
+    <span class="label" id="pKicker"></span>
+    <button class="linkbtn label" id="contentsBtn">Contents</button>
+  </div>
+  <div class="pagebody">
+    <h1 class="title serif" id="pTitle" style="margin: 0"></h1>
+    <p class="body serif" id="pBody"></p>
+    <a href="#journal" class="cta" id="pCta" style="display: none">Start writing</a>
+  </div>
+  <div class="pager">
+    <button class="circ" id="prevBtn" aria-label="Previous page">←</button>
+    <span class="serif" style="font-style: italic; font-size: 15px" id="pNum"></span>
+    <button class="circ" id="nextBtn" aria-label="Next page">→</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   DATA — sample copy. In the app, the first five pages come from
+   the weekly recap generator (her themes, prayers, a win, a verse).
+   Page 06 is fixed and opens the journal.
+   Colors + blob layouts are the design: keep them as-is.
+   ============================================================ */
+const PAGES = [
+  { num: '01', label: 'Your week in a word', kicker: 'in a word', title: 'Steadfast.', size: 64,
+    body: 'You kept showing up, on tired mornings and on hard nights. That is what faithfulness looks like.',
+    bg: '#4A1528', swash: '#C9637E', ink: '#F7EEE6' },
+  { num: '02', label: 'What you carried', kicker: 'carried', title: 'Provision, rest & patience.', size: 56,
+    body: 'These came up most in your prayers and journal. You brought them to God instead of holding them alone.',
+    bg: '#F2C9CF', swash: '#E58A9C', ink: '#2A0E18' },
+  { num: '03', label: 'Your prayers', kicker: 'prayers', title: 'Six prayers. Three quiet nights.', size: 56,
+    body: 'Each one heard. The one you came back to most: “Lord, give me patience for the small moments.”',
+    bg: '#A9B79A', swash: '#E08A5B', ink: '#1F1F17' },
+  { num: '04', label: 'A win worth celebrating', kicker: 'the win', title: 'You asked for help.', size: 64,
+    body: 'On Thursday you let a friend take something off your plate. That is strength, not weakness.',
+    bg: '#F2DFA6', swash: '#E8796B', ink: '#2A1410' },
+  { num: '05', label: 'A verse for the week', kicker: 'the verse', title: '“Those who wait for the Lord will renew their strength.”', size: 42,
+    body: 'Isaiah 40:31', bg: '#C7BEE0', swash: '#8E5A96', ink: '#1E1030' },
+  { num: '06', label: 'Write back', kicker: 'your journal', title: 'What will you carry into this week?', size: 50,
+    body: 'A sentence is enough. You can come back to it anytime.', bg: '#1E1018', swash: '#9C3D5C', ink: '#F7EEE6', journal: true }
+];
+
+/* Blob layout per page: [left, top, width, height] in px on a 390-wide phone.
+   They glide between pages (CSS transition) and morph slowly (CSS keyframes). */
+const LAYOUTS = [
+  [[120, 40, 340, 260], [-90, 600, 300, 220], [200, 470, 140, 120]],
+  [[120, 560, 360, 300], [-100, 60, 260, 180], [260, 330, 160, 140]],
+  [[-40, 300, 470, 170], [230, -40, 220, 200], [-60, 700, 220, 160]],
+  [[-120, 250, 320, 320], [200, 640, 280, 220], [280, 90, 130, 110]],
+  [[-40, -60, 470, 260], [40, 620, 320, 200], [300, 380, 150, 160]],
+  [[-100, 520, 380, 360], [210, 40, 260, 220], [120, 380, 140, 120]]
+];
+const OPACITY = [1, .85, .7];
+
+const seen = new Set();   // TODO(app): persist which pages she opened this week
+let current = null;
+
+const $ = (id) => document.getElementById(id);
+
+function renderToc() {
+  $('tocRows').innerHTML = '';
+  PAGES.forEach((p, i) => {
+    const b = document.createElement('button');
+    b.className = 'row' + (seen.has(i) ? ' seen' : '');
+    b.innerHTML = `<span class="num">${p.num}</span><span class="t">${p.label}</span><span class="dot" aria-hidden="true"></span>`;
+    b.setAttribute('aria-label', `${p.label}${seen.has(i) ? ', read' : ''}`);
+    b.onclick = () => openPage(i);
+    $('tocRows').appendChild(b);
+  });
+}
+
+function openPage(i) {
+  current = i; seen.add(i);
+  const p = PAGES[i], page = $('page');
+  const scale = Math.min(window.innerWidth, 520) / 390;   // keep blob layout proportional on bigger screens
+  page.style.backgroundColor = p.bg;
+  page.style.color = p.ink;
+  LAYOUTS[i].forEach((l, k) => {
+    const el = $('b' + k);
+    el.style.left = l[0] * scale + 'px'; el.style.top = l[1] * scale + 'px';
+    el.style.width = l[2] * scale + 'px'; el.style.height = l[3] * scale + 'px';
+    el.style.backgroundColor = p.swash; el.style.opacity = OPACITY[k];
+  });
+  $('pKicker').textContent = `${p.num} · ${p.kicker}`;
+  $('pTitle').textContent = p.title;
+  $('pTitle').style.fontSize = p.size + 'px';
+  $('pBody').textContent = p.body;
+  $('pNum').textContent = `page ${p.num}`;
+  const cta = $('pCta');
+  cta.style.display = p.journal ? 'inline-block' : 'none';
+  cta.style.background = p.ink; cta.style.color = p.bg;
+  $('prevBtn').style.cssText = `border: 1px solid ${p.ink}; background: transparent; color: ${p.ink}`;
+  $('nextBtn').style.cssText = `border: none; background: ${p.ink}; color: ${p.bg}`;
+  if (!page.classList.contains('open')) page.classList.add('open');
+  renderToc();
+}
+
+function closePage() { $('page').classList.remove('open'); current = null; }
+
+$('contentsBtn').onclick = closePage;
+$('nextBtn').onclick = () => openPage((current + 1) % PAGES.length);
+$('prevBtn').onclick = () => openPage((current + PAGES.length - 1) % PAGES.length);
+// TODO(app): "Start writing" should route to the journal with the page-06 prompt prefilled.
+
+renderToc();
+</script>
+</body>
+</html>
