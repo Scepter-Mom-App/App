@@ -15,6 +15,7 @@ import { JournalWrite } from './pages/journal/JournalWrite';
 import { PrayerRequests } from './pages/journal/PrayerRequests';
 import { Words } from './pages/journal/Words';
 import { Consent } from './pages/Consent';
+import { Recap } from './pages/recap/Recap';
 
 export function App() {
   return (
@@ -30,6 +31,7 @@ export function App() {
         <Route path="/journal/e/:id" element={<EntryPage />} />
         {/* Old links by date (one entry a day): there can now be several, so open the journal. */}
         <Route path="/journal/:date" element={<Navigate to="/journal" replace />} />
+        <Route path="/recap/:week" element={<Recap />} />
         <Route path="/membership" element={<Membership />} />
         <Route path="/prayers" element={<SavedPrayers />} />
         <Route path="/support" element={<CrisisSupport />} />

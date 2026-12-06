@@ -8,6 +8,9 @@ import { useJournalDay } from '../../lib/journalDay';
 import { fetchMembership, isMember } from '../../lib/membership';
 import { hasConsent } from '../../lib/profile';
 import { ConsentInvite } from '../Consent';
+import { RecapCard } from '../recap/RecapCard';
+import { listRecaps, type StoredRecap } from '../../lib/recap';
+import { weekLabel } from '../../../supabase/functions/_shared/recap.ts';
 
 const MODE_LABEL: Record<string, string> = { today: 'Today', story: 'My story', free: 'Free write' };
 
@@ -20,6 +23,7 @@ export function Journal() {
   const [past, setPast] = useState<Entry[]>([]);
   const [loadError, setLoadError] = useState(false);
   const [member, setMember] = useState<boolean | null>(null);
+  const [lookBacks, setLookBacks] = useState<StoredRecap[]>([]);
 
   useEffect(() => {
     if (!client || !session) return;
@@ -31,6 +35,9 @@ export function Journal() {
       })
       .catch(() => setLoadError(true))
       .finally(() => setLoaded(true));
+    listRecaps(client, uid)
+      .then(setLookBacks)
+      .catch(() => {});
   }, [client, session]);
 
   if (!client || (ready && !session)) return <Navigate to="/" replace />;
@@ -60,6 +67,7 @@ export function Journal() {
 
   return (
     <div className="journal stack">
+      <RecapCard from="/journal" />
       <p className="marker">
         <i>Journal</i>
         <span>{longDate(date)}</span>
@@ -142,6 +150,24 @@ export function Journal() {
           </ul>
         )}
       </section>
+
+      {lookBacks.length ? (
+        <section className="section" aria-labelledby="look-backs">
+          <h2 id="look-backs" className="choice-group__title">
+            Look-backs
+          </h2>
+          <ul className="entry-list">
+            {lookBacks.map((r) => (
+              <li key={r.week_start}>
+                <Link to={`/recap/${r.week_start}`} state={{ from: '/journal' }} className="entry-list__item">
+                  <span className="entry-list__date">Your week with God · {weekLabel(r.week_start)}</span>
+                  <span className="entry-list__preview">{r.word}.</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

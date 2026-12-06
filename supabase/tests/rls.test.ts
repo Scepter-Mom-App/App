@@ -656,3 +656,86 @@ run('the journal in four movements: several entries a day, words and prayer requ
     expect((await client.query('select entry_id from public.prayer_requests')).rows).toEqual([{ entry_id: null }]);
   });
 });
+
+run('“Your week with God”: weekly look-backs', () => {
+  const client = new pg.Client({ connectionString: DATABASE_URL });
+  const recap = (uid: string, week = '2026-11-30', word = 'Rest') =>
+    client.query(
+      `insert into public.weekly_recaps (user_id, week_start, word, blessing, themes_title, themes_body, verse_ref, verse_category, source)
+       values ($1, $2, $3, 'You brought your days to God. He was with you.', 'Exhaustion.', 'You brought these to God.', 'Isaiah 40:31', 'exhaustion', 'ai')`,
+      [uid, week, word],
+    );
+
+  beforeAll(async () => {
+    await client.connect();
+  });
+  afterAll(async () => {
+    await client.end();
+  });
+  beforeEach(async () => {
+    await resetDatabase(client);
+    await createUser(client, A, 'a@example.com');
+    await createUser(client, B, 'b@example.com');
+  });
+
+  it('the server writes a week once and reads earlier verses; it cannot change or delete them', async () => {
+    await asServer(client, async () => {
+      await recap(A);
+      expect((await client.query('select verse_ref from public.weekly_recaps where user_id = $1', [A])).rows).toEqual([{ verse_ref: 'Isaiah 40:31' }]);
+      await expect(client.query("update public.weekly_recaps set word = 'x'")).rejects.toThrow(/permission denied/);
+    });
+    await expect(asServer(client, () => client.query('delete from public.weekly_recaps'))).rejects.toThrow(/permission denied/);
+    await recap(A);
+    await expect(recap(A)).rejects.toThrow(/duplicate key/);
+  });
+
+  it('only a Monday starts a week', async () => {
+    await expect(recap(A, '2026-12-01')).rejects.toThrow(/check constraint/);
+  });
+
+  it('she reads only her own, marks pages seen, can delete; she cannot write or rewrite one', async () => {
+    await recap(A);
+    await recap(B, '2026-11-30', 'Held');
+    await asUser(client, A, async () => {
+      expect((await client.query('select word from public.weekly_recaps')).rows).toEqual([{ word: 'Rest' }]);
+      const r = await client.query("update public.weekly_recaps set seen_pages = '{word,verse}' returning seen_pages");
+      expect(r.rows).toEqual([{ seen_pages: ['word', 'verse'] }]);
+      expect((await client.query('delete from public.weekly_recaps')).rowCount).toBe(1);
+    });
+    await asUser(client, A, async () => {
+      await expect(client.query("update public.weekly_recaps set word = 'Rich'")).rejects.toThrow(/permission denied/);
+    });
+    await asUser(client, A, async () => {
+      await expect(recap(A, '2026-12-07')).rejects.toThrow(/permission denied/);
+    });
+    await asUser(client, A, async () => {
+      // B's week can't be seen, marked or removed.
+      expect((await client.query("update public.weekly_recaps set seen_pages = '{word}' where word = 'Held'")).rowCount).toBe(0);
+      expect((await client.query("delete from public.weekly_recaps where word = 'Held'")).rowCount).toBe(0);
+    });
+    await asUser(client, null, async () => {
+      await expect(client.query('select * from public.weekly_recaps')).rejects.toThrow(/permission denied/);
+    });
+  });
+
+  it('recap_journal_week(): the server sees dates and categories of unlocked entries only, never text', async () => {
+    await client.query(
+      `insert into public.journal_entries (user_id, entry_date, body, categories, locked) values
+         ($1, '2026-12-01', 'open entry', '{money}', false),
+         ($1, '2026-12-02', 'LOCKED secret', '{fear}', true),
+         ($1, '2026-12-08', 'next week', '{rest}', false),
+         ($2, '2026-12-01', 'B entry', '{kids}', false)`,
+      [A, B],
+    );
+    const rows = await asServer(client, async () => (await client.query("select * from public.recap_journal_week($1, '2026-11-30')", [A])).rows);
+    expect(rows).toEqual([{ entry_date: expect.anything(), categories: ['money'] }]);
+    expect(Object.keys(rows[0])).toEqual(['entry_date', 'categories']);
+    // She (or anyone signed in) can't call it; the server still can't read journal_entries itself.
+    await expect(asUser(client, A, () => client.query("select * from public.recap_journal_week($1, '2026-11-30')", [A]))).rejects.toThrow(/permission denied/);
+    await expect(asServer(client, () => client.query('select * from public.journal_entries'))).rejects.toThrow(/permission denied/);
+  });
+
+  it('AI usage can record the recap', async () => {
+    await asServer(client, () => client.query("insert into public.ai_calls (user_id, kind) values ($1, 'recap')", [A]));
+  });
+});

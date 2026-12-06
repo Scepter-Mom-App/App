@@ -14,6 +14,10 @@ import {
   JOURNAL_PROMPTS_SCHEMA,
   JOURNAL_PROMPTS_SYSTEM,
   PROMPT_CHECK_SYSTEM,
+  RECAP_CHECK_SYSTEM,
+  RECAP_SCHEMA,
+  RECAP_SYSTEM,
+  recapUserMessage,
   journalPromptsUserMessage,
   SAFETY_SYSTEM,
   THEMES_SCHEMA,
@@ -26,6 +30,7 @@ import {
 import type { Draft } from './validate.ts';
 import type { Level } from './safety.ts';
 import type { JournalPromptsAi, PromptTriple } from './journalPromptsRequest.ts';
+import type { RecapAiDeps, RecapDraft } from './recapRequest.ts';
 
 export type Models = { prayer: string; check: string };
 
@@ -45,7 +50,7 @@ function parseJson<T>(text: string, what: string): T {
   }
 }
 
-export type Ai = AiDeps & JournalPromptsAi & {
+export type Ai = AiDeps & JournalPromptsAi & RecapAiDeps & {
   /** The safety-only check (safety.ts): chooses Level 0, 1 or 2. Throws if it can't answer. */
   safety: (text: string) => Promise<Level>;
   themes: (entries: string[]) => Promise<string[]>;
@@ -122,6 +127,31 @@ export function makeAi(client: Anthropic, models: Models): Ai {
       });
       if (res.stop_reason !== 'end_turn') return { pass: false, problems: [`review stopped: ${res.stop_reason}`] };
       const out = parseJson<Review>(textOf(res.content), 'prompt review');
+      return { pass: out.pass === true, problems: Array.isArray(out.problems) ? out.problems : [] };
+    },
+
+    async recap(input): Promise<RecapDraft> {
+      const res = await client.messages.create({
+        model: models.prayer,
+        max_tokens: 1500,
+        system: RECAP_SYSTEM,
+        messages: [{ role: 'user', content: recapUserMessage(input) }],
+        output_config: { effort: 'low', format: { type: 'json_schema', schema: RECAP_SCHEMA } },
+      });
+      if (res.stop_reason !== 'end_turn') throw new Error(`recap stopped: ${res.stop_reason}`);
+      return parseJson<RecapDraft>(textOf(res.content), 'recap');
+    },
+
+    async reviewRecap(d): Promise<Review> {
+      const res = await client.messages.create({
+        model: models.check,
+        max_tokens: 1000,
+        system: RECAP_CHECK_SYSTEM,
+        messages: [{ role: 'user', content: `word: ${d.word}\nblessing: ${d.blessing}\nthemes_title: ${d.themes_title}\nthemes_body: ${d.themes_body}\nwin_title: ${d.win_title}\nwin_body: ${d.win_body}` }],
+        output_config: { effort: 'low', format: { type: 'json_schema', schema: CHECK_SCHEMA } },
+      });
+      if (res.stop_reason !== 'end_turn') return { pass: false, problems: [`review stopped: ${res.stop_reason}`] };
+      const out = parseJson<Review>(textOf(res.content), 'recap review');
       return { pass: out.pass === true, problems: Array.isArray(out.problems) ? out.problems : [] };
     },
 

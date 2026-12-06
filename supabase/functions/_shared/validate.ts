@@ -12,7 +12,7 @@ const BOOK_NAMES = [...new Set(BOOKS.flatMap((b) => [b.name, b.display ?? b.name
 // A book name followed by a chapter number ("Psalm 23", "John 3:16"). Case-sensitive: book names are capitalized.
 const REF_RE = new RegExp(`\\b(${BOOK_NAMES.join('|')})\\s+\\d+(?::\\d+(?:-\\d+)?)?`, 'g');
 
-const BANNED: RegExp[] = [
+export const BANNED: RegExp[] = [
   /\b(make|making) (me|you|us) (rich|wealthy)\b/i,
   /\bfinancial (breakthrough|blessing|increase|harvest)\b/i,
   /\b(sow|plant) a seed\b/i,

@@ -54,6 +54,14 @@ function query<T>(rows: T[], range?: (from: number, to: number) => void) {
       out = out.filter((r) => r[col] != null);
       return q;
     },
+    gte(col: string, val: string) {
+      out = out.filter((r) => String(r[col] ?? '') >= val);
+      return q;
+    },
+    lte(col: string, val: string) {
+      out = out.filter((r) => String(r[col] ?? '') <= val);
+      return q;
+    },
     order(col: string, o?: { ascending?: boolean }) {
       sorts.push({ col, asc: o?.ascending ?? true });
       return q;
@@ -138,6 +146,10 @@ export function fakeSupabase(
     safetyResult?: 0 | 1 | 2 | Error;
     /** Founding places left (default 500). */
     foundingSpotsLeft?: number;
+    /** Her stored weekly look-backs. */
+    recaps?: Record<string, unknown>[];
+    /** What the weekly-recap function returns (default: { recap: null, reason: 'quiet' }), or an Error. */
+    recapResult?: unknown;
   } = {},
 ) {
   const prayers: PrayerRowFake[] = opts.prayers ? [...opts.prayers] : [];
@@ -192,7 +204,9 @@ export function fakeSupabase(
             : { level: opts.safetyResult ?? 0 }
           : name === 'journal-prompts'
             ? (opts.journalPromptsResult ?? new Error('unavailable'))
-            : opts.invokeResult;
+            : name === 'weekly-recap'
+              ? (opts.recapResult ?? { recap: null, reason: 'quiet' })
+              : opts.invokeResult;
     if (result instanceof Error) return { data: null, error: result };
     return { data: result ?? null, error: null };
   });
@@ -216,7 +230,9 @@ export function fakeSupabase(
               ? requestsTable
               : table === 'subscriptions'
                 ? subscriptionsTable
-                : profilesTable,
+                : table === 'weekly_recaps'
+                  ? recapsTable
+                  : profilesTable,
     ),
     functions: { invoke },
     rpc: vi.fn(async (fn: string) => (fn === 'founding_spots_left' ? { data: opts.foundingSpotsLeft ?? 500, error: null } : { data: null, error: { message: 'unknown' } })),
@@ -241,19 +257,26 @@ export function fakeSupabase(
     select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: opts.subscription ?? null, error: null }) }) }),
   };
   const prayersTable = {
-    select: () => ({
-      eq: () => ({
-        // select('id', { count: 'exact', head: true }).eq('user_id', id) is awaited directly
-        then: (resolve: (v: { count: number; error: null }) => void) => resolve({ count: prayers.length, error: null }),
-        eq: (col: string, val: unknown) => ({
-          maybeSingle: async () => ({ data: prayers.find((p) => (p as Record<string, unknown>)[col] === val) ?? null, error: null }),
-          order: async () => ({ data: prayers.filter((p) => (p as Record<string, unknown>)[col] === val), error: null }),
-        }),
-        not: () => ({ order: async () => ({ data: prayers.filter((p) => (p as Record<string, unknown>).answered_at), error: null }) }),
-      }),
-    }),
+    select: (_cols?: string, o?: { count?: string }) =>
+      o?.count
+        ? // select('id', { count: 'exact', head: true }).eq('user_id', id) is awaited directly
+          { eq: () => ({ then: (resolve: (v: { count: number; error: null }) => void) => resolve({ count: prayers.length, error: null }) }) }
+        : query(prayers),
     update: prayerUpdate,
   };
+
+  // weekly_recaps: select(...).eq().eq().maybeSingle() / .order(); update({ seen_pages }).eq(user).eq(week)
+  const recaps: Record<string, unknown>[] = opts.recaps ? [...opts.recaps] : [];
+  const recapUpdate = vi.fn((patch: Record<string, unknown>) => ({
+    eq: () => ({
+      eq: async (_c: string, week: string) => {
+        const i = recaps.findIndex((r) => r.week_start === week);
+        if (i >= 0) recaps[i] = { ...recaps[i], ...patch };
+        return { error: null };
+      },
+    }),
+  }));
+  const recapsTable = { select: () => query(recaps), update: recapUpdate };
 
   // journal_entries: the chains used by src/lib/journal.ts and journalExport.ts
   let seq = 0;
@@ -293,6 +316,8 @@ export function fakeSupabase(
     invoke,
     prayerUpdate,
     prayers,
+    recaps,
+    recapUpdate,
     getProfile: () => profile,
   };
 }

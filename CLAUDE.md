@@ -197,10 +197,22 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   (honest paywall), Settings membership section. Journal rule (Barbara): non-member = locked; trial/member
   = full; ended = read + delete only, enforced by RLS via `has_membership()`. Founding closes after 500
   (`founding_spots_left()`, `FOUNDING_LIMIT`).
+- Weekly look-back "Your week with God" (Barbara, 2026-12-06): migration `20261211000000_weekly_recaps.sql`
+  (`weekly_recaps`: AI parts only, one row per Monday week; she reads/deletes/marks `seen_pages`; service_role
+  select+insert; `recap_journal_week()` gives the server dates + categories of UNLOCKED entries only, never text).
+  `_shared/recap.ts` (pages + skipping, cover line, word/theme/fallback lines, `recapProblems` no counts/missed/"I"),
+  `_shared/recapRequest.ts` + function `weekly-recap/` (members write; stored week returned forever; themes via
+  `personalization_journal` only with personalization on, else categories; review + 1 retry, else fallbacks).
+  App: `src/lib/recap.ts` (own rows via RLS: highlighted word, saved prayer, answered, open requests; locked left
+  out), `src/pages/recap/Recap.tsx` at `/recap/:week` (+ `src/styles/recap.css`, phone + iPad), `RecapCard`
+  (Sun–Tue, top of Today and Journal), "Look-backs" in the journal. Write back → `/journal/new/free` with the prompt.
 - Running head: Journal and Settings links once onboarded.
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
+
+- 2026-12-06 — "Your week with God" built (brand look, magazine, skipped empty pages, no counts, iPad layout,
+  Sunday card, Look-backs). On branch only; waiting for Barbara's look and OK to publish.
 
 - 2026-12-02 — Safety check built (SAFETY AND LEGAL 1 + CRISIS CALIBRATION): three levels, every entry checked
   (locked or not), "I'm safe, take me back", Level 1 quiet line, anonymous Level 2 count, "Written with AI,

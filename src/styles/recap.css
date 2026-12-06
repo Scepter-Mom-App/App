@@ -1,0 +1,611 @@
+/*
+  "Your week with God" (Barbara, 2026-12-06): the approved design handoff, set in the Scepter brand.
+  EB Garamond + Schibsted Grotesk, wordmark, Tyrian bar, thin rules, square buttons over the handoff's
+  colour fields and slow-moving colour. Phone: one column. iPad (768px and up): contents in two columns
+  in landscape (900px+), one centred column in portrait; pages in a centred 640px column with larger type;
+  blobs stretched to the whole screen. Split View narrower than 768px uses the phone layout and scrolls.
+  All rc- classes are scoped to this screen.
+*/
+.recap {
+  --rc-m: max(22px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  color: var(--ink);
+  font-family: var(--sans);
+}
+.recap [hidden] {
+  display: none !important;
+}
+.recap *,
+.recap *::before,
+.recap *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.recap :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.recap :focus:not(:focus-visible) {
+  outline: none;
+}
+.rc-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+}
+.rc-cover {
+  background: var(--paper);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.rc-tyrian {
+  color: var(--tyrian);
+}
+.rc-grey {
+  color: var(--grey);
+}
+
+/* Moving colour */
+.rc-blob {
+  position: absolute;
+  filter: blur(30px);
+  pointer-events: none;
+}
+.rc-cb0 {
+  left: 38%;
+  top: 90px;
+  width: 300px;
+  height: 190px;
+  background: #f2b5c0;
+}
+.rc-cb1 {
+  left: -60px;
+  top: 230px;
+  width: 220px;
+  height: 110px;
+  background: #e9a0b0;
+  opacity: 0.7;
+}
+.rc-cb2 {
+  right: -60px;
+  bottom: 0;
+  width: 200px;
+  height: 160px;
+  background: #f2c9cf;
+  opacity: 0.8;
+}
+@keyframes rc-lavaA {
+  0%,
+  100% {
+    border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%;
+    transform: translate(0, 0) rotate(0) scale(1);
+  }
+  33% {
+    border-radius: 38% 62% 45% 55% / 62% 38% 60% 40%;
+    transform: translate(34px, -44px) rotate(24deg) scale(1.14);
+  }
+  66% {
+    border-radius: 55% 45% 32% 68% / 40% 56% 44% 60%;
+    transform: translate(-28px, 32px) rotate(-16deg) scale(0.9);
+  }
+}
+@keyframes rc-lavaB {
+  0%,
+  100% {
+    border-radius: 45% 55% 60% 40% / 55% 45% 55% 45%;
+    transform: translate(0, 0) rotate(0) scale(1);
+  }
+  40% {
+    border-radius: 65% 35% 40% 60% / 40% 62% 38% 60%;
+    transform: translate(-40px, 26px) rotate(-22deg) scale(1.18);
+  }
+  75% {
+    border-radius: 40% 60% 55% 45% / 60% 40% 60% 40%;
+    transform: translate(22px, -30px) rotate(14deg) scale(0.88);
+  }
+}
+.rc-lava1 {
+  animation: rc-lavaA 30s ease-in-out infinite;
+}
+.rc-lava2 {
+  animation: rc-lavaB 38s ease-in-out infinite;
+}
+.rc-lava3 {
+  animation: rc-lavaA 46s ease-in-out infinite reverse;
+}
+.rc-grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Contents */
+.rc-cgrid {
+  position: relative;
+  z-index: 1;
+}
+.rc-wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 44px) var(--rc-m) 0;
+}
+.rc-mast {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 12px;
+}
+.rc-wordmark {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.rc-wordmark b {
+  font-weight: 400;
+  color: var(--tyrian);
+}
+.rc-marker {
+  font-size: 0.8125rem;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0;
+}
+.rc-marker i {
+  font-style: normal;
+  font-weight: 700;
+}
+.rc-bar {
+  height: 6px;
+  background: var(--tyrian);
+  transform-origin: left;
+  animation: rc-draw 1.4s cubic-bezier(0.6, 0, 0.2, 1) 0.2s both;
+}
+@keyframes rc-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.rc-word {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(3.75rem, 20vw, 5.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  margin: 30px 0 22px;
+  overflow-wrap: anywhere;
+}
+.rc-word--sm {
+  font-size: clamp(2.75rem, 13vw, 4rem);
+}
+.rc-dek {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  margin: 20px 0 0;
+  max-width: 18em;
+}
+.rc-toc {
+  position: relative;
+  z-index: 1;
+  max-width: 520px;
+  margin: 34px auto 0;
+  padding: 0 var(--rc-m) calc(env(safe-area-inset-bottom, 0px) + 24px);
+}
+.rc-toc__head {
+  margin-bottom: 10px;
+}
+.rc-row {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0;
+  min-height: 58px;
+  text-align: left;
+  color: var(--ink);
+  font: inherit;
+}
+.rc-row:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.rc-row__num {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--tyrian);
+  width: 22px;
+}
+.rc-row__t {
+  flex: 1;
+  font-family: var(--serif);
+  font-size: 1.375rem;
+}
+.rc-row__dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  transition: background 0.4s ease;
+}
+.rc-row--seen .rc-row__dot {
+  background: var(--tyrian);
+  border-color: var(--tyrian);
+}
+.rc-support {
+  margin: 18px 0 0;
+  font-family: var(--serif);
+  font-size: 1.125rem;
+}
+.rc-support a,
+.rc-close {
+  color: var(--tyrian);
+  text-underline-offset: 4px;
+}
+.rc-close {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap, 48px);
+  margin-top: 18px;
+  font-size: 0.9375rem;
+}
+.rc-cover__line {
+  margin-top: 28px;
+}
+.recap .crisis-line {
+  margin: 0;
+  color: inherit;
+}
+.recap .crisis-line a {
+  color: inherit;
+}
+
+/* One page */
+.rc-page {
+  animation: rc-up 0.45s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+@keyframes rc-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.rc-pagebar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 12px;
+}
+.rc-linkbtn {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 14px 0 14px 14px;
+  margin: -14px 0;
+  font: inherit;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.rc-pbar {
+  height: 6px;
+  width: 64px;
+  margin-top: 28px;
+  transform-origin: left;
+  animation: rc-draw 1.4s cubic-bezier(0.6, 0, 0.2, 1) 0.1s both;
+}
+.rc-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+  margin: 22px 0 0;
+  overflow-wrap: anywhere;
+}
+.rc-title--verse {
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+.rc-body {
+  font-family: var(--serif);
+  margin: 22px 0 0;
+  font-size: 1.3125rem;
+  line-height: 1.45;
+  max-width: 20em;
+}
+.rc-plist {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  max-width: 20em;
+  font-family: var(--serif);
+  font-size: 1.3125rem;
+  line-height: 1.4;
+}
+.rc-plist li {
+  border-top: 1px solid;
+  padding: 12px 0;
+}
+.rc-plist li:last-child {
+  border-bottom: 1px solid;
+}
+.rc-psec {
+  margin-top: 34px;
+  max-width: 20em;
+}
+.rc-psec__head {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+}
+.rc-plist--sm {
+  margin-top: 8px;
+  font-size: 1.125rem;
+}
+.rc-ref {
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
+  margin: 10px 0 0;
+  opacity: 0.85;
+}
+.rc-ai {
+  margin: 22px 0 0;
+  font-size: 0.8125rem;
+  opacity: 0.85;
+}
+.rc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 14px 26px;
+  border: 1px solid currentColor;
+  border-radius: 0;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  margin-top: 28px;
+}
+.rc-btn--ink {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+  margin-top: 0;
+}
+.rc-page {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.rc-page .rc-wrap {
+  width: 100%;
+}
+/* The pager sits at the foot of the screen, or below a long page (which then scrolls). */
+.rc-pager {
+  position: relative;
+  z-index: 1;
+  width: calc(100% - 2 * var(--rc-m));
+  max-width: 476px;
+  margin: auto auto 0;
+  padding-top: 32px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.rc-sq {
+  width: 52px;
+  height: 52px;
+  border-radius: 0;
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.125rem;
+}
+.rc-page__line {
+  position: relative;
+  z-index: 1;
+  width: calc(100% - 2 * var(--rc-m));
+  max-width: 476px;
+  margin: 0 auto;
+  padding: 22px 0 calc(env(safe-area-inset-bottom, 0px) + 18px);
+  font-size: 0.8125rem;
+}
+
+/* ===== iPad and up (the phone layout above is unchanged) ===== */
+@media (min-width: 768px) {
+  .recap {
+    --rc-m: max(48px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    --rc-col: 640px;
+  }
+  .rc-marker {
+    font-size: 0.9375rem;
+  }
+  .rc-wordmark {
+    font-size: 1.875rem;
+  }
+  .rc-cb0 {
+    left: 44%;
+    top: 6vh;
+    width: 50vw;
+    height: 30vh;
+  }
+  .rc-cb1 {
+    left: -8vw;
+    top: 36vh;
+    width: 38vw;
+    height: 20vh;
+  }
+  .rc-cb2 {
+    right: -8vw;
+    bottom: 0;
+    width: 40vw;
+    height: 28vh;
+  }
+  .rc-cgrid {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: calc(env(safe-area-inset-top, 0px) + 56px) 0 calc(env(safe-area-inset-bottom, 0px) + 40px);
+  }
+  .rc-cgrid .rc-wrap {
+    max-width: calc(var(--rc-col) + 2 * var(--rc-m));
+    padding-top: 0;
+    width: 100%;
+  }
+  .rc-cgrid .rc-toc {
+    max-width: calc(var(--rc-col) + 2 * var(--rc-m));
+    margin-top: 56px;
+    width: 100%;
+  }
+  .rc-word {
+    font-size: clamp(5rem, min(15vw, 11vh), 9rem);
+    margin: 40px 0 28px;
+  }
+  .rc-dek {
+    font-size: 1.625rem;
+    margin-top: 26px;
+  }
+  .rc-row {
+    min-height: 76px;
+    gap: 22px;
+  }
+  .rc-row__num {
+    font-size: 0.9375rem;
+    width: 28px;
+  }
+  .rc-row__t {
+    font-size: 1.875rem;
+  }
+  .rc-row__dot {
+    width: 14px;
+    height: 14px;
+  }
+  .rc-page .rc-wrap {
+    max-width: calc(var(--rc-col) + 2 * var(--rc-m));
+    padding-top: calc(env(safe-area-inset-top, 0px) + 56px);
+  }
+  .rc-linkbtn {
+    font-size: 1.0625rem;
+  }
+  .rc-pbar {
+    width: 96px;
+    height: 7px;
+    margin-top: 40px;
+  }
+  .rc-title {
+    margin-top: 30px;
+  }
+  .rc-body,
+  .rc-plist {
+    font-size: 1.75rem;
+    margin-top: 30px;
+    max-width: 22em;
+  }
+  .rc-plist li {
+    padding: 16px 0;
+  }
+  .rc-psec {
+    margin-top: 44px;
+    max-width: 22em;
+  }
+  .rc-psec__head {
+    font-size: 1rem;
+  }
+  .rc-plist--sm {
+    font-size: 1.5rem;
+    margin-top: 10px;
+  }
+  .rc-ref,
+  .rc-ai {
+    font-size: 1rem;
+    margin-top: 14px;
+  }
+  .rc-btn {
+    min-height: 60px;
+    padding: 18px 34px;
+    font-size: 1.125rem;
+    margin-top: 40px;
+  }
+  .rc-btn--ink {
+    margin-top: 0;
+  }
+  .rc-pager {
+    max-width: var(--rc-col);
+    padding-top: 48px;
+  }
+  .rc-sq {
+    width: 64px;
+    height: 64px;
+    font-size: 1.375rem;
+  }
+  .rc-page__line {
+    max-width: var(--rc-col);
+    padding: 28px 0 calc(env(safe-area-inset-bottom, 0px) + 32px);
+    font-size: 0.9375rem;
+  }
+}
+/* iPad landscape (full screen or a wide Split View): cover left, contents right */
+@media (min-width: 900px) and (orientation: landscape) {
+  .rc-cgrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 6vw;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding-left: var(--rc-m);
+    padding-right: var(--rc-m);
+  }
+  .rc-cgrid .rc-wrap,
+  .rc-cgrid .rc-toc {
+    max-width: none;
+    margin: 0;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .rc-word {
+    font-size: clamp(5rem, min(10vw, 15vh), 9.5rem);
+  }
+  .rc-row {
+    min-height: 68px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc-lava1,
+  .rc-lava2,
+  .rc-lava3,
+  .rc-bar,
+  .rc-pbar,
+  .rc-page {
+    animation: none;
+  }
+}
+/* On the coloured pages the footer line takes the page's ink (Tyrian would be too faint on dark colours). */
+.rc-page .crisis-line,
+.rc-page .crisis-line b,
+.rc-page .crisis-line a,
+.rc-page .crisis-line__sep {
+  color: inherit;
+}

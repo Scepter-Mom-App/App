@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { Button, Choice, Scripture, TextField } from '../../components';
 import { VerseWords, phraseOf, type WordRange } from '../../components/VerseWords';
 import { useAuth } from '../../auth/AuthProvider';
@@ -32,6 +32,8 @@ export function JournalWrite() {
   const mode: Mode = rawMode === 'story' || rawMode === 'free' ? rawMode : 'today';
   const { client, ready, session, profile } = useAuth();
   const navigate = useNavigate();
+  // "Write back" from her Sunday look-back opens Free write with that question.
+  const freePrompt = (useLocation().state as { prompt?: string } | null)?.prompt ?? 'Write freely.';
   const date = useMemo(() => localDate(), []);
   const day = useJournalDay(client, session?.user.id, date, profile?.heart_categories);
   const [prompts, setPrompts] = useState<(EntryPrompts & { source: 'ai' | 'library' }) | null>(null);
@@ -116,7 +118,7 @@ export function JournalWrite() {
         <Scripture text={day.verseText} reference={day.verseRef} />
         <EntryEditor
           date={date}
-          prompt="Write freely."
+          prompt={freePrompt}
           verseRef={day.verseRef}
           entry={null}
           categories={day.categories}

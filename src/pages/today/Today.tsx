@@ -11,6 +11,7 @@ import { fetchMembership, freeLeft, isMember, type Membership } from '../../lib/
 import type { ReturnState, SupportState } from '../../lib/safety';
 import { hasConsent } from '../../lib/profile';
 import { ConsentInvite } from '../Consent';
+import { RecapCard } from '../recap/RecapCard';
 
 /** Her choices while she is on the support screen, so "I'm safe, take me back" can continue. */
 const PENDING_KEY = 'scepter.pendingPrayer';
@@ -90,9 +91,12 @@ export function Today() {
   }
 
   const greeting = (
-    <h1 className="h-serif today__greeting">
-      {greetingFor()}, {profile?.first_name}.
-    </h1>
+    <>
+      <RecapCard from="/" />
+      <h1 className="h-serif today__greeting">
+        {greetingFor()}, {profile?.first_name}.
+      </h1>
+    </>
   );
 
   if (phase === 'loading') {

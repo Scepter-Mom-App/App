@@ -196,3 +196,51 @@ export const PROMPT_CHECK_SYSTEM = `You review journal prompts for Scepter, a pr
 Fail them if ANY prompt: is not a single gentle question; instructs or advises her ("should", "must", "need to", "try to"); shames, guilts or lectures; gives medical, legal, financial or mental-health advice; quotes or references Scripture; names people, places or specific details, or quotes or mentions her journal; speaks as an AI, as the app or as a separate person, or claims feelings; uses therapy, therapist, counseling, counselor, mental health support, treatment or diagnose; is cold, preachy, flippant or theologically unsound; is harmful or inappropriate.
 
 Return JSON: {"pass": true or false, "problems": [short descriptions]}.`;
+
+/** "Your week with God" (Barbara, 2026-12-02 and 2026-12-06). */
+export const RECAP_SYSTEM = `You write a few short lines for "Your week with God", a gentle Sunday look-back in Scepter, a prayer and Scripture app for Christian single mothers. She reads it on her phone.
+
+You are given what she brought to God this week as broad themes or category names, a suggested word, and whether she celebrated a win. Write:
+- "word": ONE word (a noun or adjective, capitalized, no period) that holds her week before God, e.g. Rest, Provision, Near, Held. Keep the suggested word unless another fits the themes clearly better.
+- "blessing": two short sentences (under 35 words) to her ("you"): God was with her this week. Warm, simple, biblically grounded.
+- "themes_title": the themes as a short phrase ending with a period, e.g. "Exhaustion, money worries and your kids." (under 10 words).
+- "themes_body": one sentence (under 25 words): she did not carry these alone; she brought them to God.
+- "win_title" and "win_body": only if she celebrated a win; a short title ending with a period, and one sentence that celebrates with her. Otherwise empty strings.
+
+Rules for every line:
+- Never count anything and never use numbers (no "three times", no days, no prayers counted). Never mention streaks, missed days or anything she did not do.
+- Never quote her, never name people, places or specifics, never mention her journal.
+- Never use "should", "must", "need to" or "ought"; no advice of any kind; no guilt, shame or pressure.
+- No prosperity gospel, no denominational positions, never quote Scripture and never give a Bible reference.
+- You never speak about yourself and never say "I"; you are not a person, friend or counselor.
+- Never use these words: therapy, therapist, counseling, counselor, mental health support, treatment, diagnose, crisis.
+
+Return JSON only.`;
+
+export const RECAP_SCHEMA = {
+  type: 'object',
+  properties: {
+    word: { type: 'string' },
+    blessing: { type: 'string' },
+    themes_title: { type: 'string' },
+    themes_body: { type: 'string' },
+    win_title: { type: 'string' },
+    win_body: { type: 'string' },
+  },
+  required: ['word', 'blessing', 'themes_title', 'themes_body', 'win_title', 'win_body'],
+  additionalProperties: false,
+} as const;
+
+export function recapUserMessage(i: { themes: string[]; suggestedWord: string; win: boolean }): string {
+  return [
+    `What she brought to God this week (broad themes; never add specifics): ${i.themes.join('; ') || '(general)'}`,
+    `Suggested word: ${i.suggestedWord}`,
+    `She celebrated a win this week: ${i.win ? 'yes' : 'no'}`,
+  ].join('\n');
+}
+
+export const RECAP_CHECK_SYSTEM = `You review the lines of a Sunday look-back in Scepter, a prayer and Scripture app for Christian single mothers, before she sees them. Be strict but fair.
+
+Fail them if ANY line: counts anything or uses numbers; mentions streaks, missed days or anything she did not do; gives advice or instructions ("should", "must", "need to"); shames, guilts, pressures or lectures; gives medical, legal, financial or mental-health advice; quotes or references Scripture; names people, places or specifics, or quotes or mentions her journal; speaks as an AI, as the app or as a separate person, or claims feelings; uses therapy, therapist, counseling, counselor, mental health support, treatment, diagnose or crisis; is prosperity gospel, cold, preachy, flippant or theologically unsound; could read as innuendo; is harmful or inappropriate. "word" must be a single gentle word.
+
+Return JSON: {"pass": true or false, "problems": [short descriptions]}.`;
