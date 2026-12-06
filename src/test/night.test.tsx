@@ -70,8 +70,8 @@ describe('choosing the voice', () => {
   const v = (name: string, lang = 'en-US', localService = true) => ({ name, lang, localService }) as SpeechSynthesisVoice;
   const voices = [v('Thomas', 'fr-FR'), v('Samantha'), v('Daniel', 'en-GB'), v('Ava (Premium)'), v('Fred')];
 
-  it('picks a woman’s or a man’s English voice, better quality first', () => {
-    expect(pickVoice(voices, 'her')?.name).toBe('Ava (Premium)');
+  it('picks a woman’s or a man’s English voice on the phone, skipping premium voices that may not be downloaded', () => {
+    expect(pickVoice(voices, 'her')?.name).toBe('Samantha');
     expect(pickVoice(voices, 'him')?.name).toBe('Fred');
     expect(pickVoice([v('Google UK English Female', 'en-GB'), v('Google UK English Male', 'en-GB')], 'him')?.name).toBe('Google UK English Male');
   });

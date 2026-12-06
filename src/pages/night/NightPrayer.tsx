@@ -29,7 +29,9 @@ export function NightPrayer() {
     run.current.id++;
     if (run.current.timer) clearTimeout(run.current.timer);
     try {
-      window.speechSynthesis?.cancel();
+      // Only stop speech that is actually playing: on iPad, stop-then-speak can swallow the next line.
+      const synth = window.speechSynthesis;
+      if (synth && (synth.speaking || synth.pending)) synth.cancel();
     } catch {
       /* no speech on this phone */
     }
@@ -112,6 +114,13 @@ export function NightPrayer() {
   }
 
   function begin() {
+    // iPhone and iPad: play like a music app, so silent mode doesn't mute the voice and the hum.
+    try {
+      const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+      if (session) session.type = 'playback';
+    } catch {
+      /* older iOS: silent mode still applies */
+    }
     sound.current = makeNightSound();
     sound.current.unlock();
     sound.current.strike(146.8, 0, 0.35);

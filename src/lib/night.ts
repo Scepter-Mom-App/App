@@ -42,7 +42,8 @@ export function pickVoice(voices: SpeechSynthesisVoice[], pref: VoicePref | null
     ? english.filter((v) => wanted.test(v.name) && !(pref === 'him' && HER.test(v.name)))
     : english;
   const pool = matches.length ? matches : english;
-  const quality = (v: SpeechSynthesisVoice) => (/premium|enhanced|natural|neural/i.test(v.name) ? 2 : 0) + (v.localService ? 1 : 0);
+  // Voices on the phone first. (Premium voices are skipped: on iPad one that isn't downloaded plays silence.)
+  const quality = (v: SpeechSynthesisVoice) => (/premium|enhanced/i.test(v.name) ? -2 : 0) + (v.localService ? 1 : 0) + (v.default ? 0.25 : 0);
   const us = (v: SpeechSynthesisVoice) => (/en[-_]US/i.test(v.lang) ? 0.5 : 0);
   return [...pool].sort((a, b) => quality(b) + us(b) - (quality(a) + us(a)))[0] ?? null;
 }
