@@ -212,7 +212,8 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 ## Progress
 
 - 2026-12-06 — "Your week with God" built (brand look, magazine, skipped empty pages, no counts, iPad layout,
-  Sunday card, Look-backs). On branch only; waiting for Barbara's look and OK to publish.
+  Sunday card, Look-backs). Published 2026-12-06 (migration + weekly-recap function). Next: Barbara's phone
+  test on a Sun/Mon/Tue after praying or writing that week.
 
 - 2026-12-02 — Safety check built (SAFETY AND LEGAL 1 + CRISIS CALIBRATION): three levels, every entry checked
   (locked or not), "I'm safe, take me back", Level 1 quiet line, anonymous Level 2 count, "Written with AI,
