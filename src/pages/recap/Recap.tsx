@@ -52,14 +52,25 @@ function useViewport() {
   return vp;
 }
 
-/** Blobs: the phone layout as designed (390 × 844). On iPad the same layout is stretched to the whole screen. */
-function blobStyle(look: Look, k: number, vp: { w: number; h: number }): CSSProperties {
+/**
+ * Blobs: the phone layout as designed (390 × 844). On iPad the same layout is stretched to the whole screen.
+ * Each blob is a 100px shape moved and sized with a transform only, so the iPad's graphics chip can glide it
+ * between pages smoothly (changing left/top/width/height of a blurred shape redraws it every frame).
+ */
+const BASE = 100;
+function blobGlide(look: Look, k: number, vp: { w: number; h: number }): { outer: CSSProperties; inner: CSSProperties } {
   const wide = vp.w >= 768;
   const sx = wide ? vp.w / 390 : Math.min(vp.w, 520) / 390;
   const sy = wide ? vp.h / 844 : sx;
   const ss = wide ? Math.sqrt(sx * sy) * 1.15 : sx;
   const [l, t, w, h] = look.layout[k];
-  return { left: l * sx, top: t * sy, width: w * ss, height: h * ss, backgroundColor: look.swash, opacity: OPACITY[k] };
+  const scaleX = (w * ss) / BASE;
+  const scaleY = (h * ss) / BASE;
+  return {
+    outer: { transform: `translate3d(${l * sx}px, ${t * sy}px, 0) scale(${scaleX}, ${scaleY})`, opacity: OPACITY[k] },
+    // The blur is set inside the scaled shape, so divide it back out to keep the designed 30px softness.
+    inner: { backgroundColor: look.swash, filter: `blur(${(30 / Math.sqrt(scaleX * scaleY)).toFixed(2)}px)` },
+  };
 }
 
 const titleSize = (size: number, vp: { w: number }) => (vp.w >= 768 ? `${size * 1.4}rem` : `clamp(${size * 0.75}rem, ${size * 4}vw, ${size}rem)`);
@@ -256,7 +267,9 @@ export function Recap() {
           style={{ backgroundColor: look.bg, color: look.ink }}
         >
           {[0, 1, 2].map((k) => (
-            <div key={k} className={`rc-blob rc-lava${k + 1}`} style={blobStyle(look, k, vp)} aria-hidden="true" />
+            <div key={k} className="rc-glide" style={blobGlide(look, k, vp).outer} aria-hidden="true">
+              <div className={`rc-blob rc-lava${k + 1}`} style={blobGlide(look, k, vp).inner} />
+            </div>
           ))}
           <Grain id="rc-g2" opacity={0.2} blend="overlay" />
           <div className="rc-wrap">
@@ -270,7 +283,7 @@ export function Recap() {
               </button>
             </div>
             {/* The line goes out one equal step per page: page 3 of 7 reaches three sevenths of the way. */}
-            <div className="rc-pbar" style={{ background: look.ink, width: `${((current! + 1) / pages.length) * 100}%` }} aria-hidden="true" />
+            <div className="rc-pbar" style={{ background: look.ink, transform: `scaleX(${(current! + 1) / pages.length})` }} aria-hidden="true" />
             {page.key === 'verse' && page.verseRef ? (
               <>
                 <h1 id="rc-title" ref={titleRef} tabIndex={-1} className="rc-title rc-title--verse" style={{ fontSize: titleSize(look.size, vp) }}>

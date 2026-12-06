@@ -102,12 +102,12 @@ describe('Your week with God', () => {
     expect(within(page).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['Patience with my oldest.', 'A way through this month’s bills.']);
     expect(within(page).getByText('Page 02 of 06')).toBeInTheDocument();
     // The line goes out one equal step per page.
-    expect(page.querySelector('.rc-pbar')).toHaveStyle({ width: `${(2 / 6) * 100}%` });
+    expect(page.querySelector('.rc-pbar')).toHaveStyle({ transform: `scaleX(${2 / 6})` });
     expect(within(page).getByText('Written with AI, grounded in Scripture.')).toBeInTheDocument();
 
     await userEvent.click(within(page).getByRole('button', { name: 'Next page' }));
     expect(screen.getByRole('heading', { name: 'Every prayer, heard.' })).toBeInTheDocument();
-    expect(document.querySelector('.rc-pbar')).toHaveStyle({ width: '50%' });
+    expect(document.querySelector('.rc-pbar')).toHaveStyle({ transform: 'scaleX(0.5)' });
     expect(screen.getByText('One you saved: “Lord, give me patience for the small moments.”')).toBeInTheDocument();
     expect(screen.queryByText('Written with AI, grounded in Scripture.')).toBeNull();
 

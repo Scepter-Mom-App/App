@@ -50,14 +50,25 @@
   position: absolute;
   filter: blur(30px);
   pointer-events: none;
-  /* Between pages the shapes glide to their new places and colours, as in the design. */
+  will-change: transform;
+  transition: background-color 1.6s ease;
+}
+/* Page shapes: an outer layer glides (transform only), the inner one drifts and is blurred. */
+.rc-glide {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100px;
+  height: 100px;
+  transform-origin: 0 0;
+  pointer-events: none;
+  will-change: transform;
   transition:
-    left 1.6s ease,
-    top 1.6s ease,
-    width 1.6s ease,
-    height 1.6s ease,
-    opacity 1.6s ease,
-    background-color 1.6s ease;
+    transform 1.6s cubic-bezier(0.33, 0, 0.2, 1),
+    opacity 1.6s ease;
+}
+.rc-glide .rc-blob {
+  inset: 0;
 }
 .rc-cb0 {
   left: 38%;
@@ -82,43 +93,41 @@
   background: #f2c9cf;
   opacity: 0.8;
 }
+/* The slow drift moves only transform (no shape redraws), so it stays smooth on iPad. */
 @keyframes rc-lavaA {
   0%,
   100% {
-    border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%;
-    transform: translate(0, 0) rotate(0) scale(1);
+    transform: translate3d(0, 0, 0) rotate(0) scale(1);
   }
   33% {
-    border-radius: 38% 62% 45% 55% / 62% 38% 60% 40%;
-    transform: translate(34px, -44px) rotate(24deg) scale(1.14);
+    transform: translate3d(11%, -14%, 0) rotate(24deg) scale(1.14);
   }
   66% {
-    border-radius: 55% 45% 32% 68% / 40% 56% 44% 60%;
-    transform: translate(-28px, 32px) rotate(-16deg) scale(0.9);
+    transform: translate3d(-9%, 10%, 0) rotate(-16deg) scale(0.9);
   }
 }
 @keyframes rc-lavaB {
   0%,
   100% {
-    border-radius: 45% 55% 60% 40% / 55% 45% 55% 45%;
-    transform: translate(0, 0) rotate(0) scale(1);
+    transform: translate3d(0, 0, 0) rotate(0) scale(1);
   }
   40% {
-    border-radius: 65% 35% 40% 60% / 40% 62% 38% 60%;
-    transform: translate(-40px, 26px) rotate(-22deg) scale(1.18);
+    transform: translate3d(-13%, 8%, 0) rotate(-22deg) scale(1.18);
   }
   75% {
-    border-radius: 40% 60% 55% 45% / 60% 40% 60% 40%;
-    transform: translate(22px, -30px) rotate(14deg) scale(0.88);
+    transform: translate3d(7%, -10%, 0) rotate(14deg) scale(0.88);
   }
 }
 .rc-lava1 {
+  border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%;
   animation: rc-lavaA 30s ease-in-out infinite;
 }
 .rc-lava2 {
+  border-radius: 45% 55% 60% 40% / 55% 45% 55% 45%;
   animation: rc-lavaB 38s ease-in-out infinite;
 }
 .rc-lava3 {
+  border-radius: 55% 45% 32% 68% / 40% 56% 44% 60%;
   animation: rc-lavaA 46s ease-in-out infinite reverse;
 }
 .rc-grain {
@@ -321,11 +330,18 @@
   height: 6px;
   margin-top: 28px;
   transform-origin: left;
-  /* Draws in once when a page opens from Contents; then grows or shrinks to each page's length. */
-  animation: rc-draw 2.6s cubic-bezier(0.33, 0, 0.2, 1) 0.3s both;
+  will-change: transform;
+  /* Width is set by scaleX (one equal step per page). It draws in from nothing when a page opens from
+     Contents, then grows or shrinks smoothly to each page's step. */
+  animation: rc-grow 2.6s cubic-bezier(0.33, 0, 0.2, 1) 0.3s backwards;
   transition:
-    width 1.6s cubic-bezier(0.33, 0, 0.2, 1),
+    transform 1.6s cubic-bezier(0.33, 0, 0.2, 1),
     background-color 1.2s ease;
+}
+@keyframes rc-grow {
+  from {
+    transform: scaleX(0);
+  }
 }
 .rc-title {
   font-family: var(--serif);
@@ -606,6 +622,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .rc-glide {
+    transition: none;
+  }
   .rc-lava1,
   .rc-lava2,
   .rc-lava3,
