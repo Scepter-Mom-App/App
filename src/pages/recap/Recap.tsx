@@ -58,33 +58,55 @@ function useViewport() {
  * between pages smoothly (changing left/top/width/height of a blurred shape redraws it every frame).
  */
 const BASE = 100;
+/** A blurred shape spreads about 30px past its edge: draw the soft gradient on a box that much larger. */
+const SPREAD = 30;
 function blobGlide(look: Look, k: number, vp: { w: number; h: number }): { outer: CSSProperties; inner: CSSProperties } {
   const wide = vp.w >= 768;
   const sx = wide ? vp.w / 390 : Math.min(vp.w, 520) / 390;
   const sy = wide ? vp.h / 844 : sx;
   const ss = wide ? Math.sqrt(sx * sy) * 1.15 : sx;
   const [l, t, w, h] = look.layout[k];
-  const scaleX = (w * ss) / BASE;
-  const scaleY = (h * ss) / BASE;
+  const scaleX = (w * ss + 2 * SPREAD) / BASE;
+  const scaleY = (h * ss + 2 * SPREAD) / BASE;
   return {
-    outer: { transform: `translate3d(${l * sx}px, ${t * sy}px, 0) scale(${scaleX}, ${scaleY})`, opacity: OPACITY[k] },
-    // The blur is set inside the scaled shape, so divide it back out to keep the designed 30px softness.
-    inner: { backgroundColor: look.swash, filter: `blur(${(30 / Math.sqrt(scaleX * scaleY)).toFixed(2)}px)` },
+    outer: { transform: `translate3d(${l * sx - SPREAD}px, ${t * sy - SPREAD}px, 0) scale(${scaleX}, ${scaleY})`, opacity: OPACITY[k] },
+    inner: { ['--rc-c' as string]: look.swash },
   };
 }
 
 const titleSize = (size: number, vp: { w: number }) => (vp.w >= 768 ? `${size * 1.4}rem` : `clamp(${size * 0.75}rem, ${size * 4}vw, ${size}rem)`);
 
-function Grain({ id, opacity, blend }: { id: string; opacity: number; blend: CSSProperties['mixBlendMode'] }) {
-  return (
-    <svg className="rc-grain" aria-hidden="true" style={{ opacity, mixBlendMode: blend }}>
-      <filter id={id}>
-        <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves={3} stitchTiles="stitch" />
-        <feColorMatrix type="saturate" values="0" />
-      </filter>
-      <rect width="100%" height="100%" filter={`url(#${id})`} />
-    </svg>
-  );
+/**
+ * Film grain, drawn once into a small tile and repeated. (A live SVG noise filter with a blend mode made the
+ * iPad recompose the whole screen on every frame of the moving colour, which looked choppy.)
+ */
+let grainTile: string | null | undefined;
+function grainUrl(): string | null {
+  if (grainTile !== undefined) return grainTile;
+  grainTile = null;
+  try {
+    const c = document.createElement('canvas');
+    c.width = c.height = 160;
+    const ctx = c.getContext('2d');
+    if (ctx) {
+      const img = ctx.createImageData(160, 160);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = Math.random() < 0.5 ? 0 : 255;
+        img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+        img.data[i + 3] = Math.floor(Math.random() * 46);
+      }
+      ctx.putImageData(img, 0, 0);
+      grainTile = `url(${c.toDataURL('image/png')})`;
+    }
+  } catch {
+    /* no grain */
+  }
+  return grainTile;
+}
+
+function Grain({ opacity }: { opacity: number }) {
+  const url = grainUrl();
+  return url ? <div className="rc-grain" aria-hidden="true" style={{ backgroundImage: url, opacity }} /> : null;
 }
 
 type Status = 'loading' | 'ok' | 'quiet' | 'membership' | 'error';
@@ -255,7 +277,7 @@ export function Recap() {
             </div>
           </div>
         </div>
-        <Grain id="rc-g1" opacity={0.18} blend="multiply" />
+        <Grain opacity={0.28} />
       </section>
 
       {page && look ? (
@@ -271,7 +293,7 @@ export function Recap() {
               <div className={`rc-blob rc-lava${k + 1}`} style={blobGlide(look, k, vp).inner} />
             </div>
           ))}
-          <Grain id="rc-g2" opacity={0.2} blend="overlay" />
+          <Grain opacity={0.32} />
           <div className="rc-wrap">
             <div className="rc-pagebar">
               <span className="rc-marker">

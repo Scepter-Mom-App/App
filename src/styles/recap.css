@@ -46,14 +46,20 @@
 }
 
 /* Moving colour */
+/* Soft colour shapes: a colour fading to clear, drawn once (no live blur, which the iPad redraws every frame). */
+@property --rc-c {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
 .rc-blob {
   position: absolute;
-  filter: blur(30px);
   pointer-events: none;
   will-change: transform;
-  transition: background-color 1.6s ease;
+  background: radial-gradient(closest-side, var(--rc-c) 0%, var(--rc-c) 52%, transparent 100%);
+  transition: --rc-c 1.6s ease;
 }
-/* Page shapes: an outer layer glides (transform only), the inner one drifts and is blurred. */
+/* Page shapes: an outer layer glides between pages, the inner one drifts. Both move by transform only. */
 .rc-glide {
   position: absolute;
   left: 0;
@@ -70,27 +76,28 @@
 .rc-glide .rc-blob {
   inset: 0;
 }
+/* Contents shapes: the designed places and sizes, plus the 30px soft edge on every side. */
 .rc-cb0 {
-  left: 38%;
-  top: 90px;
-  width: 300px;
-  height: 190px;
-  background: #f2b5c0;
+  left: calc(38% - 30px);
+  top: 60px;
+  width: 360px;
+  height: 250px;
+  --rc-c: #f2b5c0;
 }
 .rc-cb1 {
-  left: -60px;
-  top: 230px;
-  width: 220px;
-  height: 110px;
-  background: #e9a0b0;
+  left: -90px;
+  top: 200px;
+  width: 280px;
+  height: 170px;
+  --rc-c: #e9a0b0;
   opacity: 0.7;
 }
 .rc-cb2 {
-  right: -60px;
-  bottom: 0;
-  width: 200px;
-  height: 160px;
-  background: #f2c9cf;
+  right: -90px;
+  bottom: -30px;
+  width: 260px;
+  height: 220px;
+  --rc-c: #f2c9cf;
   opacity: 0.8;
 }
 /* The slow drift moves only transform (no shape redraws), so it stays smooth on iPad. */
@@ -119,23 +126,19 @@
   }
 }
 .rc-lava1 {
-  border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%;
   animation: rc-lavaA 30s ease-in-out infinite;
 }
 .rc-lava2 {
-  border-radius: 45% 55% 60% 40% / 55% 45% 55% 45%;
   animation: rc-lavaB 38s ease-in-out infinite;
 }
 .rc-lava3 {
-  border-radius: 55% 45% 32% 68% / 40% 56% 44% 60%;
   animation: rc-lavaA 46s ease-in-out infinite reverse;
 }
 .rc-grain {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
   pointer-events: none;
+  background-size: 160px 160px;
 }
 
 /* Contents */
@@ -475,22 +478,22 @@
     font-size: 1.875rem;
   }
   .rc-cb0 {
-    left: 44%;
-    top: 6vh;
-    width: 50vw;
-    height: 30vh;
+    left: calc(44% - 30px);
+    top: calc(6vh - 30px);
+    width: calc(50vw + 60px);
+    height: calc(30vh + 60px);
   }
   .rc-cb1 {
-    left: -8vw;
-    top: 36vh;
-    width: 38vw;
-    height: 20vh;
+    left: calc(-8vw - 30px);
+    top: calc(36vh - 30px);
+    width: calc(38vw + 60px);
+    height: calc(20vh + 60px);
   }
   .rc-cb2 {
-    right: -8vw;
-    bottom: 0;
-    width: 40vw;
-    height: 28vh;
+    right: calc(-8vw - 30px);
+    bottom: -30px;
+    width: calc(40vw + 60px);
+    height: calc(28vh + 60px);
   }
   .rc-cgrid {
     min-height: 100%;
