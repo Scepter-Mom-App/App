@@ -199,7 +199,7 @@ How it plays
 
 The cards
 1. Opening: "Your week with God" and the dates.
-2. Showing up: how many days she prayed and journaled, framed as gift, never score. [Barbara, 2026-12-06: do NOT use "You came boldly N times" (it reads as innuendo); new wording to be chosen.] Never mention missed days, never show a broken streak.
+2. Showing up: how many days she prayed and journaled, framed as gift, never score. [Barbara, 2026-12-06: no count at all, and never "You came boldly N times" (it reads as innuendo).] Never mention missed days, never show a broken streak.
 3. Her words: the words she highlighted this week, shuffling into place, landing on the one she chose most or most recently.
 4. What you carried: the themes of her week, written by the AI in 1 to 2 warm sentences.
 5. What God did: prayers she marked answered and her Thank entries, listed simply.
@@ -440,5 +440,10 @@ That's the whole section.
 - 2026-12-06 — Barbara approved the brand version of both screens (docs/design/recap-and-night-brand.html):
   EB Garamond + Schibsted Grotesk, wordmark, Tyrian bar, thin rules, square buttons, sentence-case labels,
   WEB Scripture with reference beneath; KEEP the handoff's colored backgrounds and slow-moving blobs (recap
-  colorways per page; near-black night screen). Fraunces/Inter are not used. Still open: the recap's 6
-  magazine pages vs the 8 cards, and the new wording for the "showing up" line.
+  colorways per page; near-black night screen). Fraunces/Inter are not used.
+- 2026-12-06 — Barbara: the recap is the magazine (contents list, pages in any order) with 8 pages:
+  01 Your week in a word, 02 What you carried, 03 Your prayers (a prayer she saved; no counts),
+  04 A win worth celebrating, 05 What God did (answered prayers + Thank entries), 06 Still in His hands
+  (open prayer requests, "He hasn't forgotten these."), 07 A verse for the week, 08 Write back (opens the
+  journal). No "showing up" count anywhere. Replaces the 8 story cards above; the privacy, AI and safety
+  rules above still apply.

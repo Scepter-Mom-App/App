@@ -48,6 +48,9 @@ button{font:inherit;color:inherit}
 .pbar{height:6px;width:64px;margin-top:28px;transform-origin:left;animation:draw 1.4s cubic-bezier(.6,0,.2,1) .1s both}
 .title{font-family:var(--serif);font-weight:400;line-height:1.02;letter-spacing:-.015em;margin:22px 0 0}
 .body{font-family:var(--serif);margin:22px 0 0;font-size:1.3125rem;line-height:1.45;max-width:20em}
+.plist{list-style:none;margin:24px 0 0;padding:0;max-width:20em;font-family:var(--serif);font-size:1.3125rem;line-height:1.4}
+.plist li{border-top:1px solid;padding:12px 0}
+.plist li:last-child{border-bottom:1px solid}
 .ref{font-family:var(--sans);font-size:.8125rem;letter-spacing:.02em;margin-top:10px;opacity:.85}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:14px 26px;border:1px solid currentColor;border-radius:0;font-family:var(--sans);font-weight:500;cursor:pointer;text-decoration:none;margin-top:28px}
 .pager{position:absolute;left:var(--m);right:var(--m);bottom:calc(env(safe-area-inset-bottom,0px) + 84px);max-width:476px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
@@ -93,7 +96,7 @@ button{font:inherit;color:inherit}
     </div>
     <div class="word">Stead&shy;fast<span style="color:var(--tyrian)">.</span></div>
     <div class="bar" aria-hidden="true"></div>
-    <p class="dek">Your week, in six short pages. Read them in any order.</p>
+    <p class="dek">Your week, in eight short pages. Read them in any order.</p>
   </div>
   <div class="toc">
     <p class="marker" style="margin:0 0 10px"><i style="color:var(--tyrian)">In this issue</i><span style="color:var(--grey)">Nov 30 – Dec 6</span></p>
@@ -114,6 +117,7 @@ button{font:inherit;color:inherit}
     <div class="pbar" id="pBar" aria-hidden="true"></div>
     <h1 class="title" id="pTitle"></h1>
     <p class="body" id="pBody"></p>
+    <ul class="plist" id="pList" hidden></ul>
     <p class="ref" id="pRef" hidden></p>
     <a href="#" class="btn" id="pCta" hidden>Start writing</a>
   </div>
@@ -173,14 +177,18 @@ const PAGES = [
     body: 'You kept showing up, on tired mornings and on hard nights. That is what faithfulness looks like.', bg: '#4A1528', swash: '#C9637E', ink: '#F7EEE6' },
   { num: '02', label: 'What you carried', kicker: 'Carried', title: 'Provision, rest and patience.', size: 3.25,
     body: 'These came up most in your prayers and journal. You brought them to God instead of holding them alone.', bg: '#F2C9CF', swash: '#E58A9C', ink: '#2A0E18' },
-  { num: '03', label: 'Your prayers', kicker: 'Prayers', title: 'Six prayers. Three quiet nights.', size: 3.25,
-    body: 'Each one heard. One you saved: “Lord, give me patience for the small moments.”', bg: '#A9B79A', swash: '#E08A5B', ink: '#1F1F17' },
+  { num: '03', label: 'Your prayers', kicker: 'Prayers', title: 'Every prayer, heard.', size: 3.5,
+    body: 'One you saved: “Lord, give me patience for the small moments.”', bg: '#A9B79A', swash: '#E08A5B', ink: '#1F1F17' },
   { num: '04', label: 'A win worth celebrating', kicker: 'The win', title: 'You asked for help.', size: 3.75,
     body: 'On Thursday you let a friend take something off your plate. That is strength, not weakness.', bg: '#F2DFA6', swash: '#E8796B', ink: '#2A1410' },
-  { num: '05', label: 'A verse for the week', kicker: 'The verse', size: 2,
+  { num: '05', label: 'What God did', kicker: 'Answered', title: 'He answered.', size: 3.75,
+    list: ['A steady job.', 'The car repair cost less than you feared.'], bg: '#E6CDB8', swash: '#B5835A', ink: '#24160E' },
+  { num: '06', label: 'Still in His hands', kicker: 'Still praying', title: 'He hasn’t forgotten these.', size: 3.25,
+    list: ['Patience with my oldest.', 'A way through this month’s bills.'], bg: '#2E3550', swash: '#6F7FB0', ink: '#F2EEF4' },
+  { num: '07', label: 'A verse for the week', kicker: 'The verse', size: 2,
     verse: 'but those who wait for the <span class="sc">Lord</span> will renew their strength. They will mount up with wings like eagles. They will run, and not be weary. They will walk, and not faint.',
     ref: 'Isaiah 40:31 · World English Bible', bg: '#C7BEE0', swash: '#8E5A96', ink: '#1E1030' },
-  { num: '06', label: 'Write back', kicker: 'Your journal', title: 'What will you carry into this week?', size: 3,
+  { num: '08', label: 'Write back', kicker: 'Your journal', title: 'What will you carry into this week?', size: 3,
     body: 'A sentence is enough. You can come back to it anytime.', bg: '#1E1018', swash: '#9C3D5C', ink: '#F7EEE6', journal: true }
 ];
 const LAYOUTS = [
@@ -188,6 +196,8 @@ const LAYOUTS = [
   [[120,560,360,300],[-100,60,260,180],[260,330,160,140]],
   [[-40,300,470,170],[230,-40,220,200],[-60,700,220,160]],
   [[-120,250,320,320],[200,640,280,220],[280,90,130,110]],
+  [[180,380,300,300],[-120,-20,300,220],[-40,680,200,150]],
+  [[-80,80,320,240],[220,520,260,260],[40,720,180,120]],
   [[-40,-60,470,260],[40,620,320,200],[300,380,150,160]],
   [[-100,520,380,360],[210,40,260,220],[120,380,140,120]]
 ];
@@ -218,10 +228,13 @@ function openPage(i) {
   if (p.verse) { t.innerHTML = p.verse; t.style.lineHeight = '1.3'; } else { t.textContent = p.title; t.style.lineHeight = ''; }
   t.style.fontSize = `clamp(${p.size * .75}rem, ${p.size * 4}vw, ${p.size}rem)`;
   $('pBody').textContent = p.body || ''; $('pBody').hidden = !p.body;
+  $('pList').innerHTML = (p.list || []).map((x) => `<li></li>`).join('');
+  [...$('pList').children].forEach((li, k) => { li.textContent = p.list[k]; li.style.borderColor = p.ink; });
+  $('pList').hidden = !p.list;
   $('pRef').textContent = p.ref || ''; $('pRef').hidden = !p.ref;
   $('pCta').hidden = !p.journal;
   $('pCta').style.background = p.ink; $('pCta').style.color = p.bg; $('pCta').style.borderColor = p.ink;
-  $('pNum').textContent = `Page ${p.num} of 06`;
+  $('pNum').textContent = `Page ${p.num} of 08`;
   $('prevBtn').style.cssText = `border:1px solid ${p.ink};background:transparent;color:${p.ink}`;
   $('nextBtn').style.cssText = `border:1px solid ${p.ink};background:${p.ink};color:${p.bg}`;
   page.classList.add('open');
