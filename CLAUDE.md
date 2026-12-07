@@ -102,11 +102,12 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 ## Hosting notes
 
-- For now the app is served at `https://scepter-mom-app.github.io/App/` (Barbara's choice,
-  2026-12-01; she is buying `scepter.mom` subdomain DNS at **Porkbun**). The deploy workflow sets
-  `BASE_PATH=/App/`. To move to `app.scepter.mom`: set `BASE_PATH: /` in
-  `.github/workflows/deploy.yml`, add `public/CNAME` containing `app.scepter.mom`, add a Porkbun
-  CNAME record `app` → `scepter-mom-app.github.io`, then set the custom domain in Pages settings.
+- The app is served at `https://app.scepter.mom/` (moved 2026-12-07 from `scepter-mom-app.github.io/App/`, which
+  GitHub redirects). `BASE_PATH: /`, `public/CNAME`, `public/address.json` (the ADDRESS script in `index.html` sends
+  old installed copies on once this answers, and strips `/App` from old links). DNS at **Porkbun**: `app` CNAME →
+  `scepter-mom-app.github.io`; apex A/AAAA + `www` CNAME for the landing page (repo Website). Old github.io origin
+  stays in the functions' ALLOWED origins for old installs. Supabase Site URL/redirects and the `APP_URL` secret
+  (if set) point at the new address.
 - Deep links: `scripts/spa-fallback.mjs` copies `index.html` to `404.html` after build.
 - The repo is public (Pages is free). Never commit secrets.
 - Publishing happens only from `main`; tests run on every branch.

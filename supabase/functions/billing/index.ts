@@ -14,7 +14,7 @@ const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY')
 const stripe = env('STRIPE_SECRET_KEY') ? new Stripe(env('STRIPE_SECRET_KEY'), { httpClient: Stripe.createFetchHttpClient() }) : null;
 
 // Where Stripe sends her back. Must end with "/".
-const APP_URL = env('APP_URL') || 'https://scepter-mom-app.github.io/App/';
+const APP_URL = env('APP_URL') || 'https://app.scepter.mom/';
 const ALLOWED = (env('ALLOWED_ORIGINS') || 'https://scepter-mom-app.github.io,https://app.scepter.mom,http://localhost:5173')
   .split(',')
   .map((s) => s.trim());

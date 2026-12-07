@@ -17,7 +17,7 @@ import {
 } from '../functions/_shared/gifts.ts';
 import { GIFT, hasAccess } from '../functions/_shared/plans.ts';
 
-const APP = 'https://scepter-mom-app.github.io/App/';
+const APP = 'https://app.scepter.mom/';
 const WHSEC = 'whsec_test_secret';
 const real = new Stripe('sk_test_dummy');
 

@@ -18,9 +18,9 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # "/App/" while Scepter lives at scepter-mom-app.github.io/App/.
-  # Change to "/" (and add public/CNAME) when app.scepter.mom is connected.
-  BASE_PATH: /App/
+  # Scepter lives at https://app.scepter.mom/ (since 2026-12-07; public/CNAME). The old
+  # scepter-mom-app.github.io/App/ address redirects there.
+  BASE_PATH: /
 
 jobs:
   build:

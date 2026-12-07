@@ -11,7 +11,7 @@ const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY')
 });
 
 // Where a tapped reminder opens. Must end with "/".
-const APP_URL = env('APP_URL') || 'https://scepter-mom-app.github.io/App/';
+const APP_URL = env('APP_URL') || 'https://app.scepter.mom/';
 // Who is sending, for the push services (a website address is allowed by the standard).
 const SUBJECT = env('PUSH_SUBJECT') || 'https://scepter.mom';
 const ALLOWED = (env('ALLOWED_ORIGINS') || 'https://scepter-mom-app.github.io,https://app.scepter.mom,http://localhost:5173')

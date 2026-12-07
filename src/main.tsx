@@ -11,7 +11,7 @@ import './styles/base.css';
 import './styles/components.css';
 import './styles/pages.css';
 
-// "/App/" while on the GitHub address, "/" once app.scepter.mom is connected.
+// "/" on app.scepter.mom.
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '') || '/';
 
 startUpdates();

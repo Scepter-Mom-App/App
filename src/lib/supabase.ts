@@ -14,7 +14,7 @@ export function authRedirectUrl(): string {
   return `${window.location.origin}${import.meta.env.BASE_URL}`;
 }
 
-/** The app's own address, ending with "/" (e.g. https://scepter-mom-app.github.io/App/). */
+/** The app's own address, ending with "/" (https://app.scepter.mom/). */
 export function appUrl(): string {
   return `${window.location.origin}${import.meta.env.BASE_URL}`;
 }

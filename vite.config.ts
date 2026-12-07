@@ -3,11 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Where the app lives on the web.
-// - While we use the GitHub address (scepter-mom-app.github.io/App/), the deploy
-//   workflow sets BASE_PATH=/App/.
-// - Once app.scepter.mom is connected, the workflow sets BASE_PATH=/ instead.
-// Local development always uses "/".
+// Where the app lives on the web: https://app.scepter.mom/ (BASE_PATH=/ in the deploy workflow).
 const base = process.env.BASE_PATH ?? '/';
 
 export default defineConfig({

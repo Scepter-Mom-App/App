@@ -18,7 +18,7 @@ Every key Scepter needs, where to create it, and exactly where it goes.
 | 6 | Resend API key (`re_…`), for gift emails | **Secret** | resend.com › API Keys › Create (permission: Sending access, domain scepter.mom) | Supabase › Edge Functions › Secrets › `RESEND_API_KEY` | Yes |
 | 9 | Push keys for morning reminders (VAPID) | Made automatically | The `reminders` function creates the pair once and keeps it in table `push_keys` (server only; the private half never leaves the database) | Nothing to paste | Already done |
 | 9 | (optional) `PUSH_SUBJECT` | Setting | — | Supabase › Edge Functions › Secrets (default `https://scepter.mom`) | n/a |
-| 5 | (optional) `APP_URL` | Setting | — | Supabase › Edge Functions › Secrets (default `https://scepter-mom-app.github.io/App/`; change when moving to app.scepter.mom) | n/a |
+| 5 | (optional) `APP_URL` | Setting | — | Supabase › Edge Functions › Secrets (default `https://app.scepter.mom/`; if you set it earlier to the github.io address, change it or delete it) | n/a |
 
 Until the Resend key is added, gift payments wait: Stripe retries the gift email for up to three days, and the buyer still sees her gift card right after paying.
 

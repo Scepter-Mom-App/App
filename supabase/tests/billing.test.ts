@@ -6,7 +6,7 @@ import { checkoutParams, handleBilling, handleStripeWebhook, rowFromSubscription
 import { FOUNDING_LIMIT, FREE_PRAYERS, PLANS, YEARLY_MAX_CENTS, availablePlans, formatPrice, mayReceivePrayer } from '../functions/_shared/plans.ts';
 
 const USER = { id: 'user-1', email: 'mom@example.com' };
-const APP = 'https://scepter-mom-app.github.io/App/';
+const APP = 'https://app.scepter.mom/';
 const WHSEC = 'whsec_test_secret';
 const real = new Stripe('sk_test_dummy');
 

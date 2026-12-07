@@ -37,7 +37,7 @@ describe('the message on its way to her phone', () => {
     const ua = (await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits'])) as CryptoKeyPair;
     const authSecret = crypto.getRandomValues(new Uint8Array(16));
     const p256dh = b64url(new Uint8Array(await crypto.subtle.exportKey('raw', ua.publicKey)));
-    const message = reminderPayload('morning', 'phone-1', '2026-12-07', 'https://scepter-mom-app.github.io/App/');
+    const message = reminderPayload('morning', 'phone-1', '2026-12-07', 'https://app.scepter.mom/');
     const body = await encryptPayload(message, { p256dh, auth: b64url(authSecret) });
     expect(new TextDecoder().decode(body)).not.toContain('prayer');
     expect(await phoneDecrypts(body, ua, authSecret)).toBe(message);
