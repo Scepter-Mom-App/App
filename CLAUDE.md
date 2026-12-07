@@ -246,7 +246,8 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 ## Progress
 
 - 2026-12-06 — Milestone 9 (morning reminders) built and published on Barbara's "Publish" (migration applied,
-  `reminders` deployed). Waiting for her phone test (home screen, sign in, turn on, near reminder time).
+  `reminders` deployed). Barbara's iPad test 2026-12-06: home screen, sign in, turn on, the reminder arrived
+  ("Yes the reminder worked"). Also fixed (on branch): recap verse page sized by verse length, no focus box.
 
 - 2026-12-06 — Milestone 8 (night prayer) published. **Approved by Barbara 2026-12-06** on her iPad ("All is
   functioning well") once silent mode was off (iPad mutes web speech in silent mode). Later, by Barbara: replace the
