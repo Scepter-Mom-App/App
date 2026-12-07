@@ -261,8 +261,9 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 ## Progress
 
-- 2026-12-07 — Milestone 10 (admin area, legal pages, account deletion) built: on branch, waiting for Barbara's
-  "Publish" and phone test. Publishing applies the migration and deploys the new `account` function.
+- 2026-12-07 — Milestone 10 (admin area, legal pages, account deletion) built and published on Barbara's "Publish"
+  (migration applied, `account` deployed). Waiting for her iPad test (admin tabs, legal links, delete with a second
+  test account, never her own).
 
 - 2026-12-06 — Milestone 9 (morning reminders) built and published on Barbara's "Publish" (migration applied,
   `reminders` deployed). Barbara's iPad test 2026-12-06: home screen, sign in, turn on, the reminder arrived
