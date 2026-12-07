@@ -19,7 +19,7 @@ run('morning reminders', () => {
       AUTH,
     ]);
   const due = (now: string) =>
-    asServer(client, async () => (await client.query('select subscription_id, first_name, local_date::text as local_date from public.due_reminders($1)', [now])).rows);
+    asServer(client, async () => (await client.query('select subscription_id, kind, local_date::text as local_date from public.due_reminders($1) order by kind', [now])).rows);
 
   beforeAll(async () => {
     await client.connect();
@@ -72,13 +72,61 @@ run('morning reminders', () => {
     // 6:29 AM in Chicago is 12:29 UTC (December): not yet.
     expect(await due('2026-12-07T12:29:00Z')).toEqual([]);
     // 6:35 AM in Chicago.
-    expect(await due('2026-12-07T12:35:00Z')).toEqual([{ subscription_id: id, first_name: 'Ruth', local_date: '2026-12-07' }]);
+    expect(await due('2026-12-07T12:35:00Z')).toEqual([{ subscription_id: id, kind: 'morning', local_date: '2026-12-07' }]);
     // 9:31 AM: more than 3 hours late, so not sent at all.
     expect(await due('2026-12-07T15:31:00Z')).toEqual([]);
     // Once sent today, not again; tomorrow, yes.
     await client.query("update public.push_subscriptions set last_sent_on = '2026-12-07' where id = $1", [id]);
     expect(await due('2026-12-07T13:00:00Z')).toEqual([]);
-    expect(await due('2026-12-08T12:40:00Z')).toEqual([{ subscription_id: id, first_name: 'Ruth', local_date: '2026-12-08' }]);
+    expect(await due('2026-12-08T12:40:00Z')).toEqual([{ subscription_id: id, kind: 'morning', local_date: '2026-12-08' }]);
+  });
+
+  it('evening: members (and trial) only, at her evening time, once a day; at most one of each a day', async () => {
+    const id = await addPhoneCommitted(client, A, 'https://push.example.com/a1');
+    await client.query("update public.profiles set evening_reminder = true, evening_reminder_time = '20:30' where id = $1", [A]);
+    // 8:35 PM in Chicago = 02:35 UTC the next day. Not a member: no evening reminder.
+    expect(await due('2026-12-08T02:35:00Z')).toEqual([]);
+    await client.query("insert into public.subscriptions (user_id, status, plan) values ($1, 'trialing', 'monthly')", [A]);
+    expect(await due('2026-12-08T02:35:00Z')).toEqual([{ subscription_id: id, kind: 'evening', local_date: '2026-12-07' }]);
+    await client.query("update public.push_subscriptions set last_evening_on = '2026-12-07' where id = $1", [id]);
+    expect(await due('2026-12-08T03:00:00Z')).toEqual([]);
+    // The morning reminder is its own, and evening's being sent doesn't stop tomorrow morning's.
+    expect(await due('2026-12-08T12:35:00Z')).toEqual([{ subscription_id: id, kind: 'morning', local_date: '2026-12-08' }]);
+  });
+
+  it('never after 10 PM her time, even when a run is late', async () => {
+    await addPhoneCommitted(client, A, 'https://push.example.com/a1');
+    await client.query("insert into public.subscriptions (user_id, status, plan) values ($1, 'active', 'yearly')", [A]);
+    await client.query("update public.profiles set morning_reminder = false, evening_reminder = true, evening_reminder_time = '21:30' where id = $1", [A]);
+    expect(await due('2026-12-08T03:45:00Z')).toHaveLength(1); // 9:45 PM
+    expect(await due('2026-12-08T04:01:00Z')).toEqual([]); // 10:01 PM
+    // Times at or after 10 PM can't be saved.
+    await expect(client.query("update public.profiles set evening_reminder_time = '22:15' where id = $1", [A])).rejects.toThrow(/reminders_before_ten/);
+  });
+
+  it('follows daylight saving: 7:30 AM stays 7:30 AM her time', async () => {
+    const id = await addPhoneCommitted(client, A, 'https://push.example.com/a1');
+    await client.query("update public.profiles set reminder_time = '07:30' where id = $1", [A]);
+    // Chicago is UTC-5 in summer (7:30 = 12:30 UTC) and UTC-6 in winter (7:30 = 13:30 UTC).
+    expect(await due('2026-07-07T12:31:00Z')).toEqual([{ subscription_id: id, kind: 'morning', local_date: '2026-07-07' }]);
+    expect(await due('2026-12-07T12:31:00Z')).toEqual([]);
+    expect(await due('2026-12-07T13:31:00Z')).toEqual([{ subscription_id: id, kind: 'morning', local_date: '2026-12-07' }]);
+  });
+
+  it('turned off means nothing is sent', async () => {
+    await addPhoneCommitted(client, A, 'https://push.example.com/a1');
+    expect(await asUser(client, A, async () => (await client.query('update public.profiles set morning_reminder = false where id = $1', [A])).rowCount)).toBe(1);
+    await client.query('update public.profiles set morning_reminder = false, evening_reminder = false where id = $1', [A]);
+    expect(await due('2026-12-07T12:35:00Z')).toEqual([]);
+  });
+
+  it('she can choose her reminders and times; the phone list for a test reminder is the server’s', async () => {
+    await asUser(client, A, () =>
+      client.query("update public.profiles set morning_reminder = true, evening_reminder = true, reminder_time = '07:30', evening_reminder_time = '20:30' where id = $1", [A]),
+    );
+    await expect(asUser(client, A, () => client.query('select * from public.reminder_phones($1)', [A]))).rejects.toThrow(/permission denied/);
+    const id = await addPhoneCommitted(client, A, 'https://push.example.com/a1');
+    expect(await asServer(client, async () => (await client.query('select subscription_id from public.reminder_phones($1)', [A])).rows)).toEqual([{ subscription_id: id }]);
   });
 
   it('never leads to a paywall: after her free prayers, only members get reminders', async () => {

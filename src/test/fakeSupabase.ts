@@ -209,14 +209,17 @@ export function fakeSupabase(
     return { select: () => ({ single: async () => ({ data: profile, error: null }) }) };
   });
 
-  const invoke = vi.fn(async (name: string, _args?: unknown) => {
+  const invoke = vi.fn(async (name: string, args?: unknown) => {
+    const action = (args as { body?: { action?: string } } | undefined)?.body?.action;
     const result =
       name === 'billing'
         ? (opts.billingResult ?? { url: 'https://checkout.stripe.com/test' })
         : name === 'wisdom'
           ? (opts.wisdomResult ?? new Error('unavailable'))
         : name === 'reminders'
-          ? (opts.remindersResult ?? { publicKey: 'B' + 'A'.repeat(86) })
+          ? action === 'test'
+            ? { sent: 1 }
+            : (opts.remindersResult ?? { publicKey: 'B' + 'A'.repeat(86) })
         : name === 'gift'
           ? (opts.giftResult ?? { url: 'https://checkout.stripe.com/gift' })
         : name === 'safety-check'

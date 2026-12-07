@@ -1,7 +1,8 @@
 // Morning reminders (Milestone 9): encryption, Scepter's push identity, and what gets sent.
 import { describe, expect, it, vi } from 'vitest';
 import { b64url, encryptPayload, fromB64url, generateVapidKeys, vapidAuthorization, type VapidKeys } from '../functions/_shared/webpush.ts';
-import { handleReminders, reminderMessage, sendDue, type DueReminder, type RemindersStore } from '../functions/_shared/remindersRequest.ts';
+import { handleReminders, sendDue, type DueReminder, type RemindersStore } from '../functions/_shared/remindersRequest.ts';
+import { EVENING_MESSAGES, MORNING_MESSAGES, pickMessage, reminderPayload } from '../functions/_shared/reminderMessages.ts';
 
 const enc = new TextEncoder();
 
@@ -36,9 +37,9 @@ describe('the message on its way to her phone', () => {
     const ua = (await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits'])) as CryptoKeyPair;
     const authSecret = crypto.getRandomValues(new Uint8Array(16));
     const p256dh = b64url(new Uint8Array(await crypto.subtle.exportKey('raw', ua.publicKey)));
-    const message = reminderMessage('Ruth', 'https://scepter-mom-app.github.io/App/');
+    const message = reminderPayload('morning', 'phone-1', '2026-12-07', 'https://scepter-mom-app.github.io/App/');
     const body = await encryptPayload(message, { p256dh, auth: b64url(authSecret) });
-    expect(new TextDecoder().decode(body)).not.toContain('Ruth');
+    expect(new TextDecoder().decode(body)).not.toContain('prayer');
     expect(await phoneDecrypts(body, ua, authSecret)).toBe(message);
   });
 
@@ -55,15 +56,41 @@ describe('the message on its way to her phone', () => {
     expect(await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pub, fromB64url(sig) as BufferSource, enc.encode(`${h}.${c}`))).toBe(true);
   });
 
-  it('says her prayer is ready, with her name when she gave one', () => {
-    expect(JSON.parse(reminderMessage('Ruth', 'https://x/'))).toEqual({ title: 'Scepter', body: 'Your prayer for today is ready, Ruth.', url: 'https://x/' });
-    expect(JSON.parse(reminderMessage('  ', 'https://x/')).body).toBe('Your prayer for today is ready.');
+});
+
+describe('the words (Barbara, 2026-12-07): an invitation, never pressure', () => {
+  it('seven of each, her own line first, short and calm', () => {
+    expect(MORNING_MESSAGES).toHaveLength(7);
+    expect(EVENING_MESSAGES).toHaveLength(7);
+    expect(MORNING_MESSAGES[0]).toBe('Your prayer for today is ready.');
+    expect(EVENING_MESSAGES[0]).toBe('Night prayer is ready when you are.');
+    for (const m of [...MORNING_MESSAGES, ...EVENING_MESSAGES]) {
+      expect(m.length).toBeLessThanOrEqual(70);
+      // No guilt, streaks, counts, missed days, urgency, names or exclamation marks.
+      expect(m).not.toMatch(/miss|streak|\d|days? in a row|don’t forget|don't forget|should|must|hurry|again|!|\bonly\b/i);
+      expect(m).not.toMatch(/therap|counsel|treatment|diagnos|yahweh/i);
+    }
+  });
+
+  it('rotates through all seven before repeating, never the same line two days running', () => {
+    for (const phone of ['a', 'phone-2', '6f1c']) {
+      const week = ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13'].map((d) =>
+        pickMessage('evening', phone, d),
+      );
+      expect(new Set(week).size).toBe(7);
+      expect(pickMessage('evening', phone, '2026-12-14')).toBe(week[0]);
+    }
+  });
+
+  it('the morning one opens today’s prayer; the evening one opens night prayer', () => {
+    expect(JSON.parse(reminderPayload('morning', 'a', '2026-12-07', 'https://x/App/'))).toMatchObject({ title: 'Scepter', url: 'https://x/App/', tag: 'scepter-morning' });
+    expect(JSON.parse(reminderPayload('evening', 'a', '2026-12-07', 'https://x/App/'))).toMatchObject({ url: 'https://x/App/night', tag: 'scepter-evening' });
   });
 });
 
 function store(due: DueReminder[] = []) {
   let keys: VapidKeys | null = null;
-  const s: RemindersStore & { sent: [string, string][]; removed: string[]; saves: number } = {
+  const s: RemindersStore & { sent: [string, string, string][]; removed: string[]; saves: number } = {
     sent: [],
     removed: [],
     saves: 0,
@@ -74,12 +101,14 @@ function store(due: DueReminder[] = []) {
       return keys;
     },
     due: async () => due,
-    markSent: async (id, d) => void s.sent.push([id, d]),
+    markSent: async (id, kind, d) => void s.sent.push([id, kind, d]),
     remove: async (id) => void s.removed.push(id),
+    phones: async (userId) => (userId === 'ruth' ? [phone('p1'), phone('p2')] : []),
+    userFromToken: async (t) => (t === 'good-token' ? 'ruth' : null),
   };
   return s;
 }
-const phone = (id: string): DueReminder => ({ id, endpoint: `https://push.example.com/${id}`, p256dh: 'x', auth: 'y', firstName: 'Ruth', localDate: '2026-12-07' });
+const phone = (id: string, kind: 'morning' | 'evening' = 'morning'): DueReminder => ({ id, endpoint: `https://push.example.com/${id}`, p256dh: 'x', auth: 'y', kind, localDate: '2026-12-07' });
 const post = (body: unknown) => new Request('https://x/reminders', { method: 'POST', body: JSON.stringify(body) });
 
 describe('sending', () => {
@@ -105,14 +134,34 @@ describe('sending', () => {
     const result = await sendDue({ store: s, appUrl: 'https://x/', subject: 'https://scepter.mom', send });
     expect(result).toEqual({ sent: 1, removed: 1, failed: 3 });
     expect(s.sent).toEqual([
-      ['ok', '2026-12-07'],
-      ['refused', '2026-12-07'],
+      ['ok', 'morning', '2026-12-07'],
+      ['refused', 'morning', '2026-12-07'],
     ]);
     expect(s.removed).toEqual(['gone']);
-    expect(send).toHaveBeenCalledWith(expect.objectContaining({ id: 'ok' }), reminderMessage('Ruth', 'https://x/'), expect.anything(), 'https://scepter.mom');
+    expect(send).toHaveBeenCalledWith(expect.objectContaining({ id: 'ok' }), reminderPayload('morning', 'ok', '2026-12-07', 'https://x/'), expect.anything(), 'https://scepter.mom');
   });
 
-  it('only answers the two actions', async () => {
+  it('an evening reminder is marked as the evening one', async () => {
+    const s = store([phone('e1', 'evening')]);
+    await sendDue({ store: s, appUrl: 'https://x/', subject: 's', send: async () => 201 });
+    expect(s.sent).toEqual([['e1', 'evening', '2026-12-07']]);
+  });
+
+  it('a test reminder goes right away to her own phones, only when she is signed in', async () => {
+    const s = store();
+    const send = vi.fn(async () => 201);
+    const deps = { store: s, appUrl: 'https://x/', subject: 's', send };
+    const req = (token: string | null, kind: string) =>
+      new Request('https://x/reminders', { method: 'POST', headers: token ? { Authorization: `Bearer ${token}` } : {}, body: JSON.stringify({ action: 'test', kind }) });
+    expect((await handleReminders(req(null, 'morning'), deps)).status).toBe(401);
+    expect((await handleReminders(req('bad', 'morning'), deps)).status).toBe(401);
+    expect(await (await handleReminders(req('good-token', 'evening'), deps)).json()).toEqual({ sent: 2 });
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(JSON.parse((send.mock.calls[0] as unknown[])[1] as string).url).toBe('https://x/night');
+    expect(s.sent).toEqual([]); // a test doesn't count as today's reminder
+  });
+
+  it('only answers its actions', async () => {
     const deps = { store: store(), appUrl: 'https://x/', subject: 's' };
     expect((await handleReminders(post({ action: 'other' }), deps)).status).toBe(400);
     expect((await handleReminders(new Request('https://x/', { method: 'GET' }), deps)).status).toBe(405);

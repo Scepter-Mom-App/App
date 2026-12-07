@@ -5,8 +5,12 @@ export type Profile = {
   first_name: string | null;
   heart_categories: string[];
   children_names: string[];
-  reminder_time: string; // "06:30:00"
+  reminder_time: string; // "07:30:00": the morning reminder
   timezone: string;
+  /** Gentle reminders she wants (Barbara, 2026-12-07). Evening is for members. */
+  morning_reminder?: boolean;
+  evening_reminder?: boolean;
+  evening_reminder_time?: string; // "20:30:00"
   personalization_enabled: boolean;
   onboarded_at: string | null;
   /** When she confirmed she is 18 or older. */
@@ -17,7 +21,7 @@ export type Profile = {
 };
 
 const COLUMNS =
-  'id, first_name, heart_categories, children_names, reminder_time, timezone, personalization_enabled, onboarded_at, age_confirmed_at, health_consent_at, health_consent_version';
+  'id, first_name, heart_categories, children_names, reminder_time, timezone, personalization_enabled, onboarded_at, age_confirmed_at, health_consent_at, health_consent_version, morning_reminder, evening_reminder, evening_reminder_time';
 
 export async function fetchProfile(client: SupabaseClient, userId: string): Promise<Profile | null> {
   const { data, error } = await client.from('profiles').select(COLUMNS).eq('id', userId).maybeSingle();

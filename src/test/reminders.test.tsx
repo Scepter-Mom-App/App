@@ -69,7 +69,7 @@ describe('the offer after her prayer', () => {
   it('asks once, gently, with her reminder time', async () => {
     pushPhone();
     renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED, prayers: [row()] }).client);
-    expect(await screen.findByRole('heading', { name: 'Get a gentle reminder each morning?' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Want a gentle reminder tomorrow morning?' })).toBeInTheDocument();
     expect(screen.getByText(/At 6:30 AM, a short note that your prayer is ready/)).toBeInTheDocument();
   });
 
@@ -77,27 +77,44 @@ describe('the offer after her prayer', () => {
     pushPhone();
     renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED }).client);
     await screen.findByText('What’s on your heart today?');
-    expect(screen.queryByText('Get a gentle reminder each morning?')).toBeNull();
+    expect(screen.queryByText('Want a gentle reminder tomorrow morning?')).toBeNull();
   });
 
-  it('“Not now” means not again on this phone', async () => {
+  it('“Not now” waits at least 7 days before asking again', async () => {
     pushPhone();
     const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, prayers: [row()] });
     const { unmount } = renderAt('/', fake.client);
     fireEvent.click(await screen.findByRole('button', { name: 'Not now' }));
-    expect(screen.queryByText('Get a gentle reminder each morning?')).toBeNull();
+    unmount();
+    const saved = Number(localStorage.getItem('scepter.reminderOffer')!.slice(6));
+    localStorage.setItem('scepter.reminderOffer', `later:${saved - 6 * 86_400_000}`); // 6 days ago
+    const second = renderAt('/', fake.client);
+    await screen.findByText(row().prayer);
+    expect(screen.queryByText('Want a gentle reminder tomorrow morning?')).toBeNull();
+    second.unmount();
+    localStorage.setItem('scepter.reminderOffer', `later:${saved - 8 * 86_400_000}`); // 8 days ago
+    renderAt('/', fake.client);
+    expect(await screen.findByText('Want a gentle reminder tomorrow morning?')).toBeInTheDocument();
+  });
+
+  it('“Not now” hides it right away', async () => {
+    pushPhone();
+    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, prayers: [row()] });
+    const { unmount } = renderAt('/', fake.client);
+    fireEvent.click(await screen.findByRole('button', { name: 'Not now' }));
+    expect(screen.queryByText('Want a gentle reminder tomorrow morning?')).toBeNull();
     unmount();
     renderAt('/', fake.client);
     await screen.findByText(row().prayer);
-    expect(screen.queryByText('Get a gentle reminder each morning?')).toBeNull();
+    expect(screen.queryByText('Want a gentle reminder tomorrow morning?')).toBeNull();
   });
 
   it('“Turn on” asks the phone, saves this phone for her, and says it’s on', async () => {
     const phone = pushPhone();
     const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, prayers: [row()] });
     renderAt('/', fake.client);
-    fireEvent.click(await screen.findByRole('button', { name: 'Turn on' }));
-    expect(await screen.findByText('Reminders are on. See you in the morning.')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'Yes, remind me' }));
+    expect(await screen.findByText('Your reminder is set. See you in the morning.')).toBeInTheDocument();
     expect(phone.requestPermission).toHaveBeenCalled();
     expect(fake.invoke).toHaveBeenCalledWith('reminders', { body: { action: 'key' } });
     expect(phone.pushManager.subscribe).toHaveBeenCalledWith(expect.objectContaining({ userVisibleOnly: true }));
@@ -112,40 +129,75 @@ describe('the offer after her prayer', () => {
   it('if the phone says no, explains where to allow it', async () => {
     pushPhone('denied');
     renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED, prayers: [row()] }).client);
-    fireEvent.click(await screen.findByRole('button', { name: 'Turn on' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Your phone didn’t allow notifications.');
+    fireEvent.click(await screen.findByRole('button', { name: 'Yes, remind me' }));
+    expect(await screen.findByText(/No reminders, then/)).toBeInTheDocument();
+    // Her phone said no: never asked again.
+    expect(localStorage.getItem('scepter.reminderOffer')).toBe('answered');
   });
 
   it('on iPad or iPhone in Safari, shows the home screen guide first', async () => {
     pushPhone();
     userAgent(IPAD_SAFARI, 5);
     renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED, prayers: [row()] }).client);
-    fireEvent.click(await screen.findByRole('button', { name: 'Turn on' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Yes, remind me' }));
     expect(await screen.findByRole('heading', { name: 'Add Scepter to your home screen.' })).toBeInTheDocument();
     expect(screen.getByText(/On iPhone it’s at the bottom of Safari; on iPad, at the top/)).toBeInTheDocument();
     expect(screen.getByText(/Sign in once more with the code from your email/)).toBeInTheDocument();
   });
 });
 
-describe('Settings', () => {
-  it('she can change her reminder time and turn reminders on and off on this phone', async () => {
+describe('Settings: Reminders', () => {
+  it('morning: on and off, and her own time (default 7:30 AM)', async () => {
     const phone = pushPhone();
-    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED });
+    const fake = fakeSupabase({ signedIn: true, profile: { ...ONBOARDED, reminder_time: '07:30:00' } });
     renderAt('/settings', fake.client);
-    const time = await screen.findByLabelText('Reminder time');
-    expect(time).toHaveValue('06:30');
+    expect(await screen.findByRole('heading', { name: 'Reminders' })).toBeInTheDocument();
+    const morning = screen.getByRole('button', { name: /^Morning reminder/ });
+    expect(morning).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(morning);
+    await waitFor(() => expect(morning).toHaveAttribute('aria-pressed', 'true'));
+    expect(phone.requestPermission).toHaveBeenCalled();
+    expect(fake.pushInsert).toHaveBeenCalled();
+
+    const time = await screen.findByLabelText('Morning time');
+    expect(time).toHaveValue('07:30');
     fireEvent.change(time, { target: { value: '07:15' } });
     await waitFor(() => expect(fake.getProfile()?.reminder_time).toBe('07:15'));
+    fireEvent.change(time, { target: { value: '22:30' } });
+    expect(await screen.findByText(/never sent after 10 PM/)).toBeInTheDocument();
+    expect(fake.getProfile()?.reminder_time).toBe('07:15');
 
-    const toggle = screen.getByRole('button', { name: /Remind me on this phone/ });
-    expect(toggle).toHaveAttribute('aria-pressed', 'false');
-    fireEvent.click(toggle);
-    await waitFor(() => expect(toggle).toHaveAttribute('aria-pressed', 'true'));
-    expect(fake.pushInsert).toHaveBeenCalled();
-    fireEvent.click(toggle);
-    await waitFor(() => expect(toggle).toHaveAttribute('aria-pressed', 'false'));
+    fireEvent.click(morning);
+    await waitFor(() => expect(morning).toHaveAttribute('aria-pressed', 'false'));
+    // The last reminder off: this phone is removed, so nothing at all is sent.
     expect(phone.sub.unsubscribe).toHaveBeenCalled();
     expect(fake.pushDelete).toHaveBeenCalled();
+    expect(fake.getProfile()?.morning_reminder).toBe(false);
+  });
+
+  it('evening: for members; non-members are told it comes with membership', async () => {
+    pushPhone();
+    renderAt('/settings', fakeSupabase({ signedIn: true, profile: ONBOARDED }).client);
+    expect(await screen.findByText('The evening reminder for night prayer comes with membership.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Evening reminder/ })).toBeNull();
+  });
+
+  it('a member turns the evening reminder on (default 8:30 PM) and sends herself a test', async () => {
+    pushPhone();
+    const fake = fakeSupabase({
+      signedIn: true,
+      profile: ONBOARDED,
+      subscription: { status: 'trialing', plan: 'monthly', trial_end: '2027-01-01T00:00:00Z', current_period_end: '2027-01-01T00:00:00Z', cancel_at_period_end: false, had_trial: true },
+    });
+    renderAt('/settings', fake.client);
+    const evening = await screen.findByRole('button', { name: /^Evening reminder/ });
+    fireEvent.click(evening);
+    await waitFor(() => expect(evening).toHaveAttribute('aria-pressed', 'true'));
+    expect(fake.getProfile()?.evening_reminder).toBe(true);
+    expect(screen.getByLabelText('Evening time')).toHaveValue('20:30');
+    fireEvent.click(screen.getByRole('button', { name: 'Send me a test reminder' }));
+    expect(await screen.findByText(/A test reminder is on its way/)).toBeInTheDocument();
+    expect(fake.invoke).toHaveBeenCalledWith('reminders', { body: { action: 'test', kind: 'morning' } });
   });
 
   it('in Safari on iPad, points to the home screen guide instead', async () => {

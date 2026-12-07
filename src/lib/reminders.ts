@@ -1,12 +1,15 @@
 /**
- * Morning reminders on this phone (Milestone 9, Barbara 2026-12-06): offered once after her first prayer,
- * every day at her reminder time, off anytime in Settings. On iPhone and iPad, notifications work only
- * once Scepter is on the home screen, so she sees the short guide first.
+ * Gentle reminders on this phone (Milestone 9; morning + evening, Barbara 2026-12-07). Offered after her
+ * first daily prayer ("Want a gentle reminder tomorrow morning?"), never on first open. "Not now" waits at
+ * least 7 days before asking again. The phone's permission prompt shows only after she says yes. On iPhone
+ * and iPad, notifications work only once Scepter is on the home screen, so she sees the short guide instead.
+ * Which reminders and when are saved on her account (profiles); each phone needs her permission.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { deviceTimeZone } from './profile';
 
-const OFFER_KEY = 'scepter.reminderOffer'; // "answered" once she taps Turn on or Not now
+const OFFER_KEY = 'scepter.reminderOffer'; // "answered", or "later:<time>" after Not now
+export const SNOOZE_DAYS = 7;
 
 export function pushSupported(): boolean {
   return typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -29,17 +32,30 @@ export function needsHomeScreen(): boolean {
   return isAppleMobile() && !isInstalled();
 }
 
-export function offerAnswered(): boolean {
+/** May we offer reminders now? Not after she said yes (or her phone said no), and not within 7 days of "Not now". */
+export function offerDue(now = Date.now()): boolean {
   try {
-    return localStorage.getItem(OFFER_KEY) === 'answered';
+    const v = localStorage.getItem(OFFER_KEY);
+    if (v === 'answered') return false;
+    const later = v?.startsWith('later:') ? Number(v.slice(6)) : NaN;
+    return !(later && now - later < SNOOZE_DAYS * 86_400_000);
   } catch {
-    return false;
+    return true;
   }
 }
 
 export function answerOffer(): void {
   try {
     localStorage.setItem(OFFER_KEY, 'answered');
+  } catch {
+    /* private mode */
+  }
+}
+
+/** "Not now": ask again no sooner than 7 days from now. */
+export function offerLater(now = Date.now()): void {
+  try {
+    localStorage.setItem(OFFER_KEY, `later:${now}`);
   } catch {
     /* private mode */
   }
@@ -76,7 +92,12 @@ export async function turnOnReminders(client: SupabaseClient, userId: string): P
   if (!pushSupported()) return 'unsupported';
   try {
     const permission = await Notification.requestPermission();
-    if (permission !== 'granted') return 'denied';
+    if (permission !== 'granted') {
+      // Her phone said no: stop completely, and don't ask again.
+      answerOffer();
+      await turnOffReminders(client).catch(() => {});
+      return 'denied';
+    }
     const { data, error } = await client.functions.invoke<{ publicKey: string }>('reminders', { body: { action: 'key' } });
     if (error || !data?.publicKey) return 'error';
     const reg = await navigator.serviceWorker.ready;
@@ -104,9 +125,50 @@ export async function turnOffReminders(client: SupabaseClient): Promise<void> {
   await sub.unsubscribe().catch(() => false);
 }
 
-/** "06:30:00" → "6:30 AM" */
+export type ReminderKind = 'morning' | 'evening';
+
+/** Turns one reminder on or off for her account. Turning one on asks this phone for permission if needed;
+ * turning the last one off removes this phone, so nothing is sent at all. */
+export async function setReminder(
+  client: SupabaseClient,
+  userId: string,
+  kind: ReminderKind,
+  on: boolean,
+  other: boolean,
+): Promise<TurnOnResult | 'off'> {
+  if (on && !(await remindersOn())) {
+    const r = await turnOnReminders(client, userId);
+    if (r !== 'on') return r;
+  }
+  const { error } = await client
+    .from('profiles')
+    .update(kind === 'morning' ? { morning_reminder: on } : { evening_reminder: on })
+    .eq('id', userId);
+  if (error) return 'error';
+  if (!on && !other) await turnOffReminders(client).catch(() => {});
+  return on ? 'on' : 'off';
+}
+
+export async function saveReminderTime(client: SupabaseClient, userId: string, kind: ReminderKind, time: string): Promise<boolean> {
+  const { error } = await client
+    .from('profiles')
+    .update(kind === 'morning' ? { reminder_time: time, timezone: deviceTimeZone() } : { evening_reminder_time: time, timezone: deviceTimeZone() })
+    .eq('id', userId);
+  return !error;
+}
+
+/** "Send me a test reminder": one right away to each of her phones. */
+export async function sendTestReminder(client: SupabaseClient, kind: ReminderKind): Promise<number | null> {
+  const { data, error } = await client.functions.invoke<{ sent: number }>('reminders', { body: { action: 'test', kind } });
+  return error || !data ? null : data.sent;
+}
+
+export const DEFAULT_MORNING = '07:30';
+export const DEFAULT_EVENING = '20:30';
+
+/** "07:30:00" → "7:30 AM" */
 export function formatReminderTime(t: string | null | undefined): string {
-  const [h, m] = (t ?? '06:30').split(':').map(Number);
+  const [h, m] = (t ?? DEFAULT_MORNING).split(':').map(Number);
   const hour = ((h + 11) % 12) + 1;
   return `${hour}:${String(m ?? 0).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
 }

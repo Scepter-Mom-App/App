@@ -8,8 +8,7 @@ import { describeMembership, fetchMembership, isMember, openPortal, type Members
 import { isAdmin } from '../lib/gifts';
 import { getVoicePref, setVoicePref, type VoicePref } from '../lib/night';
 import { readThemePref, setThemePref, type ThemePref } from '../lib/theme';
-import { needsHomeScreen, pushSupported, remindersOn, turnOffReminders, turnOnReminders } from '../lib/reminders';
-import { setReminderTime } from '../lib/profile';
+import { DEFAULT_EVENING, DEFAULT_MORNING, needsHomeScreen, pushSupported, remindersOn, saveReminderTime, sendTestReminder, setReminder, type ReminderKind } from '../lib/reminders';
 import { DeleteAccount } from './DeleteAccount';
 
 const THEME_CHOICES: [ThemePref, string, string?][] = [
@@ -32,48 +31,74 @@ export function Settings() {
   const [admin, setAdmin] = useState(false);
   const [voice, setVoice] = useState<VoicePref | null>(getVoicePref);
   const [theme, setTheme] = useState<ThemePref>(readThemePref);
-  const [reminder, setReminder] = useState<boolean | null>(null);
+  // Reminders: "on" = she wants it AND this phone allows notifications.
+  const [phoneOn, setPhoneOn] = useState<boolean | null>(null);
   const [reminderBusy, setReminderBusy] = useState(false);
   const [reminderNote, setReminderNote] = useState('');
-  const [time, setTime] = useState(() => (profile?.reminder_time ?? '06:30').slice(0, 5));
+  const [times, setTimes] = useState(() => ({
+    morning: (profile?.reminder_time ?? DEFAULT_MORNING).slice(0, 5),
+    evening: (profile?.evening_reminder_time ?? DEFAULT_EVENING).slice(0, 5),
+  }));
 
   useEffect(() => {
-    remindersOn().then(setReminder, () => setReminder(false));
+    remindersOn().then(setPhoneOn, () => setPhoneOn(false));
   }, []);
 
-  async function toggleReminder() {
-    if (!client || !session || reminderBusy) return;
+  const wants = (kind: ReminderKind) => (kind === 'morning' ? profile?.morning_reminder !== false : Boolean(profile?.evening_reminder));
+  const isOn = (kind: ReminderKind) => phoneOn === true && wants(kind);
+
+  async function toggleReminder(kind: ReminderKind) {
+    if (!client || !session || !profile || reminderBusy) return;
     setReminderBusy(true);
     setReminderNote('');
-    if (reminder) {
-      await turnOffReminders(client).catch(() => {});
-      setReminder(false);
-      setReminderNote('Reminders are off on this phone.');
-    } else {
-      const r = await turnOnReminders(client, session.user.id);
-      setReminder(r === 'on');
-      setReminderNote(
-        r === 'on'
-          ? 'Reminders are on. See you in the morning.'
-          : r === 'denied'
-            ? 'Your phone didn’t allow notifications. You can allow them for Scepter in your phone’s Settings, then try again.'
-            : r === 'unsupported'
-              ? 'This browser can’t show reminders. Try adding Scepter to your home screen.'
-              : 'We couldn’t turn reminders on just now. Please try again in a moment.',
-      );
+    const on = !isOn(kind);
+    const otherKind: ReminderKind = kind === 'morning' ? 'evening' : 'morning';
+    const r = await setReminder(client, session.user.id, kind, on, isOn(otherKind));
+    if (r === 'on' || r === 'off') {
+      setProfile({ ...profile, [kind === 'morning' ? 'morning_reminder' : 'evening_reminder']: on });
+      setPhoneOn(on || isOn(otherKind));
     }
+    if (r === 'denied') setPhoneOn(false);
+    setReminderNote(
+      r === 'on'
+        ? kind === 'morning'
+          ? 'Your morning reminder is on.'
+          : 'Your evening reminder is on.'
+        : r === 'off'
+          ? kind === 'morning'
+            ? 'Your morning reminder is off.'
+            : 'Your evening reminder is off.'
+          : r === 'denied'
+            ? 'Your phone didn’t allow notifications, so no reminders will be sent. You can allow them for Scepter in your phone’s Settings, then try again here.'
+            : r === 'unsupported'
+              ? 'This browser can’t show reminders. Adding Scepter to your home screen may help.'
+              : 'That couldn’t be saved just now. Please try again in a moment.',
+    );
     setReminderBusy(false);
   }
 
-  async function saveTime(value: string) {
-    setTime(value);
-    if (!client || !session || !/^\d{2}:\d{2}$/.test(value)) return;
-    try {
-      setProfile(await setReminderTime(client, session.user.id, value));
-      setReminderNote('Reminder time saved.');
-    } catch (e) {
-      setReminderNote(`We couldn’t save that just now. Please try again. (Details: ${errorDetail(e)})`);
+  async function saveTime(kind: ReminderKind, value: string) {
+    setTimes((t) => ({ ...t, [kind]: value }));
+    if (!client || !session || !profile || !/^\d{2}:\d{2}$/.test(value)) return;
+    if (value >= '22:00') {
+      setReminderNote('Reminders are never sent after 10 PM. Please choose an earlier time.');
+      return;
     }
+    const ok = await saveReminderTime(client, session.user.id, kind, value);
+    if (ok) setProfile({ ...profile, [kind === 'morning' ? 'reminder_time' : 'evening_reminder_time']: `${value}:00` });
+    setReminderNote(ok ? 'Reminder time saved.' : 'That couldn’t be saved just now. Please try again in a moment.');
+  }
+
+  async function test() {
+    if (!client || reminderBusy) return;
+    setReminderBusy(true);
+    setReminderNote('');
+    const kind: ReminderKind = isOn('morning') ? 'morning' : 'evening';
+    const sent = await sendTestReminder(client, kind);
+    setReminderNote(
+      sent ? 'A test reminder is on its way. It should arrive in a few seconds.' : 'The test reminder couldn’t be sent just now. Please try again in a moment.',
+    );
+    setReminderBusy(false);
   }
 
   useEffect(() => {
@@ -90,6 +115,9 @@ export function Settings() {
       </p>
     );
   }
+
+  // Evening reminder: members, trial and gift years (Barbara, 2026-12-07).
+  const member = isMember(membership);
 
   async function withdraw(deleteWords: boolean) {
     if (!client || !session) return;
@@ -198,22 +226,42 @@ export function Settings() {
 
       <section className="stack section" aria-labelledby="set-reminder">
         <h2 id="set-reminder" className="choice-group__title">
-          Morning reminder
+          Reminders
         </h2>
-        <TextField label="Reminder time" type="time" value={time} onChange={(e) => void saveTime(e.target.value)} />
         {needsHomeScreen() ? (
-          <Link to="/home-screen" state={{ from: '/settings' }} className="btn btn--secondary btn--block">
-            Add Scepter to your home screen
-          </Link>
+          <>
+            <p className="muted">On iPhone and iPad, reminders work once Scepter is on your home screen.</p>
+            <Link to="/home-screen" state={{ from: '/settings' }} className="btn btn--secondary btn--block">
+              Add Scepter to your home screen
+            </Link>
+          </>
         ) : pushSupported() ? (
-          <div className="choice-group__list" aria-busy={reminderBusy}>
-            <Choice
-              label="Remind me on this phone"
-              hint="Every morning: “Your prayer for today is ready.”"
-              selected={reminder === true}
-              onToggle={() => void toggleReminder()}
-            />
-          </div>
+          <>
+            <div className="choice-group__list" aria-busy={reminderBusy}>
+              <Choice label="Morning reminder" hint="“Your prayer for today is ready.”" selected={isOn('morning')} onToggle={() => void toggleReminder('morning')} />
+            </div>
+            {isOn('morning') ? (
+              <TextField label="Morning time" type="time" max="21:59" value={times.morning} onChange={(e) => void saveTime('morning', e.target.value)} />
+            ) : null}
+            {member ? (
+              <>
+                <div className="choice-group__list" aria-busy={reminderBusy}>
+                  <Choice label="Evening reminder" hint="“Night prayer is ready when you are.”" selected={isOn('evening')} onToggle={() => void toggleReminder('evening')} />
+                </div>
+                {isOn('evening') ? (
+                  <TextField label="Evening time" type="time" max="21:59" value={times.evening} onChange={(e) => void saveTime('evening', e.target.value)} />
+                ) : null}
+              </>
+            ) : (
+              <p className="fine">The evening reminder for night prayer comes with membership.</p>
+            )}
+            <p className="fine">Gentle and optional: at most two a day, never after 10 PM. Turn them off anytime.</p>
+            {phoneOn ? (
+              <button type="button" className="btn btn--quiet" onClick={() => void test()} disabled={reminderBusy}>
+                Send me a test reminder
+              </button>
+            ) : null}
+          </>
         ) : (
           <p className="fine">This browser can’t show reminders. Adding Scepter to your home screen may help.</p>
         )}

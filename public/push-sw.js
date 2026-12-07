@@ -1,5 +1,6 @@
 /*
- * Morning reminders (Milestone 9): shows the notification and opens Scepter when she taps it.
+ * Gentle reminders (Milestone 9; morning + evening, 2026-12-07): shows the notification and, when she taps it,
+ * opens the exact screen it names (today's prayer, or night prayer).
  * Loaded into the offline helper (service worker) by vite.config.ts (workbox.importScripts).
  */
 self.addEventListener('push', (event) => {
@@ -15,7 +16,7 @@ self.addEventListener('push', (event) => {
       body: data.body || 'Your prayer for today is ready.',
       icon: scope + 'icons/icon-192.png',
       badge: scope + 'icons/icon-192.png',
-      tag: 'scepter-morning',
+      tag: data.tag || 'scepter-morning',
       data: { url: data.url || scope },
     }),
   );

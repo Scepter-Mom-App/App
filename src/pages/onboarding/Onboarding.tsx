@@ -95,7 +95,7 @@ export function Onboarding() {
     first_name: profile?.first_name ?? '',
     heart_categories: profile?.heart_categories ?? [],
     children_names: profile?.children_names?.length ? profile.children_names : [''],
-    reminder_time: (profile?.reminder_time ?? '06:30').slice(0, 5),
+    reminder_time: (profile?.reminder_time ?? '07:30').slice(0, 5),
     timezone: deviceTimeZone(),
     personalization_enabled: false,
   }));
@@ -214,7 +214,7 @@ export function Onboarding() {
           label="Reminder time"
           type="time"
           value={answers.reminder_time}
-          onChange={(e) => set({ reminder_time: e.target.value || '06:30' })}
+          onChange={(e) => set({ reminder_time: e.target.value || '07:30' })}
           hint={`Your time zone: ${answers.timezone.replace(/_/g, ' ')}. We’ll ask before sending any reminders.`}
         />
       </Step>
