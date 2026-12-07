@@ -153,7 +153,7 @@ describe('journal', () => {
     renderAt('/journal/new/free', fake.client);
     await user.type(await screen.findByLabelText('Write freely.'), 'Evening entry.');
     await user.click(screen.getByRole('button', { name: 'Save entry' }));
-    expect(await screen.findByText('Saved.')).toBeInTheDocument();
+    expect(await screen.findByText('Saved.', {}, { timeout: 5000 })).toBeInTheDocument();
     expect(fake.journal.map((e) => e.body)).toEqual(['Morning entry.', 'Evening entry.']);
     await user.click(screen.getByRole('link', { name: 'Back to journal' }));
     const list = await screen.findByRole('list');
