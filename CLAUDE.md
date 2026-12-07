@@ -133,7 +133,13 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 ## Code map
 
-- `src/styles/tokens.css` — all colors, fonts, sizes. `components.css`, `pages.css`.
+- `src/styles/tokens.css` — THE shared style file (design checkpoint, Barbara 2026-12-07): every colour (day + night,
+  night prayer `--night-*`, look-back `--rc-*`, splash mirror), fonts, sizes, spacing scale `--space-4…144`, radii,
+  shadows, motion (`--ease`, `--dur-quick/calm/slow/glide/draw/switch/breath/release`). `src/test/tokens.test.ts` fails on
+  a colour, spacing or timing written anywhere else (canvas/theme/design page and the inline splash may repeat token
+  values only). Fonts are stored in the app (`src/styles/fonts.css`, @fontsource, latin + latin-ext); no Google Fonts.
+  All headings EB Garamond. No error codes shown to her (`errorDetail` → console only). No prayer counts
+  (`freeWords`). `components.css`, `pages.css`.
 - `src/components/` — Wordmark, Button, Choice/ChoiceGroup, TextField, Scripture, Leaf, Marker,
   CrisisLine, Layout (running head + footer with 988 line).
 - `src/data/categories.ts` — heart categories and groups.
@@ -289,7 +295,10 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 ## Progress
 
 - 2026-12-07 — Reminders v2 (morning + evening) and the prayer orb reveal published on Barbara's "Publish". She
-  approved the 14 messages (evening 6 changed by her). Design checkpoint findings approved: applying them.
+  approved the 14 messages (evening 6 changed by her).
+- 2026-12-07 — Design checkpoint: audit reported, Barbara approved all fixes ("Make all of the changes"); one shared
+  tokens file, spacing scale, one motion curve, fonts in the app, Garamond headings, no codes/counts. On branch,
+  waiting for her "Publish".
 
 - 2026-12-07 — Daily prayer orb wait + line-by-line reveal built (demo PrayerRevealC). On branch, waiting for her
   "Publish".
