@@ -77,6 +77,18 @@ function blobGlide(look: Look, k: number, vp: { w: number; h: number }): { outer
 const titleSize = (size: number, vp: { w: number }) => (vp.w >= 768 ? `${size * 1.4}rem` : `clamp(${size * 0.75}rem, ${size * 4}vw, ${size}rem)`);
 
 /**
+ * The verse page: a short verse keeps the full size; a long one (Matthew 6:25-26 is 60 words) steps down so it
+ * reads like the other pages instead of filling the screen (Barbara, 2026-12-07).
+ */
+export function verseSize(text: string, vp: { w: number }): string {
+  const words = text.trim().split(/\s+/).length;
+  const k = words <= 24 ? 1 : Math.max(0.55, Math.sqrt(24 / words));
+  if (vp.w >= 768) return `${Math.max(1.5, 2.8 * k).toFixed(3)}rem`;
+  const max = Math.max(1.25, 2 * k);
+  return `clamp(1.25rem, ${(8 * k).toFixed(2)}vw, ${max.toFixed(3)}rem)`;
+}
+
+/**
  * Film grain, drawn once into a small tile and repeated. (A live SVG noise filter with a blend mode made the
  * iPad recompose the whole screen on every frame of the moving colour, which looked choppy.)
  */
@@ -308,7 +320,13 @@ export function Recap() {
             <div className="rc-pbar" style={{ background: look.ink, transform: `scaleX(${(current! + 1) / pages.length})` }} aria-hidden="true" />
             {page.key === 'verse' && page.verseRef ? (
               <>
-                <h1 id="rc-title" ref={titleRef} tabIndex={-1} className="rc-title rc-title--verse" style={{ fontSize: titleSize(look.size, vp) }}>
+                <h1
+                  id="rc-title"
+                  ref={titleRef}
+                  tabIndex={-1}
+                  className="rc-title rc-title--verse"
+                  style={{ fontSize: verseSize(lookup(page.verseRef, versesFile.verses as Record<string, string>), vp) }}
+                >
                   {withSmallCaps(lookup(page.verseRef, versesFile.verses as Record<string, string>))}
                 </h1>
                 <p className="rc-ref">{page.verseRef} · World English Bible</p>

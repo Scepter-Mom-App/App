@@ -244,3 +244,14 @@ describe('the Sunday card and Look-backs', () => {
     expect(within(section).getByRole('link', { name: /Nov 30 – Dec 6/ })).toHaveAttribute('href', `/recap/${WEEK}`);
   });
 });
+
+describe('the verse page size', () => {
+  it('a long verse steps down so it never fills the screen; a short one keeps the full size', async () => {
+    const { verseSize } = await import('../pages/recap/Recap');
+    const short = 'In peace I will both lay myself down and sleep.';
+    const long = Array.from({ length: 60 }, () => 'word').join(' ');
+    expect(verseSize(short, { w: 1000 })).toBe('2.800rem');
+    expect(parseFloat(verseSize(long, { w: 1000 }))).toBeLessThan(1.9);
+    expect(verseSize(long, { w: 390 })).toMatch(/^clamp\(1\.25rem, .*vw, 1\.\d+rem\)$/);
+  });
+});

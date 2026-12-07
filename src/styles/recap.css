@@ -27,6 +27,10 @@
 .recap :focus:not(:focus-visible) {
   outline: none;
 }
+/* Page titles take focus only so a screen reader starts there; they are not buttons, so no box around them. */
+.recap .rc-title:focus {
+  outline: none;
+}
 .rc-screen {
   position: fixed;
   inset: 0;
@@ -355,8 +359,17 @@
   overflow-wrap: anywhere;
 }
 .rc-title--verse {
-  line-height: 1.3;
+  line-height: 1.32;
   letter-spacing: 0;
+  max-width: 24em;
+  overflow-wrap: normal;
+  text-wrap: pretty;
+}
+.rc-title--verse + .rc-ref {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid currentColor;
+  width: fit-content;
 }
 .rc-body {
   font-family: var(--serif);
