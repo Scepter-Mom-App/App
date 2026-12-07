@@ -278,10 +278,10 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 ## Progress
 
 - 2026-12-07 — Night theme for the whole app built (Automatic / Always light / Always dark; dim palette; never flips
-  mid-use; recap night colours). On branch with the splash, waiting for her "Publish".
+  mid-use; recap night colours). Published with the splash on Barbara's "Publish". Waiting for her iPad check.
 
 - 2026-12-07 — Opening splash built (Barbara's design: app wordmark and colours, plain startup image, drift out and
-  fade). On branch, waiting for her "Publish".
+  fade). Published 2026-12-07 with the night theme.
 
 - 2026-12-07 — Milestone 10 (admin area, legal pages, account deletion) built and published on Barbara's "Publish"
   (migration applied, `account` deployed). Waiting for her iPad test (admin tabs, legal links, delete with a second
