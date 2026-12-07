@@ -161,10 +161,17 @@
       <div class="mark"><div class="wm">Scepter<span>.</span></div><div class="rule"></div></div>
     </div>
     <script>
+      /* CONFIG
+         force:   null = automatic by time of day · 'day' · 'night'
+         preview: true = always play (ignore the once-per-session rule) and tap to replay
+         The same preview works from a link, with nothing to edit: add ?splash=day or ?splash=night to the address. */
+      var CONFIG = { force: null, preview: false };
       (function () {
         var splash = document.getElementById('splash');
+        var asked = /[?&]splash=(day|night)\b/.exec(location.search);
+        if (asked) CONFIG = { force: asked[1], preview: true };
         var hour = new Date().getHours();
-        var night = hour >= 20 || hour < 5; // matches night prayer
+        var night = CONFIG.force ? CONFIG.force === 'night' : hour >= 20 || hour < 5; // matches night prayer
         if (night) {
           splash.classList.add('night');
           document.documentElement.style.background = '#07030a';
@@ -176,7 +183,7 @@
         } catch (e) {}
         // Never stand between her and help.
         var help = /\/(support|safety)\/?$/.test(location.pathname);
-        if (seen || help) {
+        if ((seen && !CONFIG.preview) || help) {
           splash.remove();
           document.documentElement.style.background = '';
           return;
@@ -211,6 +218,12 @@
           }, 700);
         }
         splash.addEventListener('click', finish);
+        // Preview: once it has finished, a tap anywhere plays it again.
+        if (CONFIG.preview) {
+          document.addEventListener('click', function () {
+            if (finished) location.reload();
+          });
+        }
         setTimeout(finish, 3800);
       })();
     </script>

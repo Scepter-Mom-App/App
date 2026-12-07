@@ -17,6 +17,12 @@ describe('opening splash', () => {
     expect(html).toContain('hour >= 20 || hour < 5');
   });
 
+  it('can be previewed: CONFIG at the top of the script, or ?splash=day / ?splash=night', () => {
+    expect(html).toContain('var CONFIG = { force: null, preview: false };');
+    expect(html).toContain('[?&]splash=(day|night)');
+    expect(html).toContain('(seen && !CONFIG.preview)');
+  });
+
   it('never delays the help pages', () => {
     expect(html).toMatch(/support\|safety/);
   });
