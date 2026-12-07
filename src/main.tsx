@@ -5,6 +5,7 @@ import { App } from './App';
 import { AuthProvider } from './auth/AuthProvider';
 import { supabase } from './lib/supabase';
 import { startUpdates } from './lib/pwa';
+import './styles/fonts.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/components.css';

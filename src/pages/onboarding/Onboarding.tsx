@@ -102,7 +102,6 @@ export function Onboarding() {
   useEffect(() => writeDraft(step, answers), [step, answers]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [detail, setDetail] = useState<string | null>(null);
 
   const set = (patch: Partial<OnboardingAnswers>) => setAnswers((a) => ({ ...a, ...patch }));
   const next = () => setStep((s) => Math.min(TOTAL, s + 1));
@@ -112,7 +111,6 @@ export function Onboarding() {
     if (!client || !session) return;
     setSaving(true);
     setError(null);
-    setDetail(null);
     try {
       const saved = await completeOnboarding(client, session.user.id, {
         ...answers,
@@ -124,7 +122,7 @@ export function Onboarding() {
       setProfile(saved);
     } catch (e) {
       setError('We couldn’t save that just now. Please check your connection and tap again.');
-      setDetail(errorDetail(e));
+      console.warn(errorDetail(e));
       setSaving(false);
     }
   }
@@ -267,7 +265,6 @@ export function Onboarding() {
         {error ? (
           <div role="alert">
             <p className="notice">{error}</p>
-            {detail ? <p className="fine error-detail">Details: {detail}</p> : null}
           </div>
         ) : null}
       </Step>
@@ -297,7 +294,6 @@ export function Onboarding() {
       {error ? (
         <div role="alert">
           <p className="notice">{error}</p>
-          {detail ? <p className="fine error-detail">Details: {detail}</p> : null}
         </div>
       ) : null}
     </Step>

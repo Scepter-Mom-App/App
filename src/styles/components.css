@@ -9,7 +9,7 @@
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
-  padding: 32px var(--m) 56px;
+  padding: var(--space-32) var(--m) var(--space-56);
 }
 .page:focus {
   outline: none;
@@ -22,7 +22,7 @@
   z-index: 20;
   background: var(--btn-bg);
   color: var(--btn-ink);
-  padding: 12px 16px;
+  padding: var(--space-12) var(--space-16);
   text-decoration: none;
 }
 .skip-link:focus {
@@ -70,7 +70,7 @@
 /* ---------- Footer ---------- */
 .colophon {
   border-top: 1px solid var(--rule);
-  padding: 20px var(--m) calc(24px + var(--safe-bottom));
+  padding: var(--space-20) var(--m) calc(var(--space-24) + var(--safe-bottom));
 }
 .crisis-line {
   max-width: 720px;
@@ -82,10 +82,10 @@
   color: var(--tyrian);
   text-underline-offset: 3px;
   /* generous tap area without changing the look */
-  padding: 12px 2px;
+  padding: var(--space-12) 2px;
 }
 .crisis-line__sep {
-  margin: 0 8px;
+  margin: 0 var(--space-8);
   color: var(--grey);
 }
 .crisis-line b {
@@ -93,31 +93,26 @@
 }
 .colophon__links {
   max-width: 720px;
-  margin: 4px auto 0;
+  margin: var(--space-4) auto 0;
   font-size: var(--text-xs, 0.8125rem);
   color: var(--grey);
 }
 .colophon__links a {
   color: var(--grey);
   text-underline-offset: 3px;
-  padding: 10px 0;
+  padding: var(--space-12) 0;
 }
 
 /* ---------- Type ---------- */
+/* Every heading is EB Garamond (design checkpoint, 2026-12-07). .h1 is the large one on sign-in. */
 .h1 {
-  font-family: var(--sans);
-  font-weight: 700;
+  font-family: var(--serif);
+  font-weight: 400;
   font-size: var(--text-h1);
-  line-height: 0.92;
-  letter-spacing: -0.04em;
+  line-height: 1;
+  letter-spacing: -0.02em;
 }
-.h2 {
-  font-family: var(--sans);
-  font-weight: 700;
-  font-size: var(--text-h2);
-  line-height: 0.98;
-  letter-spacing: -0.035em;
-}
+.h2,
 .h-serif {
   font-family: var(--serif);
   font-weight: 400;
@@ -152,7 +147,7 @@
   height: 6px;
   background: var(--tyrian);
   transform-origin: left;
-  animation: draw 1.4s cubic-bezier(0.6, 0, 0.2, 1) 0.2s both;
+  animation: draw var(--dur-glide) var(--ease) 0.2s both;
 }
 @keyframes draw {
   from {
@@ -176,7 +171,7 @@
   font-size: var(--text-xs);
   color: var(--grey);
   display: flex;
-  gap: 10px;
+  gap: var(--space-12);
 }
 .marker i {
   font-style: normal;
@@ -197,7 +192,7 @@
   line-height: 1.4;
 }
 .scripture__ref {
-  margin-top: 6px;
+  margin-top: var(--space-8);
   font-size: var(--text-xs);
   color: var(--grey);
   letter-spacing: 0.02em;
@@ -208,21 +203,21 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: var(--space-12);
   min-height: var(--tap);
   font-family: var(--sans);
   font-weight: 500;
   font-size: var(--text-md);
   letter-spacing: 0.005em;
   text-decoration: none;
-  padding: 16px 26px;
+  padding: var(--space-16) var(--space-24);
   border: 1px solid var(--btn-line);
-  border-radius: 0;
+  border-radius: var(--radius);
   cursor: pointer;
   transition:
-    background 0.2s,
-    border-color 0.2s,
-    color 0.2s;
+    background var(--dur-quick) var(--ease),
+    border-color var(--dur-quick) var(--ease),
+    color var(--dur-quick) var(--ease);
   -webkit-tap-highlight-color: transparent;
 }
 .btn--primary {
@@ -248,7 +243,7 @@
   background: none;
   border-color: transparent;
   color: var(--tyrian);
-  padding: 12px 4px;
+  padding: var(--space-12) var(--space-4);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -268,7 +263,7 @@
 
 /* ---------- Choices ---------- */
 .choice-group + .choice-group {
-  margin-top: 32px;
+  margin-top: var(--space-32);
 }
 .choice-group__title {
   font-size: var(--text-xs);
@@ -276,7 +271,7 @@
   color: var(--grey);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  margin-bottom: 8px;
+  margin-bottom: var(--space-8);
 }
 .choice-group__list {
   border-top: 1px solid var(--rule);
@@ -284,10 +279,10 @@
 .choice {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-16);
   width: 100%;
   min-height: 60px;
-  padding: 14px 4px;
+  padding: var(--space-16) var(--space-4);
   background: none;
   border: 0;
   border-bottom: 1px solid var(--rule);
@@ -302,8 +297,8 @@
   border: 1px solid var(--grey);
   position: relative;
   transition:
-    background 0.15s,
-    border-color 0.15s;
+    background var(--dur-quick) var(--ease),
+    border-color var(--dur-quick) var(--ease);
 }
 .choice[aria-pressed='true'] .choice__box {
   background: var(--tyrian);
@@ -343,7 +338,7 @@
   display: block;
   font-size: var(--text-xs);
   color: var(--grey);
-  margin-bottom: 6px;
+  margin-bottom: var(--space-8);
 }
 .field__input {
   width: 100%;
@@ -351,15 +346,15 @@
   background: transparent;
   border: 0;
   border-bottom: 1px solid var(--grey);
-  border-radius: 0;
-  padding: 8px 0 10px;
+  border-radius: var(--radius);
+  padding: var(--space-8) 0 var(--space-12);
   -webkit-appearance: none;
   appearance: none;
 }
 .field__input:focus {
   outline: none;
   border-bottom: 2px solid var(--tyrian);
-  padding-bottom: 9px;
+  padding-bottom: var(--space-8);
 }
 .field__input--area {
   resize: vertical;
@@ -367,7 +362,7 @@
   line-height: 1.5;
 }
 .field__hint {
-  margin-top: 6px;
+  margin-top: var(--space-8);
   font-size: var(--text-xs);
   color: var(--grey);
 }
@@ -375,33 +370,31 @@
 /* ---------- Leaf (a printed page) ---------- */
 .leaf {
   background: var(--white);
-  padding: 30px 24px 26px;
-  box-shadow:
-    0 1px 0 var(--rule),
-    0 30px 60px -40px var(--shadow);
+  padding: var(--space-32) var(--space-24) var(--space-24);
+  box-shadow: var(--shadow-leaf);
 }
 .leaf__head {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-12);
   font-size: 0.75rem;
   color: var(--grey);
-  padding-bottom: 12px;
+  padding-bottom: var(--space-12);
   border-bottom: 1px solid var(--rule);
-  margin-bottom: 26px;
+  margin-bottom: var(--space-24);
 }
 @media (min-width: 820px) {
   .leaf {
-    padding: 48px 56px 40px;
+    padding: var(--space-48) var(--space-56) var(--space-40);
   }
 }
 
 /* ---------- Spacing helpers ---------- */
 .stack > * + * {
-  margin-top: var(--space, 24px);
+  margin-top: var(--space, var(--space-24));
 }
 .section {
-  padding: 40px 0;
+  padding: var(--space-40) 0;
   border-top: 1px solid var(--rule);
 }
 
@@ -419,32 +412,32 @@
 .hl__mark {
   background: var(--mark); /* gilt, softly */
   color: inherit;
-  border-radius: 2px;
+  border-radius: var(--radius-mark);
   padding: 0 1px;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 .hl__bar {
   position: sticky;
-  bottom: calc(12px + var(--safe-bottom));
+  bottom: calc(var(--space-12) + var(--safe-bottom));
   display: flex;
-  gap: 8px;
-  margin-top: 12px;
-  padding: 8px;
+  gap: var(--space-8);
+  margin-top: var(--space-12);
+  padding: var(--space-8);
   background: var(--paper);
   border: 1px solid var(--rule);
-  box-shadow: 0 8px 24px -12px var(--shadow);
+  box-shadow: var(--shadow-float);
   width: max-content;
   max-width: 100%;
 }
 .hl__btn {
   min-height: 44px;
-  padding: 10px 16px;
+  padding: var(--space-12) var(--space-16);
 }
 
 /* Level 1: one quiet line at the end, easy to scroll past */
 .support-line {
-  margin-top: 1.5rem;
+  margin-top: var(--space-24);
 }
 .support-line a {
   color: inherit;
@@ -489,8 +482,8 @@
 .recap-card {
   position: relative;
   display: grid;
-  gap: 6px;
-  padding: 18px 20px 18px 24px;
+  gap: var(--space-8);
+  padding: var(--space-20) var(--space-20) var(--space-20) var(--space-24);
   background: var(--card-bg);
   color: var(--card-ink);
   text-decoration: none;
@@ -506,7 +499,7 @@
 .recap-card__marker {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-8);
   font-size: var(--text-xs);
 }
 .recap-card__title {

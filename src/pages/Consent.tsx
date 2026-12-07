@@ -41,7 +41,8 @@ export function Consent() {
           setProfile(await giveHealthConsent(client, session.user.id, CONSENT_VERSION));
           navigate(returnTo, { replace: true });
         } catch (err) {
-          setError(`We couldn’t save that just now. Please try again. (Details: ${errorDetail(err)})`);
+          console.warn(errorDetail(err));
+          setError('We couldn’t save that just now. Please try again.');
           setBusy(false);
         }
       }}

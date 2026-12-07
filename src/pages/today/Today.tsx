@@ -10,7 +10,7 @@ import { PrayerCard } from './PrayerCard';
 import { OrbRelease, PrayerWait } from './PrayerWait';
 import { REVEAL } from '../../lib/prayerReveal';
 import { ReminderOffer } from './ReminderOffer';
-import { fetchMembership, freeLeft, isMember, type Membership } from '../../lib/membership';
+import { fetchMembership, freeLeft, freeWords, isMember, type Membership } from '../../lib/membership';
 import type { ReturnState, SupportState } from '../../lib/safety';
 import { hasConsent } from '../../lib/profile';
 import { ConsentInvite } from '../Consent';
@@ -242,7 +242,7 @@ export function Today() {
       </Button>
       {left !== null ? (
         <p className="fine">
-          {left} free {left === 1 ? 'prayer' : 'prayers'} left before membership.
+          {freeWords(left, ' before membership')}
         </p>
       ) : null}
       <p className="today__links">

@@ -35,12 +35,12 @@ function fit(ctx: CanvasRenderingContext2D, text: string, font: (px: number) => 
 }
 
 export async function drawShareCard(p: { verseText: string; verseRef: string; prayer: string }): Promise<Blob> {
-  const serif = (px: number, italic = false) => `${italic ? 'italic ' : ''}400 ${px}px "EB Garamond", Garamond, serif`;
-  const sans = (px: number, weight = 500) => `${weight} ${px}px "Schibsted Grotesk", Helvetica, Arial, sans-serif`;
+  const serif = (px: number, italic = false) => `${italic ? 'italic ' : ''}400 ${px}px "EB Garamond", serif`;
+  const sans = (px: number, weight = 500) => `${weight} ${px}px "Schibsted Grotesk", sans-serif`;
   try {
     await Promise.all([document.fonts.load(serif(40)), document.fonts.load(serif(40, true)), document.fonts.load(sans(28))]);
   } catch {
-    /* fall back to system fonts */
+    /* the fonts are stored in the app; this only waits for them */
   }
 
   const canvas = document.createElement('canvas');

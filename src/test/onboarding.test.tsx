@@ -179,7 +179,7 @@ describe('onboarding', () => {
 });
 
 describe('onboarding errors and reloads', () => {
-  it('shows a short technical code when saving fails', async () => {
+  it('says calmly that saving failed, with no technical code', async () => {
     const user = userEvent.setup();
     const fake = fakeSupabase({ signedIn: true });
     renderAt('/', fake.client);
@@ -188,7 +188,8 @@ describe('onboarding errors and reloads', () => {
     fake.update.mockImplementation(() => ({ eq: () => ({ select: () => ({ maybeSingle: fail, single: fail }) }) }));
     await walkToLastStep(user);
     await user.click(screen.getByRole('button', { name: 'Yes, turn it on' }));
-    expect(await screen.findByText('Details: 42501 permission denied for table profiles')).toBeInTheDocument();
+    expect(await screen.findByText(/We couldn’t save that just now/)).toBeInTheDocument();
+    expect(screen.queryByText(/42501|Details/)).toBeNull();
   });
 
   it('keeps her place and answers if the page reloads mid-way', async () => {

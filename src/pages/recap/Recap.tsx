@@ -25,29 +25,20 @@ type Look = { bg: string; swash: string; ink: string; size: number; layout: [Blo
 
 /** Each page keeps its own colorway and blob layout, whichever pages are showing (Barbara, 2026-12-06). */
 const LOOKS: Record<PageKey, Look> = {
-  word: { bg: '#4A1528', swash: '#C9637E', ink: '#F7EEE6', size: 4, layout: [[120, 40, 340, 260], [-90, 600, 300, 220], [200, 470, 140, 120]] },
-  carried: { bg: '#2E3550', swash: '#55629A', ink: '#F2EEF4', size: 3.25, layout: [[120, 560, 360, 300], [-100, 60, 260, 180], [260, 330, 160, 140]] },
-  prayers: { bg: '#A9B79A', swash: '#E08A5B', ink: '#1F1F17', size: 3.5, layout: [[-40, 300, 470, 170], [230, -40, 220, 200], [-60, 700, 220, 160]] },
-  win: { bg: '#F2DFA6', swash: '#E8796B', ink: '#2A1410', size: 3.75, layout: [[-120, 250, 320, 320], [200, 640, 280, 220], [280, 90, 130, 110]] },
-  answered: { bg: '#E6CDB8', swash: '#B5835A', ink: '#24160E', size: 3.75, layout: [[180, 380, 300, 300], [-120, -20, 300, 220], [-40, 680, 200, 150]] },
-  verse: { bg: '#C7BEE0', swash: '#8E5A96', ink: '#1E1030', size: 2, layout: [[-40, -60, 470, 260], [40, 620, 320, 200], [300, 380, 150, 160]] },
-  write: { bg: '#1E1018', swash: '#9C3D5C', ink: '#F7EEE6', size: 3, layout: [[-100, 520, 380, 360], [210, 40, 260, 220], [120, 380, 140, 120]] },
+  word: { bg: 'var(--rc-word-bg)', swash: 'var(--rc-word-swash)', ink: 'var(--rc-word-ink)', size: 4, layout: [[120, 40, 340, 260], [-90, 600, 300, 220], [200, 470, 140, 120]] },
+  carried: { bg: 'var(--rc-carried-bg)', swash: 'var(--rc-carried-swash)', ink: 'var(--rc-carried-ink)', size: 3.25, layout: [[120, 560, 360, 300], [-100, 60, 260, 180], [260, 330, 160, 140]] },
+  prayers: { bg: 'var(--rc-prayers-bg)', swash: 'var(--rc-prayers-swash)', ink: 'var(--rc-prayers-ink)', size: 3.5, layout: [[-40, 300, 470, 170], [230, -40, 220, 200], [-60, 700, 220, 160]] },
+  win: { bg: 'var(--rc-win-bg)', swash: 'var(--rc-win-swash)', ink: 'var(--rc-win-ink)', size: 3.75, layout: [[-120, 250, 320, 320], [200, 640, 280, 220], [280, 90, 130, 110]] },
+  answered: { bg: 'var(--rc-answered-bg)', swash: 'var(--rc-answered-swash)', ink: 'var(--rc-answered-ink)', size: 3.75, layout: [[180, 380, 300, 300], [-120, -20, 300, 220], [-40, 680, 200, 150]] },
+  verse: { bg: 'var(--rc-verse-bg)', swash: 'var(--rc-verse-swash)', ink: 'var(--rc-verse-ink)', size: 2, layout: [[-40, -60, 470, 260], [40, 620, 320, 200], [300, 380, 150, 160]] },
+  write: { bg: 'var(--rc-write-bg)', swash: 'var(--rc-write-swash)', ink: 'var(--rc-write-ink)', size: 3, layout: [[-100, 520, 380, 360], [210, 40, 260, 220], [120, 380, 140, 120]] },
 };
 /**
- * At night (night theme on) each page keeps its own colour as a deep, dim shade (Barbara, 2026-12-07):
- * her backgrounds, blob colours and text colours, word for word. Buttons use the blob colour, never a light fill.
+ * Colours live in tokens.css (--rc-<page>-bg/-swash/-ink). At night each page keeps its own colour as a deep,
+ * dim shade (Barbara, 2026-12-07): the night theme swaps the values. Buttons use the blob colour at night.
  */
-const NIGHT: Record<PageKey, Pick<Look, 'bg' | 'swash' | 'ink'>> = {
-  word: { bg: '#2E0D1A', swash: '#6E2742', ink: '#EAD9D6' },
-  carried: { bg: '#1B2230', swash: '#3E4C68', ink: '#DCDDE6' },
-  prayers: { bg: '#1F2619', swash: '#6B4128', ink: '#DCDCCB' },
-  win: { bg: '#2C2210', swash: '#743A2E', ink: '#EEE1C4' },
-  answered: { bg: '#2A2218', swash: '#5E4A32', ink: '#EADFCD' },
-  verse: { bg: '#1C1630', swash: '#4E3460', ink: '#DED6EE' },
-  write: { bg: '#120A10', swash: '#4E1F32', ink: '#E2D4D0' },
-};
-export function lookFor(key: PageKey, night: boolean): Look {
-  return night ? { ...LOOKS[key], ...NIGHT[key] } : LOOKS[key];
+export function lookFor(key: PageKey): Look {
+  return LOOKS[key];
 }
 const OPACITY = [1, 0.85, 0.7];
 
@@ -218,7 +209,7 @@ export function Recap() {
   if (!isMonday(week)) return <Navigate to="/journal" replace />;
 
   const page = current !== null ? pages[current] : null;
-  const look = page ? lookFor(page.key, night) : null;
+  const look = page ? lookFor(page.key) : null;
   /** A filled button: dark ink by day; at night the page's blob colour, so nothing bright shines. */
   const solid = look ? (night ? { background: look.swash, color: look.ink, borderColor: look.swash } : { background: look.ink, color: look.bg, borderColor: look.ink }) : {};
   const total = String(pages.length).padStart(2, '0');

@@ -129,7 +129,8 @@ export function Settings() {
       setWithdrawing(false);
       setConsentStatus(deleteWords ? 'Done. Your agreement is withdrawn and your journal and typed words are deleted.' : 'Done. Your agreement is withdrawn. Your journal is kept, read only.');
     } catch (e) {
-      setConsentStatus(`We couldn’t finish that just now. Please try again. (Details: ${errorDetail(e)})`);
+      console.warn(errorDetail(e));
+      setConsentStatus('We couldn’t finish that just now. Please try again.');
     } finally {
       setSaving(false);
     }
@@ -142,7 +143,8 @@ export function Settings() {
     try {
       setProfile(await setPersonalization(client, session.user.id, !profile.personalization_enabled));
     } catch (e) {
-      setError(`We couldn’t save that just now. Please try again. (Details: ${errorDetail(e)})`);
+      console.warn(errorDetail(e));
+      setError('We couldn’t save that just now. Please try again.');
     } finally {
       setSaving(false);
     }

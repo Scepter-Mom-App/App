@@ -55,23 +55,13 @@ const NIGHT_PAIRS: [string, string, string][] = [
   ['page colour on rose (chosen word)', 'paper', 'tyrian'],
   ['look-back card text', 'card-ink', 'card-bg'],
 ];
-// The look-back at night: Barbara's colours (text on page, and text on a blob or button).
+// The look-back at night: Barbara's colours from tokens.css (text on page, and text on a blob or button).
 const NIGHT_RECAP: [string, string, string][] = [
-  ['word', '#EAD9D6', '#2E0D1A'],
-  ['word blob', '#EAD9D6', '#6E2742'],
-  ['carried', '#DCDDE6', '#1B2230'],
-  ['carried blob', '#DCDDE6', '#3E4C68'],
-  ['prayers', '#DCDCCB', '#1F2619'],
-  ['prayers blob', '#DCDCCB', '#6B4128'],
-  ['win', '#EEE1C4', '#2C2210'],
-  ['win blob', '#EEE1C4', '#743A2E'],
-  ['answered', '#EADFCD', '#2A2218'],
-  ['answered blob', '#EADFCD', '#5E4A32'],
-  ['verse', '#DED6EE', '#1C1630'],
-  ['verse blob', '#DED6EE', '#4E3460'],
-  ['write back', '#E2D4D0', '#120A10'],
-  ['write back blob', '#E2D4D0', '#4E1F32'],
-  ['contents', '#D9CBC6', '#0E0810'],
+  ...['word', 'carried', 'prayers', 'win', 'answered', 'verse', 'write'].flatMap((k): [string, string, string][] => [
+    [k, `rc-${k}-ink`, `rc-${k}-bg`],
+    [`${k} blob`, `rc-${k}-ink`, `rc-${k}-swash`],
+  ]),
+  ['contents', 'rc-cover-ink', 'rc-cover-bg'],
 ];
 
 describe('night theme contrast (WCAG AA, small labels included)', () => {
@@ -79,7 +69,7 @@ describe('night theme contrast (WCAG AA, small labels included)', () => {
     expect(ratio(dark(fg), dark(bg))).toBeGreaterThanOrEqual(4.5);
   });
   it.each(NIGHT_RECAP)('look-back %s passes 4.5:1', (_name, fg, bg) => {
-    expect(ratio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(dark(fg), dark(bg))).toBeGreaterThanOrEqual(4.5);
   });
   it('is truly dim: near-black page, no pure white, no light fills', () => {
     expect(luminance(dark('paper'))).toBeLessThan(0.005);

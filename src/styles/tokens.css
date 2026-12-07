@@ -1,6 +1,7 @@
 /*
   Scepter design tokens. Matches scepter.mom (Scepter-Mom-App/Website).
-  Every color, font and spacing value used in the app comes from here.
+  Every colour (day and night), font, size, spacing step, radius, shadow and animation timing used in the
+  app comes from here. src/test/tokens.test.ts fails if a colour is written anywhere else.
 */
 :root {
   /* Brand colors */
@@ -30,9 +31,93 @@
   --orb-core: #c77ba0; /* the glow while her prayer is written */
   --orb-mid: #e3b4c9;
 
+  /* Fixed palettes: these screens look the same by day and night or carry their own night values below. */
+  /* Night prayer screen (always dark; docs/design/recap-and-night-brand.html) */
+  --night-bg: #07030a;
+  --night-ink: #d9cbc6; /* 13.6:1 */
+  --night-soft: #c9b9b4; /* 11.4:1 */
+  --night-mute: #a8979a; /* 7.4:1 */
+  --night-rule: rgba(201, 185, 180, 0.25);
+  --night-line: rgba(217, 203, 198, 0.6);
+  --night-btn: #1b0c18; /* solid, so the drifting shapes never tint one button more than another */
+  --night-swash: #c9637e;
+  --night-shade: #000000; /* sleep fade */
+  --night-blob-1: 58, 15, 40;
+  --night-blob-2: 25, 21, 64;
+  --night-blob-3: 42, 13, 32;
+  --night-glow: 150, 70, 110;
+  --night-glow-2: 60, 30, 90;
+
+  /* "Your week with God" contents shapes (rgb values; the night theme gives its own) */
+  --rc-cover-bg: var(--paper);
+  --rc-cover-ink: var(--ink);
+  --rc-shape-1: #f2b5c0;
+  --rc-shape-2: #e9a0b0;
+  --rc-shape-3: #f2c9cf;
+  /* Look-back pages: background, shape and text colour for each page (Barbara, 2026-12-06) */
+  --rc-word-bg: #4a1528; --rc-word-swash: #c9637e; --rc-word-ink: #f7eee6;
+  --rc-carried-bg: #2e3550; --rc-carried-swash: #55629a; --rc-carried-ink: #f2eef4;
+  --rc-prayers-bg: #a9b79a; --rc-prayers-swash: #e08a5b; --rc-prayers-ink: #1f1f17;
+  --rc-win-bg: #f2dfa6; --rc-win-swash: #e8796b; --rc-win-ink: #2a1410;
+  --rc-answered-bg: #e6cdb8; --rc-answered-swash: #b5835a; --rc-answered-ink: #24160e;
+  --rc-verse-bg: #c7bee0; --rc-verse-swash: #8e5a96; --rc-verse-ink: #1e1030;
+  --rc-write-bg: #1e1018; --rc-write-swash: #9c3d5c; --rc-write-ink: #f7eee6;
+
+  /* Opening splash (Barbara, 2026-12-07). index.html draws it before this file loads, so it repeats these
+     values; src/test/tokens.test.ts checks they match. Night shapes are --night-blob-1..3. */
+  --splash-shape-1: 242, 181, 192;
+  --splash-shape-2: 233, 160, 176;
+  --splash-shape-3: 217, 138, 160;
+  --splash-night-dot: #b0506e;
+  --splash-night-line: #8e7c80;
+
+  /* Today's night prayer button: the night prayer colours, by day too */
+  --tonight-bg: var(--night-bg);
+  --tonight-ink: var(--night-ink);
+  --tonight-mute: var(--night-mute);
+
+  /* Print and the share image stay on white paper with dark ink */
+  --print-bg: #ffffff;
+
+  /* Corners are square everywhere; only the orb and dots are round */
+  --radius: 0;
+  --radius-round: 50%;
+  --radius-mark: 2px; /* the highlighter and a chosen word, so the colour hugs the letters */
+  --shadow-leaf: 0 1px 0 var(--rule), 0 30px 60px -40px var(--shadow); /* a page lifted off the paper */
+  --shadow-float: 0 8px 24px -12px var(--shadow); /* the highlighter bar */
+  --rule-w: 1px;
+
+  /* Spacing scale (Barbara's design checkpoint, 2026-12-07). Use only these. */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-56: 56px;
+  --space-64: 64px;
+  --space-96: 96px;
+  --space-120: 120px;
+  --space-144: 144px;
+
+  /* Motion: one calm curve, three speeds. Reduce Motion turns them off (base.css). */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-soft: ease-in-out; /* breathing and slow drifts */
+  --dur-quick: 0.2s; /* taps: buttons, choices, links */
+  --dur-calm: 0.9s; /* fades */
+  --dur-slow: 1.2s; /* reveals: her prayer, look-back pages */
+  --dur-glide: 1.6s; /* shapes gliding between pages, the page bar, day/night change */
+  --dur-draw: 2.6s; /* a thin line drawing itself in */
+  --dur-switch: 0.4s; /* look-back colours switching on the tap (Barbara, 2026-12-06) */
+  --dur-breath: 3s; /* the orb breathing */
+  --dur-release: 1.8s; /* the orb opening as her prayer arrives (approved demo) */
+
   /* Type */
-  --sans: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif;
-  --serif: 'EB Garamond', Garamond, 'Times New Roman', serif;
+  --sans: 'Schibsted Grotesk', sans-serif; /* stored in the app: src/styles/fonts.css */
+  --serif: 'EB Garamond', serif;
 
   /* Sizes in rem so text grows with the phone's text-size setting */
   --text-xs: 0.8125rem; /* 13px: references, fine print */
@@ -94,6 +179,19 @@
     --card-swash: #6e2742;
     --orb-core: #6e2742; /* deep wine glow on the dark page */
     --orb-mid: #3a1226;
+
+    --rc-cover-bg: #0e0810;
+    --rc-cover-ink: #d9cbc6;
+    --rc-shape-1: #3a0f28;
+    --rc-shape-2: #191540;
+    --rc-shape-3: #2a0d20;
+    --rc-word-bg: #2e0d1a; --rc-word-swash: #6e2742; --rc-word-ink: #ead9d6;
+    --rc-carried-bg: #1b2230; --rc-carried-swash: #3e4c68; --rc-carried-ink: #dcdde6;
+    --rc-prayers-bg: #1f2619; --rc-prayers-swash: #6b4128; --rc-prayers-ink: #dcdccb;
+    --rc-win-bg: #2c2210; --rc-win-swash: #743a2e; --rc-win-ink: #eee1c4;
+    --rc-answered-bg: #2a2218; --rc-answered-swash: #5e4a32; --rc-answered-ink: #eadfcd;
+    --rc-verse-bg: #1c1630; --rc-verse-swash: #4e3460; --rc-verse-ink: #ded6ee;
+    --rc-write-bg: #120a10; --rc-write-swash: #4e1f32; --rc-write-ink: #e2d4d0;
   }
 }
 
@@ -102,9 +200,9 @@ html.theme-fade,
 html.theme-fade body,
 html.theme-fade body * {
   transition:
-    background-color 1.5s ease,
-    color 1.5s ease,
-    border-color 1.5s ease,
-    box-shadow 1.5s ease,
-    fill 1.5s ease !important;
+    background-color var(--dur-glide) var(--ease-soft),
+    color var(--dur-glide) var(--ease-soft),
+    border-color var(--dur-glide) var(--ease-soft),
+    box-shadow var(--dur-glide) var(--ease-soft),
+    fill var(--dur-glide) var(--ease-soft) !important;
 }

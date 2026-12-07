@@ -38,7 +38,8 @@
   overflow: hidden;
 }
 .rc-cover {
-  background: var(--paper);
+  background: var(--rc-cover-bg);
+  color: var(--rc-cover-ink);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -74,8 +75,8 @@
   pointer-events: none;
   will-change: transform;
   transition:
-    transform 1.6s cubic-bezier(0.33, 0, 0.2, 1),
-    opacity 1.6s ease;
+    transform var(--dur-glide) var(--ease),
+    opacity var(--dur-glide) var(--ease);
 }
 .rc-glide .rc-blob {
   inset: 0;
@@ -86,14 +87,14 @@
   top: 60px;
   width: 360px;
   height: 250px;
-  --rc-c: #f2b5c0;
+  --rc-c: var(--rc-shape-1);
 }
 .rc-cb1 {
   left: -90px;
   top: 200px;
   width: 280px;
   height: 170px;
-  --rc-c: #e9a0b0;
+  --rc-c: var(--rc-shape-2);
   opacity: 0.7;
 }
 .rc-cb2 {
@@ -101,22 +102,8 @@
   bottom: -30px;
   width: 260px;
   height: 220px;
-  --rc-c: #f2c9cf;
+  --rc-c: var(--rc-shape-3);
   opacity: 0.8;
-}
-/* Contents at night (Barbara, 2026-12-07): near-black with dim wine and indigo shapes. */
-:root[data-theme='dark'] .rc-cover {
-  background: #0e0810;
-  color: #d9cbc6;
-}
-:root[data-theme='dark'] .rc-cb0 {
-  --rc-c: #3a0f28;
-}
-:root[data-theme='dark'] .rc-cb1 {
-  --rc-c: #191540;
-}
-:root[data-theme='dark'] .rc-cb2 {
-  --rc-c: #2a0d20;
 }
 /* The slow drift moves only transform (no shape redraws), so it stays smooth on iPad. */
 @keyframes rc-lavaA {
@@ -144,13 +131,13 @@
   }
 }
 .rc-lava1 {
-  animation: rc-lavaA 30s ease-in-out infinite;
+  animation: rc-lavaA 30s var(--ease-soft) infinite;
 }
 .rc-lava2 {
-  animation: rc-lavaB 38s ease-in-out infinite;
+  animation: rc-lavaB 38s var(--ease-soft) infinite;
 }
 .rc-lava3 {
-  animation: rc-lavaA 46s ease-in-out infinite reverse;
+  animation: rc-lavaA 46s var(--ease-soft) infinite reverse;
 }
 .rc-grain {
   position: absolute;
@@ -169,15 +156,15 @@
   z-index: 1;
   max-width: 520px;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top, 0px) + 44px) var(--rc-m) 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--space-48)) var(--rc-m) 0;
 }
 .rc-mast {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 12px;
+  gap: var(--space-12);
   border-bottom: 1px solid currentColor;
-  padding-bottom: 12px;
+  padding-bottom: var(--space-12);
 }
 .rc-wordmark {
   font-family: var(--serif);
@@ -191,7 +178,7 @@
 .rc-marker {
   font-size: 0.8125rem;
   display: flex;
-  gap: 8px;
+  gap: var(--space-8);
   flex-wrap: wrap;
   margin: 0;
 }
@@ -203,7 +190,7 @@
   height: 6px;
   background: var(--tyrian);
   transform-origin: left;
-  animation: rc-draw 2.6s cubic-bezier(0.33, 0, 0.2, 1) 0.3s both;
+  animation: rc-draw var(--dur-draw) var(--ease) 0.3s both;
 }
 @keyframes rc-draw {
   from {
@@ -219,7 +206,7 @@
   font-size: clamp(3.75rem, 20vw, 5.75rem);
   line-height: 0.95;
   letter-spacing: -0.02em;
-  margin: 30px 0 22px;
+  margin: var(--space-32) 0 var(--space-24);
   overflow-wrap: anywhere;
 }
 .rc-word--sm {
@@ -230,18 +217,18 @@
   font-style: italic;
   font-size: 1.25rem;
   line-height: 1.4;
-  margin: 20px 0 0;
+  margin: var(--space-20) 0 0;
   max-width: 18em;
 }
 .rc-toc {
   position: relative;
   z-index: 1;
   max-width: 520px;
-  margin: 34px auto 0;
-  padding: 0 var(--rc-m) calc(env(safe-area-inset-bottom, 0px) + 24px);
+  margin: var(--space-32) auto 0;
+  padding: 0 var(--rc-m) calc(env(safe-area-inset-bottom, 0px) + var(--space-24));
 }
 .rc-toc__head {
-  margin-bottom: 10px;
+  margin-bottom: var(--space-12);
 }
 .rc-row {
   width: 100%;
@@ -251,7 +238,7 @@
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-16);
   padding: 0;
   min-height: 58px;
   text-align: left;
@@ -275,16 +262,16 @@
 .rc-row__dot {
   width: 11px;
   height: 11px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   border: 1.5px solid var(--ink);
-  transition: background 0.4s ease;
+  transition: background var(--dur-switch) var(--ease);
 }
 .rc-row--seen .rc-row__dot {
   background: var(--tyrian);
   border-color: var(--tyrian);
 }
 .rc-support {
-  margin: 18px 0 0;
+  margin: var(--space-20) 0 0;
   font-family: var(--serif);
   font-size: 1.125rem;
 }
@@ -297,11 +284,11 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--tap, 48px);
-  margin-top: 18px;
+  margin-top: var(--space-20);
   font-size: 0.9375rem;
 }
 .rc-cover__line {
-  margin-top: 28px;
+  margin-top: var(--space-32);
 }
 .recap .crisis-line {
   margin: 0;
@@ -314,9 +301,9 @@
 /* One page */
 .rc-page {
   transition:
-    background-color 0.4s ease,
-    color 0.4s ease;
-  animation: rc-up 0.45s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+    background-color var(--dur-switch) var(--ease),
+    color var(--dur-switch) var(--ease);
+  animation: rc-up var(--dur-calm) var(--ease) both;
 }
 @keyframes rc-up {
   from {
@@ -333,15 +320,15 @@
   justify-content: space-between;
   align-items: center;
   border-bottom: 1px solid currentColor;
-  padding-bottom: 12px;
+  padding-bottom: var(--space-12);
 }
 .rc-linkbtn {
   border: 0;
   background: transparent;
   color: inherit;
   cursor: pointer;
-  padding: 14px 0 14px 14px;
-  margin: -14px 0;
+  padding: var(--space-16) 0 var(--space-16) var(--space-16);
+  margin: calc(-1 * var(--space-16)) 0;
   font: inherit;
   font-size: 0.9375rem;
   text-decoration: underline;
@@ -349,15 +336,15 @@
 }
 .rc-pbar {
   height: 6px;
-  margin-top: 28px;
+  margin-top: var(--space-32);
   transform-origin: left;
   will-change: transform;
   /* Width is set by scaleX (one equal step per page). It draws in from nothing when a page opens from
      Contents, then grows or shrinks smoothly to each page's step. */
-  animation: rc-grow 2.6s cubic-bezier(0.33, 0, 0.2, 1) 0.3s backwards;
+  animation: rc-grow var(--dur-draw) var(--ease) 0.3s backwards;
   transition:
-    transform 1.6s cubic-bezier(0.33, 0, 0.2, 1),
-    background-color 0.4s ease;
+    transform var(--dur-glide) var(--ease),
+    background-color var(--dur-switch) var(--ease);
 }
 @keyframes rc-grow {
   from {
@@ -369,7 +356,7 @@
   font-weight: 400;
   line-height: 1.02;
   letter-spacing: -0.015em;
-  margin: 22px 0 0;
+  margin: var(--space-24) 0 0;
   overflow-wrap: anywhere;
 }
 .rc-title--verse {
@@ -380,21 +367,21 @@
   text-wrap: pretty;
 }
 .rc-title--verse + .rc-ref {
-  margin-top: 18px;
-  padding-top: 12px;
+  margin-top: var(--space-20);
+  padding-top: var(--space-12);
   border-top: 1px solid currentColor;
   width: fit-content;
 }
 .rc-body {
   font-family: var(--serif);
-  margin: 22px 0 0;
+  margin: var(--space-24) 0 0;
   font-size: 1.3125rem;
   line-height: 1.45;
   max-width: 20em;
 }
 .rc-plist {
   list-style: none;
-  margin: 24px 0 0;
+  margin: var(--space-24) 0 0;
   padding: 0;
   max-width: 20em;
   font-family: var(--serif);
@@ -403,13 +390,13 @@
 }
 .rc-plist li {
   border-top: 1px solid;
-  padding: 12px 0;
+  padding: var(--space-12) 0;
 }
 .rc-plist li:last-child {
   border-bottom: 1px solid;
 }
 .rc-psec {
-  margin-top: 34px;
+  margin-top: var(--space-32);
   max-width: 20em;
 }
 .rc-psec__head {
@@ -419,17 +406,17 @@
   letter-spacing: 0.02em;
 }
 .rc-plist--sm {
-  margin-top: 8px;
+  margin-top: var(--space-8);
   font-size: 1.125rem;
 }
 .rc-ref {
   font-size: 0.8125rem;
   letter-spacing: 0.02em;
-  margin: 10px 0 0;
+  margin: var(--space-12) 0 0;
   opacity: 0.85;
 }
 .rc-ai {
-  margin: 22px 0 0;
+  margin: var(--space-24) 0 0;
   font-size: 0.8125rem;
   opacity: 0.85;
 }
@@ -438,14 +425,14 @@
   align-items: center;
   justify-content: center;
   min-height: 48px;
-  padding: 14px 26px;
+  padding: var(--space-16) var(--space-24);
   border: 1px solid currentColor;
-  border-radius: 0;
+  border-radius: var(--radius);
   font: inherit;
   font-weight: 500;
   cursor: pointer;
   text-decoration: none;
-  margin-top: 28px;
+  margin-top: var(--space-32);
 }
 .rc-btn--ink {
   background: var(--ink);
@@ -469,7 +456,7 @@
   width: calc(100% - 2 * var(--rc-m));
   max-width: 476px;
   margin: auto auto 0;
-  padding-top: 32px;
+  padding-top: var(--space-32);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -477,7 +464,7 @@
 .rc-sq {
   width: 52px;
   height: 52px;
-  border-radius: 0;
+  border-radius: var(--radius);
   cursor: pointer;
   font: inherit;
   font-size: 1.125rem;
@@ -488,7 +475,7 @@
   width: calc(100% - 2 * var(--rc-m));
   max-width: 476px;
   margin: 0 auto;
-  padding: 22px 0 calc(env(safe-area-inset-bottom, 0px) + 18px);
+  padding: var(--space-24) 0 calc(env(safe-area-inset-bottom, 0px) + var(--space-20));
   font-size: 0.8125rem;
 }
 
@@ -527,7 +514,7 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: calc(env(safe-area-inset-top, 0px) + 56px) 0 calc(env(safe-area-inset-bottom, 0px) + 40px);
+    padding: calc(env(safe-area-inset-top, 0px) + var(--space-56)) 0 calc(env(safe-area-inset-bottom, 0px) + var(--space-40));
   }
   .rc-cgrid .rc-wrap {
     max-width: calc(var(--rc-col) + 2 * var(--rc-m));
@@ -536,20 +523,20 @@
   }
   .rc-cgrid .rc-toc {
     max-width: calc(var(--rc-col) + 2 * var(--rc-m));
-    margin-top: 56px;
+    margin-top: var(--space-56);
     width: 100%;
   }
   .rc-word {
     font-size: clamp(5rem, min(15vw, 11vh), 9rem);
-    margin: 40px 0 28px;
+    margin: var(--space-40) 0 var(--space-32);
   }
   .rc-dek {
     font-size: 1.625rem;
-    margin-top: 26px;
+    margin-top: var(--space-24);
   }
   .rc-row {
     min-height: 76px;
-    gap: 22px;
+    gap: var(--space-24);
   }
   .rc-row__num {
     font-size: 0.9375rem;
@@ -564,29 +551,29 @@
   }
   .rc-page .rc-wrap {
     max-width: calc(var(--rc-col) + 2 * var(--rc-m));
-    padding-top: calc(env(safe-area-inset-top, 0px) + 56px);
+    padding-top: calc(env(safe-area-inset-top, 0px) + var(--space-56));
   }
   .rc-linkbtn {
     font-size: 1.0625rem;
   }
   .rc-pbar {
     height: 7px;
-    margin-top: 40px;
+    margin-top: var(--space-40);
   }
   .rc-title {
-    margin-top: 30px;
+    margin-top: var(--space-32);
   }
   .rc-body,
   .rc-plist {
     font-size: 1.75rem;
-    margin-top: 30px;
+    margin-top: var(--space-32);
     max-width: 22em;
   }
   .rc-plist li {
-    padding: 16px 0;
+    padding: var(--space-16) 0;
   }
   .rc-psec {
-    margin-top: 44px;
+    margin-top: var(--space-48);
     max-width: 22em;
   }
   .rc-psec__head {
@@ -594,25 +581,25 @@
   }
   .rc-plist--sm {
     font-size: 1.5rem;
-    margin-top: 10px;
+    margin-top: var(--space-12);
   }
   .rc-ref,
   .rc-ai {
     font-size: 1rem;
-    margin-top: 14px;
+    margin-top: var(--space-16);
   }
   .rc-btn {
     min-height: 60px;
-    padding: 18px 34px;
+    padding: var(--space-20) var(--space-32);
     font-size: 1.125rem;
-    margin-top: 40px;
+    margin-top: var(--space-40);
   }
   .rc-btn--ink {
     margin-top: 0;
   }
   .rc-pager {
     max-width: var(--rc-col);
-    padding-top: 48px;
+    padding-top: var(--space-48);
   }
   .rc-sq {
     width: 64px;
@@ -621,7 +608,7 @@
   }
   .rc-page__line {
     max-width: var(--rc-col);
-    padding: 28px 0 calc(env(safe-area-inset-bottom, 0px) + 32px);
+    padding: var(--space-32) 0 calc(env(safe-area-inset-bottom, 0px) + var(--space-32));
     font-size: 0.9375rem;
   }
 }

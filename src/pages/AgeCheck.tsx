@@ -81,7 +81,8 @@ export function AgeCheck() {
         try {
           setProfile(await confirmAge(client, session.user.id));
         } catch (err) {
-          setError(`We couldn’t save that just now. Please try again. (Details: ${errorDetail(err)})`);
+          console.warn(errorDetail(err));
+          setError('We couldn’t save that just now. Please try again.');
           setBusy(false);
         }
       }}

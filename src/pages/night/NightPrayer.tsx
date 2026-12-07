@@ -279,7 +279,7 @@ export function NightPrayer() {
       ) : null}
       {silent && stage >= 1 ? (
         <p className="night__silent" role="status">
-          This device isn’t reading aloud right now, so the words stay on screen. Check that the volume is up. (Details: {silent})
+          This device isn’t reading aloud right now, so the words stay on screen. Check that the volume is up.
         </p>
       ) : null}
       <div className={`night__dim${stage === 4 ? ' night__dim--on' : ''}`} aria-hidden="true" />

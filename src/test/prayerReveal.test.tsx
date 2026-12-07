@@ -19,6 +19,7 @@ const OK = {
   },
 };
 const css = readFileSync(join(import.meta.dirname, '..', 'styles', 'pages.css'), 'utf8');
+const tokens = readFileSync(join(import.meta.dirname, '..', 'styles', 'tokens.css'), 'utf8');
 
 afterEach(() => {
   REVEAL.minWaitMs = 0;
@@ -51,10 +52,13 @@ describe('prayer lines', () => {
   });
 
   it('ink: 7px blur, 10px lower, clear, over 1.2 s; the orb breathes on 3 s and opens over 1.8 s', () => {
-    expect(css).toMatch(/\.ink-line \{\s*animation: ink-settle 1\.2s/);
+    expect(css).toMatch(/\.ink-line \{\s*animation: ink-settle var\(--dur-slow\)/);
+    expect(tokens).toContain('--dur-slow: 1.2s;');
+    expect(tokens).toContain('--dur-breath: 3s;');
+    expect(tokens).toContain('--dur-release: 1.8s;');
     expect(css).toMatch(/@keyframes ink-settle \{\s*from \{\s*opacity: 0;\s*filter: blur\(7px\);\s*transform: translateY\(10px\);/);
-    expect(css).toContain('animation: orb-breathe 3s ease-in-out infinite');
-    expect(css).toContain('animation: orb-release 1.8s ease-out both');
+    expect(css).toContain('animation: orb-breathe var(--dur-breath) var(--ease-soft) infinite');
+    expect(css).toContain('animation: orb-release var(--dur-release) var(--ease) both');
   });
 
   it('Reduce Motion: a still orb, the prayer fades in as one block', () => {

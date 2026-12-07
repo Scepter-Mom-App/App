@@ -1,14 +1,14 @@
 /*
  * Night prayer (approved: docs/design/recap-and-night-brand.html). Near-black, large text, slow dim
  * shapes. iPad smoothness: no live blur or blend modes; soft radial-gradient shapes moved by
- * transform only. Text colours keep WCAG AA on #07030A.
+ * transform only. Colours: --night-* in tokens.css.
  */
 .night {
-  --n-bg: #07030a;
-  --n-ink: #d9cbc6; /* 13.6:1 */
-  --n-soft: #c9b9b4; /* 11.4:1 */
-  --n-mute: #a8979a; /* 7.4:1 */
-  --n-rule: rgba(201, 185, 180, 0.25);
+  --n-bg: var(--night-bg);
+  --n-ink: var(--night-ink);
+  --n-soft: var(--night-soft);
+  --n-mute: var(--night-mute);
+  --n-rule: var(--night-rule);
   --n-m: max(22px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
   position: fixed;
   inset: 0;
@@ -27,7 +27,7 @@
 /* Slow shapes */
 .night__blob {
   position: absolute;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   pointer-events: none;
   will-change: transform;
 }
@@ -36,24 +36,24 @@
   top: 40px;
   width: 460px;
   height: 380px;
-  background: radial-gradient(closest-side, rgba(58, 15, 40, 0.6), rgba(58, 15, 40, 0) 100%);
-  animation: night-driftA 48s ease-in-out infinite;
+  background: radial-gradient(closest-side, rgba(var(--night-blob-1), 0.6), rgba(var(--night-blob-1), 0) 100%);
+  animation: night-driftA 48s var(--ease-soft) infinite;
 }
 .night__blob--2 {
   right: -150px;
   top: 420px;
   width: 420px;
   height: 400px;
-  background: radial-gradient(closest-side, rgba(25, 21, 64, 0.65), rgba(25, 21, 64, 0) 100%);
-  animation: night-driftB 60s ease-in-out infinite;
+  background: radial-gradient(closest-side, rgba(var(--night-blob-2), 0.65), rgba(var(--night-blob-2), 0) 100%);
+  animation: night-driftB 60s var(--ease-soft) infinite;
 }
 .night__blob--3 {
   left: 30px;
   bottom: -70px;
   width: 340px;
   height: 300px;
-  background: radial-gradient(closest-side, rgba(42, 13, 32, 0.5), rgba(42, 13, 32, 0) 100%);
-  animation: night-driftA 72s ease-in-out infinite reverse;
+  background: radial-gradient(closest-side, rgba(var(--night-blob-3), 0.5), rgba(var(--night-blob-3), 0) 100%);
+  animation: night-driftA 72s var(--ease-soft) infinite reverse;
 }
 @keyframes night-driftA {
   0%,
@@ -90,9 +90,9 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 12px;
+  gap: var(--space-12);
   border-bottom: 1px solid var(--n-rule);
-  padding-bottom: 12px;
+  padding-bottom: var(--space-12);
   font-size: var(--text-xs);
   color: var(--n-mute);
 }
@@ -102,11 +102,11 @@
   color: var(--n-ink);
 }
 .night__dot {
-  color: #c9637e;
+  color: var(--night-swash);
 }
 .night__marker {
   display: flex;
-  gap: 10px;
+  gap: var(--space-12);
   flex-wrap: wrap;
   align-items: baseline;
 }
@@ -118,7 +118,7 @@
   color: var(--n-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
-  padding: 6px 0 6px 6px;
+  padding: var(--space-8) 0 var(--space-8) var(--space-8);
 }
 
 /* Stages */
@@ -134,10 +134,10 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 24px;
-  padding: calc(env(safe-area-inset-top, 0px) + 96px) max(32px, var(--n-m)) calc(env(safe-area-inset-bottom, 0px) + 140px);
+  gap: var(--space-24);
+  padding: calc(env(safe-area-inset-top, 0px) + var(--space-96)) max(var(--space-32), var(--n-m)) calc(env(safe-area-inset-bottom, 0px) + var(--space-144));
   overflow-y: auto;
-  animation: night-fade 2.4s ease both;
+  animation: night-fade 2.4s var(--ease) both;
 }
 .night__stage--center {
   align-items: flex-start;
@@ -169,19 +169,19 @@
 .night__choices {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--space-12);
 }
 .night__btn {
-  border: 1px solid rgba(217, 203, 198, 0.6);
-  background: rgba(120, 50, 90, 0.18);
+  border: 1px solid var(--night-line);
+  background: var(--night-btn);
   color: var(--n-ink);
   min-height: 56px;
-  padding: 0 36px;
+  padding: 0 var(--space-40);
   cursor: pointer;
   font-family: var(--sans);
   font-weight: 500;
   font-size: var(--text-md);
-  border-radius: 0;
+  border-radius: var(--radius);
 }
 .night a:focus-visible,
 .night button:focus-visible {
@@ -206,16 +206,16 @@
 .night__breath {
   position: absolute;
   inset: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(150, 70, 110, 0.55) 0%, rgba(60, 30, 90, 0.35) 45%, rgba(7, 3, 10, 0) 72%);
+  border-radius: var(--radius-round);
+  background: radial-gradient(circle, rgba(var(--night-glow), 0.55) 0%, rgba(var(--night-glow-2), 0.35) 45%, transparent 72%);
   transform: scale(0.55);
   opacity: 0.45;
-  transition: transform 5s ease-in-out, opacity 5s ease-in-out;
+  transition: transform 5s var(--ease-soft), opacity 5s var(--ease-soft);
 }
 .night__breath--ring {
   inset: 22%;
   background: none;
-  border: 1px solid rgba(201, 185, 180, 0.25);
+  border: 1px solid var(--night-rule);
 }
 /* The circle follows the voice: it grows on each "breathe in" and settles on "let it go". Three times only. */
 .night__circle--in .night__breath {
@@ -229,7 +229,7 @@
   font-style: italic;
   font-size: 1.625rem;
   color: var(--n-ink);
-  animation: night-word 1.2s ease both;
+  animation: night-word var(--dur-slow) var(--ease) both;
 }
 @keyframes night-word {
   from {
@@ -242,7 +242,7 @@
 
 /* Verse, prayer, ending */
 .night__text {
-  gap: 18px;
+  gap: var(--space-20);
 }
 .night__verse {
   margin: 0;
@@ -291,7 +291,7 @@
   width: fit-content;
   border: 0;
   background: none;
-  padding: 10px 14px;
+  padding: var(--space-12) var(--space-16);
   font: inherit;
   font-size: var(--text-xs);
   color: var(--n-mute);
@@ -314,12 +314,12 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: #000;
+  background: var(--night-shade);
   opacity: 0;
   pointer-events: none;
 }
 .night__dim--on {
-  animation: night-dim 9s 3s ease both;
+  animation: night-dim 9s 3s var(--ease-soft) both;
 }
 @keyframes night-dim {
   from {
@@ -380,7 +380,7 @@
   .night__stage {
     align-items: center;
     text-align: center;
-    padding: calc(env(safe-area-inset-top, 0px) + 120px) var(--n-edge) calc(env(safe-area-inset-bottom, 0px) + 140px);
+    padding: calc(env(safe-area-inset-top, 0px) + var(--space-120)) var(--n-edge) calc(env(safe-area-inset-bottom, 0px) + var(--space-144));
   }
   .night__choices {
     justify-content: center;
@@ -394,7 +394,7 @@
   }
   .night__btn {
     min-height: 72px;
-    padding: 0 64px;
+    padding: 0 var(--space-64);
     font-size: 1.25rem;
   }
   .night__circle {

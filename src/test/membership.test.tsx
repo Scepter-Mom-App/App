@@ -33,7 +33,7 @@ afterEach(() => {
 describe('free prayers and the paywall', () => {
   it('shows how many free prayers are left', async () => {
     renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED, prayers: [oldPrayer(1)] }).client);
-    expect(await screen.findByText('2 free prayers left before membership.')).toBeInTheDocument();
+    expect(await screen.findByText('A few free prayers are still yours before membership.')).toBeInTheDocument();
   });
 
   it('invites her to membership once her free prayers are used', async () => {
@@ -154,7 +154,7 @@ describe('Settings: manage or cancel', () => {
 
   it('offers membership to someone who is not a member', async () => {
     renderAt('/settings', fakeSupabase({ signedIn: true, profile: ONBOARDED }).client);
-    expect(await screen.findByText(/Not a member yet\. 3 free prayers left\./)).toBeInTheDocument();
+    expect(await screen.findByText(/Not a member yet\. A few free prayers are still yours\./)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Become a member' })).toHaveAttribute('href', '/membership');
     expect(screen.queryByRole('button', { name: 'Manage or cancel membership' })).toBeNull();
   });

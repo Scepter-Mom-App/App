@@ -88,7 +88,7 @@ export function describeMembership(m: Membership): string {
     }
     default: {
       const left = freeLeft(m);
-      return left > 0 ? `Not a member yet. ${left} free ${left === 1 ? 'prayer' : 'prayers'} left.` : 'Not a member.';
+      return left > 0 ? `Not a member yet. ${freeWords(left)}` : 'Not a member.';
     }
   }
 }
@@ -120,4 +120,9 @@ export async function startCheckout(client: SupabaseClient, plan: PlanId): Promi
 /** Sends her to Stripe's page to change her card or cancel. */
 export async function openPortal(client: SupabaseClient): Promise<void> {
   window.location.assign(await billing(client, { action: 'portal' }));
+}
+
+/** No prayer counts shown to her (design checkpoint, 2026-12-07): gentle words instead of a number. */
+export function freeWords(left: number, tail = ''): string {
+  return `${left === 1 ? 'A free prayer is' : 'A few free prayers are'} still yours${tail}.`;
 }

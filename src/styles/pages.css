@@ -1,27 +1,27 @@
 /* Home placeholder */
 .home__title {
-  margin-top: 28px;
+  margin-top: var(--space-32);
 }
 .home__bar {
-  margin: 22px 0 26px;
+  margin: var(--space-24) 0 var(--space-24);
 }
 .home__soon {
-  margin: 20px 0 32px;
+  margin: var(--space-20) 0 var(--space-32);
   max-width: 26em;
 }
 
 /* Design preview */
 .preview__title {
-  margin: 16px 0 32px;
+  margin: var(--space-16) 0 var(--space-32);
 }
 .preview .section > .marker {
-  margin-bottom: 18px;
+  margin-bottom: var(--space-20);
 }
 .preview__wordmark {
-  padding: 8px 0;
+  padding: var(--space-8) 0;
 }
 .preview__question {
-  margin-bottom: 24px;
+  margin-bottom: var(--space-24);
 }
 .preview__step {
   color: var(--tyrian);
@@ -31,7 +31,7 @@
   list-style: none;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 18px 14px;
+  gap: var(--space-20) var(--space-16);
 }
 .swatch {
   display: flex;
@@ -40,7 +40,7 @@
 .swatch__chip {
   height: 56px;
   border: 1px solid var(--rule);
-  margin-bottom: 8px;
+  margin-bottom: var(--space-8);
 }
 .swatch__name {
   font-weight: 500;
@@ -58,7 +58,7 @@
 /* Notices (errors, gentle warnings) */
 .notice {
   border-left: 2px solid var(--tyrian);
-  padding: 4px 0 4px 14px;
+  padding: var(--space-4) 0 var(--space-4) var(--space-16);
   color: var(--ink);
   max-width: 30em;
 }
@@ -68,12 +68,12 @@
   --space: 22px;
 }
 .signin .h1 {
-  margin-top: 8px;
+  margin-top: var(--space-8);
 }
 .signin__alt {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 20px;
+  gap: var(--space-4) var(--space-20);
 }
 
 /* Onboarding */
@@ -90,7 +90,7 @@
   outline: none;
 }
 .onboarding__actions {
-  padding-top: 12px;
+  padding-top: var(--space-12);
 }
 .promises {
   list-style: none;
@@ -101,8 +101,8 @@
   counter-increment: n;
   display: grid;
   grid-template-columns: 44px 1fr;
-  gap: 0 12px;
-  padding: 18px 0;
+  gap: 0 var(--space-12);
+  padding: var(--space-20) 0;
   border-bottom: 1px solid var(--rule);
 }
 .promises li::before {
@@ -124,7 +124,7 @@
 
 /* Today */
 .today__greeting {
-  margin-top: 8px;
+  margin-top: var(--space-8);
 }
 
 /* Simple list with thin rules */
@@ -133,7 +133,7 @@
   border-top: 1px solid var(--rule);
 }
 .plain-list li {
-  padding: 14px 0;
+  padding: var(--space-16) 0;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -144,21 +144,21 @@
   color: var(--tyrian);
   text-decoration: none;
   border-bottom: 1px solid currentColor;
-  padding: 12px 0 1px;
+  padding: var(--space-12) 0 1px;
 }
 .onboarding__actions > * + * {
-  margin-top: 12px;
+  margin-top: var(--space-12);
 }
 
 /* Crisis support */
 .support__title {
-  margin-top: 8px;
+  margin-top: var(--space-8);
 }
 .support__title:focus {
   outline: none;
 }
 .support__lede {
-  margin: 16px 0 28px;
+  margin: var(--space-16) 0 var(--space-32);
   font-size: var(--text-lg);
   max-width: 28em;
 }
@@ -167,7 +167,7 @@
   border-top: 1px solid var(--rule);
 }
 .support__item {
-  padding: 24px 0;
+  padding: var(--space-24) 0;
   border-bottom: 1px solid var(--rule);
 }
 .support__name {
@@ -177,22 +177,22 @@
 }
 .support__desc {
   color: var(--grey);
-  margin: 2px 0 16px;
+  margin: 2px 0 var(--space-16);
 }
 .support__actions {
   display: grid;
-  gap: 12px;
+  gap: var(--space-12);
 }
 .support__btn {
   min-height: 56px;
   font-size: 1.0625rem;
 }
 .support__note {
-  margin-top: 12px;
+  margin-top: var(--space-12);
   max-width: 34em;
 }
 .support__back {
-  margin-top: 24px;
+  margin-top: var(--space-24);
 }
 @media (min-width: 560px) {
   .support__actions {
@@ -200,15 +200,10 @@
   }
 }
 
-.error-detail {
-  margin-top: 6px;
-  padding-left: 16px;
-  word-break: break-word;
-}
 
 /* Prayer card */
 .prayer-card .scripture {
-  margin-bottom: 24px;
+  margin-bottom: var(--space-24);
 }
 .prayer-card__celebrate {
   font-size: var(--text-xs);
@@ -217,18 +212,18 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   border-top: 1px solid var(--gilt);
-  padding-top: 10px;
-  margin-bottom: 20px;
+  padding-top: var(--space-12);
+  margin-bottom: var(--space-20);
   display: inline-block;
 }
 .prayer-card--celebrate .scripture__text {
   color: var(--ink);
 }
 .prayer-card__text {
-  margin-bottom: 22px;
+  margin-bottom: var(--space-24);
 }
 .prayer-card__step {
-  padding-top: 14px;
+  padding-top: var(--space-16);
   border-top: 1px solid var(--rule);
   font-size: var(--text-md);
   line-height: 1.55;
@@ -242,30 +237,30 @@
 .prayer-card__thumbs {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 8px;
+  gap: var(--space-4) var(--space-8);
 }
 .prayer-card__actions {
-  margin-top: 22px;
+  margin-top: var(--space-24);
   border-top: 1px solid var(--rule);
-  padding-top: 8px;
+  padding-top: var(--space-8);
 }
 .prayer-card__rate {
-  margin-top: 12px;
+  margin-top: var(--space-12);
 }
 .prayer-card__note {
-  margin-top: 12px;
+  margin-top: var(--space-12);
   --space: 12px;
 }
 .prayer-card__status {
   min-height: 1.4em;
-  margin-top: 6px;
+  margin-top: var(--space-8);
 }
 .icon-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-8);
   min-height: var(--tap);
-  padding: 8px 10px;
+  padding: var(--space-8) var(--space-12);
   background: none;
   border: 0;
   color: var(--ink);
@@ -281,7 +276,7 @@
   cursor: not-allowed;
 }
 .icon-btn:first-child {
-  margin-left: -10px;
+  margin-left: calc(-1 * var(--space-12));
 }
 .today__links {
   text-align: left;
@@ -290,13 +285,13 @@
   font-family: var(--serif);
   font-size: var(--text-prayer);
   line-height: 1.45;
-  margin: 16px 0 0;
+  margin: var(--space-16) 0 0;
   max-width: 28em;
 }
 
 /* Journal */
 .journal .scripture {
-  margin-top: 4px;
+  margin-top: var(--space-4);
 }
 .journal__prompt {
   font-family: var(--serif);
@@ -310,27 +305,27 @@
   font-size: var(--text-prayer);
   line-height: 1.4;
   color: var(--ink);
-  margin-bottom: 12px;
+  margin-bottom: var(--space-12);
 }
 .entry-editor__field .field__input--area {
   min-height: 12em;
   border: 1px solid var(--rule);
   background: var(--white);
-  padding: 14px 16px;
+  padding: var(--space-16) var(--space-16);
   font-size: 1.1875rem;
 }
 .entry-editor__field .field__input--area:focus {
   border: 1px solid var(--tyrian);
-  padding: 14px 16px;
+  padding: var(--space-16) var(--space-16);
 }
 .entry-editor__voice {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
+  gap: var(--space-8) var(--space-16);
 }
 .journal__private {
-  margin-top: 8px;
+  margin-top: var(--space-8);
 }
 .journal__body {
   font-family: var(--serif);
@@ -341,7 +336,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-4);
 }
 .entry-list {
   list-style: none;
@@ -350,7 +345,7 @@
 .entry-list__item {
   display: grid;
   gap: 2px;
-  padding: 14px 2px;
+  padding: var(--space-16) 2px;
   border-bottom: 1px solid var(--rule);
   text-decoration: none;
   min-height: var(--tap);
@@ -368,7 +363,7 @@
 }
 .entry-list__tags {
   display: flex;
-  gap: 12px;
+  gap: var(--space-12);
   font-size: var(--text-xs);
   color: var(--grey);
 }
@@ -383,22 +378,22 @@
 .entry-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--space-12);
 }
 .answered {
   border-top: 1px solid var(--gilt);
-  padding-top: 12px;
+  padding-top: var(--space-12);
 }
 .answered-list {
   list-style: none;
   border-top: 1px solid var(--rule);
 }
 .answered-list li {
-  padding: 18px 0;
+  padding: var(--space-20) 0;
   border-bottom: 1px solid var(--rule);
 }
 .answered-list .prayer {
-  margin: 6px 0;
+  margin: var(--space-8) 0;
 }
 .answered-list__from {
   font-size: var(--text-sm);
@@ -407,7 +402,7 @@
 
 .running__nav {
   display: flex;
-  gap: 20px;
+  gap: var(--space-20);
 }
 
 /* Membership */
@@ -415,7 +410,7 @@
   --space: 20px;
 }
 .membership__promises li {
-  padding: 10px 0;
+  padding: var(--space-12) 0;
 }
 
 /* Ask for Wisdom (Milestone 7) */
@@ -435,24 +430,24 @@
 }
 .wisdom-answer__weigh li {
   border-top: 1px solid var(--rule);
-  padding: 12px 0;
+  padding: var(--space-12) 0;
 }
 .wisdom-answer__weigh li:last-child {
   border-bottom: 1px solid var(--rule);
 }
 .wisdom__example {
   border-top: 1px solid var(--rule);
-  padding-top: 28px;
-  margin-top: 12px;
+  padding-top: var(--space-32);
+  margin-top: var(--space-12);
 }
 .wisdom__saved {
   border-top: 1px solid var(--rule);
-  padding-top: 20px;
+  padding-top: var(--space-20);
 }
 .today__links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 18px;
+  gap: 0 var(--space-20);
 }
 
 /* Gifts and codes (Milestone 6) */
@@ -473,7 +468,7 @@
   color: var(--tyrian);
   border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
-  padding: 14px 0;
+  padding: var(--space-16) 0;
   text-align: center;
 }
 .notice--calm {
@@ -482,9 +477,9 @@
 .gift-card {
   background: var(--white);
   border-top: 3px solid var(--tyrian);
-  padding: 32px 26px 28px;
+  padding: var(--space-32) var(--space-24) var(--space-32);
   display: grid;
-  gap: 16px;
+  gap: var(--space-16);
   max-width: 30rem;
 }
 .gift-card__title {
@@ -492,7 +487,7 @@
   font-size: var(--text-h2);
   line-height: 1.05;
   color: var(--ink);
-  margin: 8px 0 0;
+  margin: var(--space-8) 0 0;
 }
 .gift-card__lede,
 .gift-card__how {
@@ -510,11 +505,11 @@
 }
 .gift-card__code {
   display: grid;
-  gap: 6px;
+  gap: var(--space-8);
   text-align: center;
   border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
-  padding: 18px 0;
+  padding: var(--space-20) 0;
 }
 .gift-card__label {
   font-size: var(--text-xs);
@@ -543,7 +538,7 @@
 }
 .admin__batches > li {
   border-top: 1px solid var(--rule);
-  padding: 14px 0;
+  padding: var(--space-16) 0;
 }
 .admin__church {
   font-family: var(--serif);
@@ -555,7 +550,7 @@
   justify-content: space-between;
   align-items: baseline;
   border-bottom: 1px solid var(--rule);
-  padding: 8px 0;
+  padding: var(--space-8) 0;
 }
 .admin__code-text {
   letter-spacing: 0.08em;
@@ -569,14 +564,12 @@
 
 /* Journal export: a branded, print-ready document */
 .journal-doc__tools {
-  margin-bottom: 28px;
+  margin-bottom: var(--space-32);
 }
 .journal-doc__page {
   background: var(--white);
-  padding: 32px 24px 28px;
-  box-shadow:
-    0 1px 0 var(--rule),
-    0 30px 60px -40px var(--shadow);
+  padding: var(--space-32) var(--space-24) var(--space-32);
+  box-shadow: var(--shadow-leaf);
 }
 .journal-doc__wordmark {
   font-family: var(--serif);
@@ -586,7 +579,7 @@
 .journal-doc__bar {
   height: 4px;
   background: var(--tyrian);
-  margin: 18px 0 22px;
+  margin: var(--space-20) 0 var(--space-24);
 }
 .journal-doc__title {
   font-family: var(--serif);
@@ -595,16 +588,16 @@
   line-height: 1.1;
 }
 .journal-doc__meta {
-  margin-top: 6px;
+  margin-top: var(--space-8);
   font-size: var(--text-sm);
   color: var(--grey);
 }
 .journal-doc__head {
-  padding-bottom: 20px;
+  padding-bottom: var(--space-20);
   border-bottom: 1px solid var(--rule);
 }
 .journal-doc__entry {
-  padding: 22px 0;
+  padding: var(--space-24) 0;
   border-bottom: 1px solid var(--rule);
   break-inside: avoid-page;
 }
@@ -620,7 +613,7 @@
   font-weight: 500;
 }
 .journal-doc__prompt {
-  margin-top: 8px;
+  margin-top: var(--space-8);
   font-family: var(--serif);
   font-style: italic;
   font-size: 1.125rem;
@@ -632,7 +625,7 @@
   color: var(--grey);
 }
 .journal-doc__body {
-  margin-top: 12px;
+  margin-top: var(--space-12);
   font-family: var(--serif);
   font-size: 1.1875rem;
   line-height: 1.55;
@@ -640,8 +633,8 @@
   overflow-wrap: anywhere;
 }
 .journal-doc__answered {
-  margin-top: 12px;
-  padding-top: 8px;
+  margin-top: var(--space-12);
+  padding-top: var(--space-8);
   border-top: 1px solid var(--gilt);
   font-family: var(--serif);
   font-size: 1.0625rem;
@@ -652,16 +645,16 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--tyrian);
-  margin-right: 6px;
+  margin-right: var(--space-8);
 }
 .journal-doc__foot {
-  padding-top: 18px;
+  padding-top: var(--space-20);
   font-size: var(--text-xs);
   color: var(--grey);
 }
 @media (min-width: 820px) {
   .journal-doc__page {
-    padding: 56px 64px 44px;
+    padding: var(--space-56) var(--space-64) var(--space-48);
   }
 }
 
@@ -672,7 +665,7 @@
   }
   html,
   body {
-    background: #fff !important;
+    background: var(--print-bg) !important;
   }
   .running,
   .colophon,
@@ -709,7 +702,7 @@
   padding: 0.05em 0;
   margin: 0;
   cursor: pointer;
-  border-radius: 2px;
+  border-radius: var(--radius-mark);
   -webkit-tap-highlight-color: transparent;
 }
 .verse-words__word.is-on {
@@ -730,17 +723,17 @@
 }
 .movement__actions {
   display: grid;
-  gap: 8px;
+  gap: var(--space-8);
 }
 .entry-section + .entry-section {
-  margin-top: 1.5rem;
+  margin-top: var(--space-24);
 }
 .entry-section__prompt {
   font-size: var(--text-xs);
   color: var(--grey);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-4);
 }
 .entry-word {
   font-family: var(--serif);
@@ -762,10 +755,10 @@
 .today__night {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 22px 22px 20px;
-  background: #07030a;
-  color: #d9cbc6;
+  gap: var(--space-8);
+  padding: var(--space-24) var(--space-24) var(--space-20);
+  background: var(--tonight-bg);
+  color: var(--tonight-ink);
   text-decoration: none;
   border-top: 3px solid var(--tyrian);
 }
@@ -789,14 +782,14 @@
 }
 .today__night-hint {
   font-size: var(--text-sm);
-  color: #a8979a;
+  color: var(--tonight-mute);
 }
 
 /* Morning reminder offer, under her prayer (Milestone 9) */
 .reminder-offer {
   border-top: 1px solid var(--rule);
   border-bottom: 1px solid var(--rule);
-  padding: 20px 0;
+  padding: var(--space-20) 0;
 }
 .reminder-offer__title {
   margin: 0;
@@ -809,7 +802,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 20px;
+  gap: var(--space-12) var(--space-20);
 }
 
 /* Add to home screen guide */
@@ -817,7 +810,7 @@
   margin: 0;
   padding-left: 1.4em;
   display: grid;
-  gap: 14px;
+  gap: var(--space-16);
   font-size: var(--text-md);
   line-height: 1.55;
 }
@@ -832,8 +825,8 @@
 }
 .legal__section {
   border-top: 1px solid var(--rule);
-  padding-top: 20px;
-  margin-top: 28px;
+  padding-top: var(--space-20);
+  margin-top: var(--space-32);
 }
 .legal__h {
   font-family: var(--serif);
@@ -847,26 +840,26 @@
   padding-left: 1.2em;
 }
 .legal__list li + li {
-  margin-top: 10px;
+  margin-top: var(--space-12);
 }
 .legal__more {
   border-top: 1px solid var(--rule);
-  padding-top: 16px;
-  margin-top: 36px;
+  padding-top: var(--space-16);
+  margin-top: var(--space-40);
 }
 
 /* ---------- Admin area (Milestone 10) ---------- */
 .admin-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 20px;
+  gap: var(--space-4) var(--space-20);
   border-bottom: 1px solid var(--rule);
 }
 .admin-tabs__link {
   font-size: var(--text-sm);
   color: var(--grey);
   text-decoration: none;
-  padding: 12px 0;
+  padding: var(--space-12) 0;
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
 }
@@ -881,9 +874,9 @@
 .admin-stats__row {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-16);
   border-top: 1px solid var(--rule);
-  padding: 10px 0;
+  padding: var(--space-12) 0;
 }
 .admin-stats__row dd {
   margin: 0;
@@ -893,7 +886,7 @@
 .admin-switch {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 20px;
+  gap: var(--space-8) var(--space-20);
 }
 .admin-switch [aria-pressed='true'] {
   color: var(--ink);
@@ -903,7 +896,7 @@
 .admin-prayer,
 .admin-verse {
   border-top: 1px solid var(--rule);
-  padding: 16px 0;
+  padding: var(--space-16) 0;
 }
 .admin-prayer__text,
 .admin-verse__text {
@@ -920,7 +913,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-12);
 }
 .admin-verse--removed .admin-verse__text {
   color: var(--grey);
@@ -936,21 +929,21 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 26px;
+  gap: var(--space-24);
   text-align: center;
-  padding: 24px 0;
+  padding: var(--space-24) 0;
 }
 .prayer-orb {
   width: 180px;
   height: 180px;
-  border-radius: 50%;
+  border-radius: var(--radius-round);
   background: radial-gradient(circle, var(--orb-core) 0%, var(--orb-mid) 38%, transparent 72%);
   opacity: 0.75;
   pointer-events: none;
 }
 .prayer-orb--breathe {
   will-change: transform, opacity;
-  animation: orb-breathe 3s ease-in-out infinite;
+  animation: orb-breathe var(--dur-breath) var(--ease-soft) infinite;
 }
 @keyframes orb-breathe {
   0%,
@@ -967,7 +960,7 @@
   position: fixed;
   z-index: 5;
   will-change: transform, opacity;
-  animation: orb-release 1.8s ease-out both;
+  animation: orb-release var(--dur-release) var(--ease) both;
 }
 @keyframes orb-release {
   from {
@@ -981,7 +974,7 @@
 }
 .prayer-wait__words {
   display: grid;
-  gap: 8px;
+  gap: var(--space-8);
 }
 .prayer-wait__title {
   font-family: var(--serif);
@@ -1002,7 +995,7 @@
 .prayer-card--reveal .leaf__head,
 .prayer-card--reveal .prayer-card__celebrate,
 .ink-line {
-  animation: ink-settle 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: ink-settle var(--dur-slow) var(--ease) both;
 }
 @keyframes ink-settle {
   from {
@@ -1017,7 +1010,7 @@
   }
 }
 .prayer-card--reveal .prayer-card__after {
-  animation: after-fade 0.9s ease both;
+  animation: after-fade var(--dur-calm) var(--ease) both;
 }
 @keyframes after-fade {
   from {
@@ -1030,14 +1023,14 @@
   }
 }
 .prayer-card--reveal .scripture {
-  padding-top: 16px;
+  padding-top: var(--space-16);
   border-top: 1px solid var(--rule);
 }
 .prayer-card__offline {
   display: grid;
-  gap: 12px;
+  gap: var(--space-12);
   justify-items: start;
-  margin-top: 12px;
+  margin-top: var(--space-12);
 }
 /* Reduce Motion: the orb stays still; the prayer fades in as one block, then the rest. No blur, no movement. */
 @media (prefers-reduced-motion: reduce) {
@@ -1046,7 +1039,7 @@
     opacity: 0.8;
   }
   .prayer-orb--release {
-    animation: rm-fade-out 0.8s ease both !important;
+    animation: rm-fade-out var(--dur-calm) var(--ease-soft) both !important;
   }
   .prayer-card--reveal .leaf__head,
   .prayer-card--reveal .prayer-card__celebrate,
@@ -1054,10 +1047,10 @@
     animation: none !important;
   }
   .prayer-card--reveal .prayer-lines {
-    animation: rm-fade-in 1s ease both !important;
+    animation: rm-fade-in var(--dur-calm) var(--ease-soft) both !important;
   }
   .prayer-card--reveal .prayer-card__after {
-    animation: rm-fade-in 0.8s 0.9s ease both !important;
+    animation: rm-fade-in var(--dur-calm) 0.9s var(--ease-soft) both !important;
   }
 }
 @keyframes rm-fade-in {
