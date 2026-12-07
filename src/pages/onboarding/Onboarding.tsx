@@ -239,6 +239,11 @@ export function Onboarding() {
           </li>
         </ol>
         <p className="muted">{NOT_A_PERSON}</p>
+        <p className="fine">
+          {/* A new tab, so her answers so far stay where they are. */}
+          Read more: <LegalLink path="safety">How Scepter keeps you safe</LegalLink> · <LegalLink path="privacy">Privacy Policy</LegalLink> ·{' '}
+          <LegalLink path="terms">Terms</LegalLink>
+        </p>
       </Step>
     );
   }
@@ -296,5 +301,13 @@ export function Onboarding() {
         </div>
       ) : null}
     </Step>
+  );
+}
+
+function LegalLink({ path, children }: { path: string; children: ReactNode }) {
+  return (
+    <a href={`${import.meta.env.BASE_URL}${path}`} target="_blank" rel="noopener">
+      {children}
+    </a>
   );
 }

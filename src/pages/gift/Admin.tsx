@@ -1,11 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Navigate } from 'react-router-dom';
 import { Button, TextField } from '../../components';
 import { useAuth } from '../../auth/AuthProvider';
-import { batchCodes, createChurchCodes, giftCounts, isAdmin, listChurchBatches, type ChurchBatch } from '../../lib/gifts';
+import { batchCodes, createChurchCodes, giftCounts, listChurchBatches, type ChurchBatch } from '../../lib/gifts';
 import { redeemLink } from '../../../supabase/functions/_shared/gifts.ts';
 import { appUrl } from '../../lib/supabase';
-import { NotFound } from '../NotFound';
+import { AdminFrame } from '../admin/AdminFrame';
 
 const shortDate = (d: string) => new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
@@ -15,10 +14,17 @@ function inAYear(): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** Barbara's page: church codes and gift numbers. Only admins can open it (checked by the database). */
+/** Barbara's page: church codes and gift numbers (/admin/codes). Only admins can open it (checked by the database). */
 export function Admin() {
-  const { client, ready, session } = useAuth();
-  const [allowed, setAllowed] = useState<boolean | null>(null);
+  return (
+    <AdminFrame title="Codes">
+      <Codes />
+    </AdminFrame>
+  );
+}
+
+function Codes() {
+  const { client } = useAuth();
   const [batches, setBatches] = useState<ChurchBatch[]>([]);
   const [gifts, setGifts] = useState<{ sold: number; redeemed: number } | null>(null);
   const [church, setChurch] = useState('');
@@ -37,23 +43,9 @@ export function Admin() {
   }
 
   useEffect(() => {
-    if (!client || !session) return;
-    isAdmin(client).then((ok) => {
-      setAllowed(ok);
-      if (ok) refresh().catch(() => setError('We couldn’t load the codes. Please reload.'));
-    });
+    refresh().catch(() => setError('We couldn’t load the codes. Please reload.'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [client, session]);
-
-  if (!client || (ready && !session)) return <Navigate to="/" replace />;
-  if (allowed === null) {
-    return (
-      <p className="muted" role="status">
-        One moment…
-      </p>
-    );
-  }
-  if (!allowed) return <NotFound />;
+  }, [client]);
 
   async function make(e: FormEvent) {
     e.preventDefault();
@@ -96,12 +88,7 @@ export function Admin() {
   const valid = church.trim().length >= 2 && Number(count) >= 1 && Number(count) <= 500 && until > new Date().toISOString().slice(0, 10);
 
   return (
-    <div className="admin stack">
-      <p className="marker">
-        <i>Admin</i>
-      </p>
-      <h1 className="h-serif">Codes</h1>
-      <div className="bar" aria-hidden="true" />
+    <>
 
       <section className="stack section" aria-labelledby="admin-gifts">
         <h2 id="admin-gifts" className="choice-group__title">
@@ -171,6 +158,6 @@ export function Admin() {
           ))}
         </ul>
       </section>
-    </div>
+    </>
   );
 }

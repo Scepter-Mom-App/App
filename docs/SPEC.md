@@ -507,3 +507,9 @@ That's the whole section.
   when she turns reminders on in Safari on iPhone/iPad (and from Settings). Every day at her time, no day picker.
   Message: "Your prayer for today is ready, [name]." Sent only to moms who can receive a prayer that day (member,
   gift year or free prayers left), so it never leads to a paywall; not sent if more than 3 hours late.
+- 2026-12-07 — Milestone 10, Barbara's choices: deleting an account with a paid membership cancels it the same day
+  with no refund (she is told before confirming). Verse review happens in the admin area with Remove / Put back per
+  verse and Approve per category; changes apply at once everywhere. The admin prayer sample and the "Not quite" feed
+  hide her first name and her children's names ([name]) and never show whose prayer it is; saved wisdom answers are
+  not shown (they hold her question). The Terms and Privacy Policy name "Scepter" as the business until the lawyer
+  supplies the legal name (see docs/legal-review.md).

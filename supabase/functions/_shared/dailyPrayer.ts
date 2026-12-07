@@ -181,7 +181,10 @@ export async function handleDailyPrayer(req: Request, deps: Deps, cors: Record<s
 
   if (!row) {
     // Pre-written prayer for the chosen category; prefer one whose verse she hasn't had lately.
-    const options = deps.fallbacks.filter((f) => f.category === pick.category);
+    // Skip any whose verse Barbara removed from the library.
+    const inCategory = deps.fallbacks.filter((f) => f.category === pick.category);
+    const kept = inCategory.filter((f) => deps.library.categories[f.category]?.refs.includes(f.ref));
+    const options = kept.length ? kept : inCategory;
     const f = options[Math.floor(random() * options.length)] ?? deps.fallbacks[0];
     row = {
       user_id: userId,

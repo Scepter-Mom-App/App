@@ -4,11 +4,11 @@ import library from '../data/verse-library.json';
 import versesFile from '../data/verses.json';
 import { lookup } from '../../supabase/functions/_shared/scripture.ts';
 import { fetchPrayerFor } from './prayer';
+import { keptRefs } from './verseRemovals';
 
-const somethingElse = library.categories['something-else'].refs;
-
-/** A steady verse for days without a prayer yet. */
+/** A steady verse for days without a prayer yet (skipping any Barbara removed). */
 export function verseForDay(date: string): string {
+  const somethingElse = keptRefs('something-else', library.categories['something-else'].refs);
   const n = date.split('-').reduce((a, b) => a * 31 + Number(b), 7);
   return somethingElse[n % somethingElse.length];
 }

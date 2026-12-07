@@ -748,3 +748,6 @@ import './wisdom.rls';
 
 // Morning reminders: phones and the due list.
 import './reminders.rls';
+
+// Milestone 10: admin area, verse review, account deletion.
+import './admin.rls';

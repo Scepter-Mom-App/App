@@ -160,6 +160,9 @@ export function fakeSupabase(
     wisdomResult?: unknown;
     /** What the "reminders" function returns for { action: "key" }. */
     remindersResult?: unknown;
+    /** Verses Barbara removed / categories she approved (Milestone 10). */
+    verseRemovals?: { category: string; ref: string }[];
+    verseApprovals?: { category: string; approved_at: string }[];
     /** Results for other database functions by name (redeem_code, is_admin, church_batches…), or an Error. */
     rpcResults?: Record<string, unknown>;
   } = {},
@@ -256,6 +259,10 @@ export function fakeSupabase(
                     ? wisdomTable
                     : table === 'push_subscriptions'
                     ? pushTable
+                    : table === 'verse_removals'
+                    ? { select: async () => ({ data: opts.verseRemovals ?? [], error: null }) }
+                    : table === 'verse_category_approvals'
+                    ? { select: async () => ({ data: opts.verseApprovals ?? [], error: null }) }
                     : profilesTable,
     ),
     functions: { invoke },

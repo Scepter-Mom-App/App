@@ -34,6 +34,13 @@ export function Layout({ children }: Props) {
       </main>
       <footer className="colophon">
         <CrisisLine />
+        <p className="colophon__links">
+          <Link to="/terms">Terms</Link>
+          <span aria-hidden="true"> · </span>
+          <Link to="/privacy">Privacy</Link>
+          <span aria-hidden="true"> · </span>
+          <Link to="/safety">How Scepter keeps you safe</Link>
+        </p>
       </footer>
     </div>
   );

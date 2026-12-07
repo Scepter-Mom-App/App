@@ -1,3 +1,4 @@
+import { loadVerseRemovals } from '../lib/verseRemovals';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { fetchProfile, type Profile } from '../lib/profile';
@@ -34,6 +35,7 @@ export function AuthProvider({ client, children }: { client: SupabaseClient | nu
         setReady(true);
         return;
       }
+      void loadVerseRemovals(client);
       try {
         const p = await fetchProfile(client, s.user.id);
         if (!cancelled) setProfile(p);

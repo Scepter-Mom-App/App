@@ -184,7 +184,7 @@ describe('admin page (codes)', () => {
         ],
       },
     });
-    renderAt('/admin', fake.client);
+    renderAt('/admin/codes', fake.client);
     expect(await screen.findByText('4 given · 2 used')).toBeInTheDocument();
     expect(screen.getByText('Grace Chapel')).toBeInTheDocument();
     expect(screen.getByText(/1 of 3 used · until Jan 1, 2099/)).toBeInTheDocument();
@@ -206,7 +206,7 @@ describe('admin page (codes)', () => {
 
   it('Settings links to the admin page only for Barbara', async () => {
     renderAt('/settings', fakeSupabase({ signedIn: true, profile: ONBOARDED, rpcResults: { is_admin: true } }).client);
-    expect(await screen.findByRole('link', { name: 'Admin: codes' })).toHaveAttribute('href', '/admin');
+    expect(await screen.findByRole('link', { name: 'Admin' })).toHaveAttribute('href', '/admin');
   });
 });
 

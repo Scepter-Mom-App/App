@@ -9,6 +9,7 @@ import { isAdmin } from '../lib/gifts';
 import { getVoicePref, setVoicePref, type VoicePref } from '../lib/night';
 import { needsHomeScreen, pushSupported, remindersOn, turnOffReminders, turnOnReminders } from '../lib/reminders';
 import { setReminderTime } from '../lib/profile';
+import { DeleteAccount } from './DeleteAccount';
 
 /** Settings. Kept deliberately short; more arrives in later milestones. */
 export function Settings() {
@@ -280,10 +281,19 @@ export function Settings() {
         ) : null}
       </section>
 
+      <section className="stack section" aria-labelledby="set-about">
+        <h2 id="set-about" className="choice-group__title">
+          About Scepter
+        </h2>
+        <p>
+          <Link to="/safety">How Scepter keeps you safe</Link> · <Link to="/privacy">Privacy Policy</Link> · <Link to="/terms">Terms</Link>
+        </p>
+      </section>
+
       {admin ? (
         <section className="section">
           <Link to="/admin" className="btn btn--secondary btn--block">
-            Admin: codes
+            Admin
           </Link>
         </section>
       ) : null}
@@ -293,6 +303,11 @@ export function Settings() {
           Sign out
         </Button>
       </section>
+
+      <DeleteAccount
+        paying={Boolean(membership && ['active', 'trialing', 'past_due'].includes(membership.stripeStatus))}
+        canExport={Boolean(membership && (isMember(membership) || membership.status !== 'none' || membership.codeYear))}
+      />
       <p>
         <Link to="/" className="btn btn--quiet">
           Back to today

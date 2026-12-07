@@ -24,7 +24,9 @@ Until the Resend key is added, gift payments wait: Stripe retries the gift email
 
 Morning reminders run every 5 minutes from the database (pg_cron + pg_net, turned on by migration `20261214000000_reminders.sql`). To check: Supabase › Integrations › Cron › job `scepter-morning-reminders`.
 
-Admin page (`/admin`): add your account once in Supabase › Table Editor › `admins` › Insert row › `user_id` = your user id (Authentication › Users). Never put an email or id in the code.
+Account deletion (`account` function, Milestone 10) uses the same `STRIPE_SECRET_KEY`; no new key.
+
+Admin area (`/admin`): add your account once in Supabase › Table Editor › `admins` › Insert row › `user_id` = your user id (Authentication › Users). Never put an email or id in the code.
 
 Before launch, Stripe live mode needs its own `sk_live_…` key and a new live webhook secret.
 

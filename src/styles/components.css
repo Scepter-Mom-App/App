@@ -91,6 +91,17 @@
 .crisis-line b {
   color: var(--tyrian);
 }
+.colophon__links {
+  max-width: 720px;
+  margin: 4px auto 0;
+  font-size: var(--text-xs, 0.8125rem);
+  color: var(--grey);
+}
+.colophon__links a {
+  color: var(--grey);
+  text-underline-offset: 3px;
+  padding: 10px 0;
+}
 
 /* ---------- Type ---------- */
 .h1 {

@@ -3,6 +3,13 @@ import { Layout } from './components';
 import { Gate } from './pages/Gate';
 import { DesignPreview } from './pages/DesignPreview';
 import { NotFound } from './pages/NotFound';
+import { Goodbye } from './pages/DeleteAccount';
+import { AdminOverview } from './pages/admin/AdminOverview';
+import { AdminPrayers } from './pages/admin/AdminPrayers';
+import { AdminVerses } from './pages/admin/AdminVerses';
+import { Terms } from './pages/legal/Terms';
+import { Privacy } from './pages/legal/Privacy';
+import { Safety } from './pages/legal/Safety';
 import { Settings } from './pages/Settings';
 import { CrisisSupport } from './pages/CrisisSupport';
 import { SavedPrayers } from './pages/SavedPrayers';
@@ -44,7 +51,10 @@ export function App() {
         <Route path="/gift" element={<Gift />} />
         <Route path="/gift/thanks" element={<GiftThanks />} />
         <Route path="/redeem" element={<Redeem />} />
-        <Route path="/admin" element={<Admin />} />
+        <Route path="/admin" element={<AdminOverview />} />
+        <Route path="/admin/prayers" element={<AdminPrayers />} />
+        <Route path="/admin/verses" element={<AdminVerses />} />
+        <Route path="/admin/codes" element={<Admin />} />
         <Route path="/wisdom" element={<Wisdom />} />
         <Route path="/wisdom/saved" element={<SavedWisdom />} />
         <Route path="/night" element={<NightPrayer />} />
@@ -53,6 +63,10 @@ export function App() {
         <Route path="/support" element={<CrisisSupport />} />
         <Route path="/consent" element={<Consent />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/goodbye" element={<Goodbye />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/safety" element={<Safety />} />
         <Route path="/design" element={<DesignPreview />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

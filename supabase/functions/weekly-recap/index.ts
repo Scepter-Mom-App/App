@@ -5,6 +5,7 @@ import { DEFAULT_MODELS, makeAi } from '../_shared/ai.ts';
 import { safely } from '../_shared/dailyPrayer.ts';
 import { handleWeeklyRecap, type RecapStore } from '../_shared/recapRequest.ts';
 import type { RecapAi } from '../_shared/recap.ts';
+import { removedVerses, withoutRemoved } from '../_shared/picker.ts';
 import library from '../_shared/data/verse-library.json' with { type: 'json' };
 
 const env = (k: string) => Deno.env.get(k) ?? '';
@@ -97,5 +98,5 @@ Deno.serve((req) => {
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
-  return safely(cors, () => handleWeeklyRecap(req, { store, ai, library, dailyAiLimit: Number(env('AI_DAILY_LIMIT')) || 20 }, cors));
+  return safely(cors, async () => handleWeeklyRecap(req, { store, ai, library: withoutRemoved(library, await removedVerses(admin)), dailyAiLimit: Number(env('AI_DAILY_LIMIT')) || 20 }, cors));
 });

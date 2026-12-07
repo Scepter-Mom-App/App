@@ -240,10 +240,29 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   `public/push-sw.js` (importScripts in vite.config: show + open on tap), `src/lib/reminders.ts`, `ReminderOffer`
   (Today, under her prayer, once), `/home-screen` guide (`HomeScreenGuide.tsx`), Settings "Morning reminder".
   Tests: `supabase/tests/reminders.rls.ts`, `reminders.test.ts`, `src/test/reminders.test.tsx`.
+- Milestone 10 (Barbara, 2026-12-07): migration `20261215000000_admin_and_deletion.sql` (`verse_removals` +
+  `verse_category_approvals`, read by every signed-in mom, written only by `admin_set_verse`/`admin_approve_category`;
+  `hide_names()`; `admin_ai_sample` (AI prayers, last 7 days, random 30) and `admin_not_quite` (thumbs down + note):
+  names hidden as [name], no user id; `admin_metrics()` counts only). Removed verses are skipped everywhere:
+  `withoutRemoved`/`removedVerses` in `_shared/picker.ts` (daily-prayer, weekly-recap, wisdom; fallbacks with a removed
+  verse skipped) and `src/lib/verseRemovals.ts` (loaded at sign-in; journal day verse, night rest verse). A category
+  never ends up empty. Admin pages (all behind `AdminFrame`, NotFound for non-admins): `/admin` overview,
+  `/admin/prayers`, `/admin/verses`, `/admin/codes` (old codes page). Saved wisdom is NOT shown to admin (holds her question).
+  Account deletion: function `account/` (`_shared/accountRequest.ts`): deletes her Stripe customer first (membership
+  ends now, no refund; Barbara's choice), then the auth user; every user table cascades (DB test checks all FKs).
+  Webhook ignores 23503 for a deleted account. App: Settings "Delete account" (`src/pages/DeleteAccount.tsx`, checkbox +
+  confirm, `/goodbye` signs out; `src/lib/account.ts` clears `scepter.*` storage and the push subscription).
+  Legal pages (public): `/terms`, `/privacy` (with `#health` Consumer Health Data), `/safety` in `src/pages/legal/`
+  (`LegalPage.tsx`: `LEGAL_DRAFT`, `COMPANY` = "Scepter" until the lawyer gives the legal name, `CONTACT_EMAIL`).
+  Linked from the footer (every Layout page), Settings "About Scepter" and onboarding step 5 (new tab).
+  Open items for the lawyer: `docs/legal-review.md`.
 - Running head: Journal and Settings links once onboarded.
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
+
+- 2026-12-07 — Milestone 10 (admin area, legal pages, account deletion) built: on branch, waiting for Barbara's
+  "Publish" and phone test. Publishing applies the migration and deploys the new `account` function.
 
 - 2026-12-06 — Milestone 9 (morning reminders) built and published on Barbara's "Publish" (migration applied,
   `reminders` deployed). Barbara's iPad test 2026-12-06: home screen, sign in, turn on, the reminder arrived

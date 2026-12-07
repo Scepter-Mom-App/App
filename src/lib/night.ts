@@ -5,6 +5,7 @@
  */
 import versesFile from '../data/verses.json';
 import library from '../data/verse-library.json';
+import { keptRefs } from './verseRemovals';
 import { forSpeech, lookup } from '../../supabase/functions/_shared/scripture.ts';
 import { NIGHT_PRAYERS, nightIndex } from '../data/nightPrayers';
 
@@ -57,7 +58,8 @@ const REST_REFS: string[] = (library as { categories: Record<string, { refs: str
 
 /** Tonight's rest verse (WEB text from the file) and prayer. */
 export function nightPlan(now: Date = new Date()): NightPlan {
-  const ref = REST_REFS[nightIndex(now, REST_REFS.length)];
+  const rest = keptRefs('rest', REST_REFS);
+  const ref = rest[nightIndex(now, rest.length)];
   return { verse: { ref, text: lookup(ref, verses) }, prayer: NIGHT_PRAYERS[nightIndex(now, NIGHT_PRAYERS.length)] };
 }
 

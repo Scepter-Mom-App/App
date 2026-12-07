@@ -821,3 +821,105 @@
   font-family: var(--serif);
   color: var(--tyrian);
 }
+
+/* ---------- Terms, Privacy, How Scepter keeps you safe (Milestone 10) ---------- */
+.legal {
+  max-width: 40rem;
+}
+.legal__section {
+  border-top: 1px solid var(--rule);
+  padding-top: 20px;
+  margin-top: 28px;
+}
+.legal__h {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  margin: 0;
+}
+.legal__list {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.legal__list li + li {
+  margin-top: 10px;
+}
+.legal__more {
+  border-top: 1px solid var(--rule);
+  padding-top: 16px;
+  margin-top: 36px;
+}
+
+/* ---------- Admin area (Milestone 10) ---------- */
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  border-bottom: 1px solid var(--rule);
+}
+.admin-tabs__link {
+  font-size: var(--text-sm);
+  color: var(--grey);
+  text-decoration: none;
+  padding: 12px 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.admin-tabs__link.active,
+.admin-tabs__link[aria-current='page'] {
+  color: var(--tyrian);
+  border-bottom-color: var(--tyrian);
+}
+.admin-stats {
+  margin: 0;
+}
+.admin-stats__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid var(--rule);
+  padding: 10px 0;
+}
+.admin-stats__row dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.admin-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.admin-switch [aria-pressed='true'] {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 2px solid var(--tyrian);
+}
+.admin-prayer,
+.admin-verse {
+  border-top: 1px solid var(--rule);
+  padding: 16px 0;
+}
+.admin-prayer__text,
+.admin-verse__text {
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  line-height: 1.5;
+  margin: 0;
+}
+.admin-prayer__note {
+  color: var(--tyrian);
+  margin: 0;
+}
+.admin-verse__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.admin-verse--removed .admin-verse__text {
+  color: var(--grey);
+  text-decoration: line-through;
+  text-decoration-color: var(--rule);
+}

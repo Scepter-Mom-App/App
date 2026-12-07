@@ -110,7 +110,8 @@ export function supabaseBillingStore(admin: {
     },
     async saveSubscription(row) {
       const { error } = await admin.from('subscriptions').upsert(row, { onConflict: 'user_id' });
-      if (error) throw error;
+      // 23503: her account was deleted (Stripe tells us the membership ended afterwards). Nothing to store.
+      if (error && (error as { code?: string }).code !== '23503') throw error;
     },
     async foundingSpotsLeft() {
       const { data, error } = await admin.rpc('founding_spots_left');

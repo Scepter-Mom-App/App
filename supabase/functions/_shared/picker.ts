@@ -34,3 +34,32 @@ export function pickVerse(selected: string[], library: Library, history: Used[],
   const ref = candidates[Math.floor(random() * candidates.length)];
   return { category, ref, celebration: isCelebration(selected, library) };
 }
+
+export type Removal = { category: string; ref: string };
+
+/**
+ * The library without the verses Barbara removed in her admin area (Milestone 10). A category never ends up
+ * empty: if every verse in it were removed, it keeps its full list rather than break.
+ */
+export function withoutRemoved<L extends Library>(library: L, removed: Removal[]): L {
+  if (!removed.length) return library;
+  const gone = new Set(removed.map((r) => `${r.category}|${r.ref}`));
+  const categories: Record<string, LibraryCategory> = {};
+  for (const [id, c] of Object.entries(library.categories)) {
+    const refs = c.refs.filter((r) => !gone.has(`${id}|${r}`));
+    categories[id] = refs.length ? { ...c, refs } : c;
+  }
+  return { ...library, categories } as L;
+}
+
+/** Reads the removed verses with the server's client. On any error, nothing is removed (never blocks a prayer). */
+export async function removedVerses(admin: {
+  from(table: string): any; // eslint-disable-line @typescript-eslint/no-explicit-any
+}): Promise<Removal[]> {
+  try {
+    const { data, error } = await admin.from('verse_removals').select('category, ref');
+    return error || !Array.isArray(data) ? [] : (data as Removal[]);
+  } catch {
+    return [];
+  }
+}

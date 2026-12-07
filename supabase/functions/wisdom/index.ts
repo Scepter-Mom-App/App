@@ -7,6 +7,7 @@ import { safely } from '../_shared/dailyPrayer.ts';
 import { handleWisdom, supabaseWisdomStore } from '../_shared/wisdomRequest.ts';
 import { libraryRefs } from '../_shared/wisdom.ts';
 import verses from '../_shared/data/verses.json' with { type: 'json' };
+import { removedVerses, withoutRemoved } from '../_shared/picker.ts';
 import library from '../_shared/data/verse-library.json' with { type: 'json' };
 
 const env = (k: string) => Deno.env.get(k) ?? '';
@@ -37,10 +38,10 @@ Deno.serve((req) => {
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
-  return safely(cors, () =>
+  return safely(cors, async () =>
     handleWisdom(
       req,
-      { store: supabaseWisdomStore(admin), ai, library, verses: verses.verses, dailyAiLimit: Number(env('AI_DAILY_LIMIT')) || 20 },
+      { store: supabaseWisdomStore(admin), ai, library: withoutRemoved(library, await removedVerses(admin)), verses: verses.verses, dailyAiLimit: Number(env('AI_DAILY_LIMIT')) || 20 },
       cors,
     ),
   );
