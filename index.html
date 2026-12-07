@@ -6,6 +6,27 @@
     <title>Scepter</title>
     <meta name="description" content="Come boldly. A personal prayer, a private journal and calm at night, for single mothers." />
     <meta name="theme-color" content="#F5F4F2" />
+    <!-- ADDRESS:START Moving to app.scepter.mom (Barbara, 2026-12-07).
+         - On the old GitHub address (an installed app keeps its saved copy there): once app.scepter.mom
+           answers with /address.json, go there, keeping the page she was on.
+         - On app.scepter.mom: old links still carry "/App"; drop it so the right page opens. -->
+    <script>
+      (function () {
+        var HOME = 'app.scepter.mom';
+        var rest = location.pathname.replace(/^\/App(?=\/|$)/, '') || '/';
+        if (location.hostname === HOME) {
+          if (rest !== location.pathname) history.replaceState(null, '', rest + location.search + location.hash);
+        } else if (/\.github\.io$/.test(location.hostname) && window.fetch) {
+          fetch('https://' + HOME + '/address.json', { cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (a) {
+              if (a && a.app === HOME) location.replace('https://' + HOME + rest + location.search + location.hash);
+            })
+            .catch(function () {});
+        }
+      })();
+    </script>
+    <!-- ADDRESS:END -->
     <!-- THEME:START Night theme, decided before anything is drawn (same rule as src/lib/theme.ts):
          her choice in Settings, else night from 8 PM to 5 AM or whenever the phone is in dark mode.
          To check: add ?theme=dark, ?theme=light or ?theme=auto to the address (saved, like the Settings choice). -->
