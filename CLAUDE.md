@@ -256,10 +256,20 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   (`LegalPage.tsx`: `LEGAL_DRAFT`, `COMPANY` = "Scepter" until the lawyer gives the legal name, `CONTACT_EMAIL`).
   Linked from the footer (every Layout page), Settings "About Scepter" and onboarding step 5 (new tab).
   Open items for the lawyer: `docs/legal-review.md`.
+- Opening splash (Barbara, 2026-12-07, her design adapted): inline in `index.html` (SPLASH:START…END) so it shows before
+  the bundle loads. ~3.8 s, once per fresh open (`sessionStorage` `scepter.splashSeen`), tap skips, never on
+  `/support` or `/safety`. Night look 8 PM–5 AM. App wordmark (EB Garamond, Tyrian period) and paper, her blob colours;
+  gradient blobs + pre-drawn grain (no live blur over moving colour). Fades out while `#root` rises. Reduce Motion =
+  fade only. Startup images (plain paper / night colour, no wordmark, light/dark by the iPad's appearance setting):
+  `node scripts/splash-images.mjs` writes `public/splash/` (84 PNGs, not precached) and the links in `index.html`.
+  Tests: `src/test/splash.test.ts`.
 - Running head: Journal and Settings links once onboarded.
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
+
+- 2026-12-07 — Opening splash built (Barbara's design: app wordmark and colours, plain startup image, drift out and
+  fade). On branch, waiting for her "Publish".
 
 - 2026-12-07 — Milestone 10 (admin area, legal pages, account deletion) built and published on Barbara's "Publish"
   (migration applied, `account` deployed). Waiting for her iPad test (admin tabs, legal links, delete with a second

@@ -513,3 +513,7 @@ That's the whole section.
   hide her first name and her children's names ([name]) and never show whose prayer it is; saved wisdom answers are
   not shown (they hold her question). The Terms and Privacy Policy name "Scepter" as the business until the lawyer
   supplies the legal name (see docs/legal-review.md).
+- 2026-12-07 — Opening splash (Barbara's design file): about 4 seconds on a fresh open only, tap to skip, day look by
+  default and night look 8 PM–5 AM, Reduce Motion fade-only. Her choices: the app's own wordmark and colours (EB
+  Garamond, paper, Tyrian period) rather than Fraunces and the warmer cream; plain startup image with no wordmark (so
+  "Scepter." forms only once); the blobs drift out and fade into Today, with no blobs added to Today.

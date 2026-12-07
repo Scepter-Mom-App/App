@@ -40,6 +40,8 @@ export default defineConfig({
         // Deep links open the app even when offline.
         navigateFallback: 'index.html',
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
+        // Startup images are read by iOS itself, not by the app: no need to precache 84 of them.
+        globIgnores: ['**/splash/**'],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

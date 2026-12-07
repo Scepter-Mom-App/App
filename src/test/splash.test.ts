@@ -1,0 +1,42 @@
+// The opening splash (Barbara, 2026-12-07) lives in index.html so it shows before the app loads.
+import { describe, expect, it } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const ROOT = join(import.meta.dirname, '..', '..');
+const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
+
+describe('opening splash', () => {
+  it('plays about 4 seconds, once per fresh open, and a tap skips it', () => {
+    expect(html).toContain('setTimeout(finish, 3800)');
+    expect(html).toContain("sessionStorage.getItem('scepter.splashSeen')");
+    expect(html).toContain("splash.addEventListener('click', finish)");
+  });
+
+  it('uses the night look from 8 PM to 5 AM, like night prayer', () => {
+    expect(html).toContain('hour >= 20 || hour < 5');
+  });
+
+  it('never delays the help pages', () => {
+    expect(html).toMatch(/support\|safety/);
+  });
+
+  it('keeps a calm fade-only version for Reduce Motion', () => {
+    expect(html).toMatch(/@media \(prefers-reduced-motion: reduce\)[\s\S]*sp-rmFade/);
+  });
+
+  it('uses the app’s wordmark: EB Garamond with the period in Tyrian', () => {
+    expect(html).toContain("font-family: 'EB Garamond'");
+    expect(html).toContain('--dot: #66023c');
+  });
+
+  it('has a plain startup image for every listed iPhone and iPad size, day and night, both orientations', () => {
+    const links = [...html.matchAll(/rel="apple-touch-startup-image" media="([^"]+)" href="\/splash\/([^"]+)"/g)];
+    expect(links).toHaveLength(84);
+    for (const [, media, file] of links) {
+      expect(existsSync(join(ROOT, 'public', 'splash', file))).toBe(true);
+      expect(media).toMatch(/prefers-color-scheme: (light|dark)/);
+    }
+    expect(links.some(([, m]) => m.includes('device-width: 820px') && m.includes('landscape'))).toBe(true); // iPad Air
+  });
+});
