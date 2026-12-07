@@ -524,3 +524,10 @@ That's the whole section.
   unchanged. Never flips mid-use: decided on open, re-checked only on the next screen change or return to the app,
   with a ~1.5 s fade. Dark startup image when the phone is in dark mode. Look-back at night: each page in a deep shade
   of its own colour (Barbara's values). All night text passes WCAG AA. Printing stays on white paper.
+- 2026-12-07 — Daily prayer wait and reveal (Barbara; approved demo PrayerRevealC): after "Pray with me", a soft
+  Tyrian-pink glowing orb at once (3 s breath), "Writing your prayer…" (italic EB Garamond) and "Take a slow breath
+  while you wait."; at least ~1.5 s; after ~10 s "Still writing… thank you for your patience." Then the orb opens
+  outward and fades (1.8 s) while the prayer settles in line by line (7px blur, 10px lower, clear → focus over 1.2 s,
+  0.42 s apart; split by sentence, long sentences at a comma), then the verse beneath it and the buttons fade in.
+  Night theme: deep wine orb. Reduce Motion: still orb, prayer fades in as one block. If it can't be written: a calm
+  message and "Try again", never an error code (the prepared prayer still shows when offline). No new screens.

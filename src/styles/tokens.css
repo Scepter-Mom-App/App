@@ -27,6 +27,8 @@
   --card-bg: #4a1528; /* "Your week with God" card */
   --card-ink: #f7eee6;
   --card-swash: #c9637e;
+  --orb-core: #c77ba0; /* the glow while her prayer is written */
+  --orb-mid: #e3b4c9;
 
   /* Type */
   --sans: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif;
@@ -90,6 +92,8 @@
     --card-bg: #2e0d1a;
     --card-ink: #ead9d6;
     --card-swash: #6e2742;
+    --orb-core: #6e2742; /* deep wine glow on the dark page */
+    --orb-mid: #3a1226;
   }
 }
 

@@ -9,12 +9,23 @@ import { updatePrayer, type Prayer } from '../../lib/prayer';
 import { sharePrayerImage } from '../../lib/shareCard';
 import { forSpeech } from '../../../supabase/functions/_shared/scripture.ts';
 import { SupportLine } from '../../components/SupportLine';
+import { afterDelay, lineDelay, prayerLines } from '../../lib/prayerReveal';
 
 const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? 'Today';
 
-type Props = { prayer: Prayer; onChange?: (p: Prayer) => void; compact?: boolean };
+type Props = {
+  prayer: Prayer;
+  onChange?: (p: Prayer) => void;
+  compact?: boolean;
+  /**
+   * Today, just written (Barbara, 2026-12-07): the prayer settles in line by line, then the verse (beneath it)
+   * and the buttons fade in. Also used for the "Try again" offer when the prayer service couldn't be reached.
+   */
+  reveal?: boolean;
+  onRetry?: () => void;
+};
 
-export function PrayerCard({ prayer, onChange, compact = false }: Props) {
+export function PrayerCard({ prayer, onChange, compact = false, reveal = false, onRetry }: Props) {
   const { client } = useAuth();
   const [status, setStatus] = useState('');
   const [note, setNote] = useState(prayer.rating_note ?? '');
@@ -59,10 +70,12 @@ export function PrayerCard({ prayer, onChange, compact = false }: Props) {
   const meta: [string, string] = [longDate(prayer.prayer_date), prayer.categories.map(label).join(' · ') || label(prayer.verse_category)];
 
   return (
-    <Leaf meta={meta} className={`prayer-card${prayer.celebration ? ' prayer-card--celebrate' : ''}`}>
+    <Leaf meta={meta} className={`prayer-card${prayer.celebration ? ' prayer-card--celebrate' : ''}${reveal ? ' prayer-card--reveal' : ''}`}>
       {prayer.celebration ? <p className="prayer-card__celebrate">A day to give thanks</p> : null}
-      <Scripture text={prayer.verse_text} reference={prayer.verse_ref} />
-      {prayer.saved && stored ? (
+      {reveal ? null : <Scripture text={prayer.verse_text} reference={prayer.verse_ref} />}
+      {reveal && !(prayer.saved && stored) ? (
+        <InkLines text={prayer.prayer} />
+      ) : prayer.saved && stored ? (
         <HighlightableText
           className="prayer prayer-card__text"
           text={prayer.prayer}
@@ -72,6 +85,8 @@ export function PrayerCard({ prayer, onChange, compact = false }: Props) {
       ) : (
         <p className="prayer prayer-card__text">{prayer.prayer}</p>
       )}
+      <div className="prayer-card__after" style={reveal ? { animationDelay: `${afterDelay(prayerLines(prayer.prayer).length)}s` } : undefined}>
+      {reveal ? <Scripture text={prayer.verse_text} reference={prayer.verse_ref} /> : null}
       <div className="prayer-card__step">
         <b>Step for today.</b> {prayer.step}
       </div>
@@ -173,16 +188,38 @@ export function PrayerCard({ prayer, onChange, compact = false }: Props) {
             </div>
           ) : null}
           {prayer.offlineReason ? (
-            <p className="fine prayer-card__offline">
-              This is one of Scepter’s prepared prayers, because we couldn’t reach today’s prayer service. It can’t be saved.
-              Tomorrow’s prayer will be written for you as usual. (Details: {prayer.offlineReason})
-            </p>
+            <div className="prayer-card__offline">
+              <p className="fine">
+                This is one of Scepter’s prepared prayers, because today’s prayer couldn’t be written just now. It can’t be saved.
+              </p>
+              {onRetry ? (
+                <Button variant="secondary" onClick={onRetry}>
+                  Try again
+                </Button>
+              ) : null}
+            </div>
           ) : null}
           <p className="fine prayer-card__status" role="status" aria-live="polite">
             {status}
           </p>
         </>
       )}
+      </div>
     </Leaf>
+  );
+}
+
+/** The prayer, one line at a time, like ink settling. Read as one paragraph by a screen reader. */
+function InkLines({ text }: { text: string }) {
+  const lines = prayerLines(text);
+  return (
+    <p className="prayer prayer-card__text prayer-lines">
+      <span className="visually-hidden">{text}</span>
+      {lines.map((line, i) => (
+        <span key={i} className="ink-line" aria-hidden="true" style={{ animationDelay: `${lineDelay(i)}s` }}>
+          {line}
+        </span>
+      ))}
+    </p>
   );
 }

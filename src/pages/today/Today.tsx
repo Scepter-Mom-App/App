@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Choice, ChoiceGroup, TextField } from '../../components';
 import { useAuth } from '../../auth/AuthProvider';
@@ -7,6 +7,8 @@ import { greetingFor } from '../../lib/greeting';
 import { localDate } from '../../lib/dates';
 import { fetchPrayerFor, requestPrayer, type Prayer } from '../../lib/prayer';
 import { PrayerCard } from './PrayerCard';
+import { OrbRelease, PrayerWait } from './PrayerWait';
+import { REVEAL } from '../../lib/prayerReveal';
 import { ReminderOffer } from './ReminderOffer';
 import { fetchMembership, freeLeft, isMember, type Membership } from '../../lib/membership';
 import type { ReturnState, SupportState } from '../../lib/safety';
@@ -18,7 +20,7 @@ import { isNightHours } from '../../data/nightPrayers';
 /** Her choices while she is on the support screen, so "I'm safe, take me back" can continue. */
 const PENDING_KEY = 'scepter.pendingPrayer';
 
-type Phase = 'loading' | 'ask' | 'praying' | 'done';
+type Phase = 'loading' | 'ask' | 'praying' | 'done' | 'failed';
 
 /** Signed-in home: today's prayer, or the question that leads to it. */
 export function Today() {
@@ -32,6 +34,11 @@ export function Today() {
   const [picked, setPicked] = useState<string[]>(() => (profile?.heart_categories ?? []).filter((c) => CATEGORIES.some((x) => x.id === c)));
   const [note, setNote] = useState('');
   const [membership, setMembership] = useState<Membership | null>(null);
+  // Just written: the prayer settles in line by line, and the orb opens outward from where it was.
+  const [reveal, setReveal] = useState(false);
+  const [release, setRelease] = useState<{ x: number; y: number; size: number } | null>(null);
+  const orbRef = useRef<HTMLDivElement>(null);
+  const last = useRef<{ categories: string[]; words: string }>({ categories: [], words: '' });
 
   useEffect(() => {
     if (!client || !session) return;
@@ -68,9 +75,23 @@ export function Today() {
 
   async function pray(categories = picked, words = note) {
     if (!client || !session) return;
+    last.current = { categories, words };
+    setReveal(false);
+    setRelease(null);
     setPhase('praying');
+    window.scrollTo?.({ top: 0 });
+    const started = Date.now();
     const isCelebration = categories.some((id) => CATEGORIES.find((c) => c.id === id)?.group === 'celebrating');
-    const result = await requestPrayer(client, { userId: session.user.id, categories, note: hasConsent(profile) ? words : '', date, celebration: isCelebration });
+    let result: Awaited<ReturnType<typeof requestPrayer>>;
+    try {
+      result = await requestPrayer(client, { userId: session.user.id, categories, note: hasConsent(profile) ? words : '', date, celebration: isCelebration });
+    } catch {
+      setPhase('failed');
+      return;
+    }
+    // The orb stays at least ~1.5 s, so it never flickers.
+    const rest = REVEAL.minWaitMs - (Date.now() - started);
+    if (rest > 0 && result.status === 'ok') await new Promise((r) => setTimeout(r, rest));
     if (result.status === 'crisis') {
       // Level 2: pause for the support screen. Her sentence is not kept.
       try {
@@ -88,7 +109,10 @@ export function Today() {
       navigate('/membership');
       return;
     }
+    const orb = orbRef.current?.getBoundingClientRect();
+    if (orb && orb.width) setRelease({ x: orb.left, y: orb.top, size: orb.width });
     setPrayer(result.prayer);
+    setReveal(true);
     setPhase('done');
   }
 
@@ -121,14 +145,18 @@ export function Today() {
   }
 
   if (phase === 'praying') {
+    return <PrayerWait orbRef={orbRef} />;
+  }
+
+  if (phase === 'failed') {
     return (
-      <div className="today stack">
-        {greeting}
-        <div className="bar" aria-hidden="true" />
-        <p className="lede" role="status" aria-live="polite">
-          Preparing your prayer…
-        </p>
-        <p className="muted">Take a slow breath while you wait. This can take up to a minute.</p>
+      <div className="prayer-wait">
+        <div className="prayer-orb" aria-hidden="true" />
+        <div className="prayer-wait__words" role="status">
+          <p className="prayer-wait__title">Your prayer couldn’t be written just now.</p>
+          <p className="prayer-wait__hint">Nothing is lost. Let’s try once more.</p>
+        </div>
+        <Button onClick={() => pray(last.current.categories, last.current.words)}>Try again</Button>
       </div>
     );
   }
@@ -137,7 +165,13 @@ export function Today() {
     return (
       <div className="today stack">
         {greeting}
-        <PrayerCard prayer={prayer} onChange={setPrayer} />
+        {release ? <OrbRelease at={release} /> : null}
+        <PrayerCard
+          prayer={prayer}
+          onChange={setPrayer}
+          reveal={reveal}
+          onRetry={prayer.offlineReason ? () => pray(last.current.categories.length ? last.current.categories : picked, last.current.words) : undefined}
+        />
         <ReminderOffer />
         <p className="today__links">
           <Link to="/prayers" className="btn btn--quiet">

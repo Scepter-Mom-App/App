@@ -927,3 +927,149 @@
   text-decoration: line-through;
   text-decoration-color: var(--rule);
 }
+
+/* Daily prayer: the orb while it is written, then the prayer settling in like ink (Barbara, 2026-12-07,
+   approved demo PrayerRevealC). The soft edge is in the gradient itself (no live blur on a moving shape). */
+.prayer-wait {
+  min-height: calc(100dvh - var(--head-h) - var(--safe-top) - 180px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  text-align: center;
+  padding: 24px 0;
+}
+.prayer-orb {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--orb-core) 0%, var(--orb-mid) 38%, transparent 72%);
+  opacity: 0.75;
+  pointer-events: none;
+}
+.prayer-orb--breathe {
+  will-change: transform, opacity;
+  animation: orb-breathe 3s ease-in-out infinite;
+}
+@keyframes orb-breathe {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.95;
+  }
+}
+.prayer-orb--release {
+  position: fixed;
+  z-index: 5;
+  will-change: transform, opacity;
+  animation: orb-release 1.8s ease-out both;
+}
+@keyframes orb-release {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+.prayer-wait__words {
+  display: grid;
+  gap: 8px;
+}
+.prayer-wait__title {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+.prayer-wait__hint {
+  font-size: 0.875rem;
+  color: var(--grey);
+}
+.prayer-lines .ink-line {
+  display: block;
+}
+.prayer-lines .ink-line + .ink-line {
+  margin-top: 0.15em;
+}
+.prayer-card--reveal .leaf__head,
+.prayer-card--reveal .prayer-card__celebrate,
+.ink-line {
+  animation: ink-settle 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes ink-settle {
+  from {
+    opacity: 0;
+    filter: blur(7px);
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+.prayer-card--reveal .prayer-card__after {
+  animation: after-fade 0.9s ease both;
+}
+@keyframes after-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.prayer-card--reveal .scripture {
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.prayer-card__offline {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin-top: 12px;
+}
+/* Reduce Motion: the orb stays still; the prayer fades in as one block, then the rest. No blur, no movement. */
+@media (prefers-reduced-motion: reduce) {
+  .prayer-orb--breathe {
+    animation: none !important;
+    opacity: 0.8;
+  }
+  .prayer-orb--release {
+    animation: rm-fade-out 0.8s ease both !important;
+  }
+  .prayer-card--reveal .leaf__head,
+  .prayer-card--reveal .prayer-card__celebrate,
+  .ink-line {
+    animation: none !important;
+  }
+  .prayer-card--reveal .prayer-lines {
+    animation: rm-fade-in 1s ease both !important;
+  }
+  .prayer-card--reveal .prayer-card__after {
+    animation: rm-fade-in 0.8s 0.9s ease both !important;
+  }
+}
+@keyframes rm-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rm-fade-out {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+  }
+}

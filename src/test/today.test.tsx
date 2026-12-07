@@ -110,16 +110,17 @@ describe('daily prayer', () => {
     expect(await screen.findByText('Written with AI, grounded in Scripture.')).toBeInTheDocument();
   });
 
-  it('shows a prepared prayer, and why, if the server can’t be reached (not saveable)', async () => {
+  it('shows a prepared prayer and a calm Try again if the server can’t be reached (not saveable, no error code)', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED, invokeResult: new Error('offline') }).client);
     await user.click(await screen.findByRole('button', { name: 'Pray with me' }));
     await vi.advanceTimersByTimeAsync(60_000); // the re-checks for a saved prayer
     const text = await screen.findByText((_, el) => el?.classList.contains('prayer-card__text') ?? false);
-    expect(fallbacks.map((f) => f.prayer)).toContain(text.textContent);
+    expect(fallbacks.map((f) => f.prayer)).toContain(text.querySelector('.visually-hidden')?.textContent ?? text.textContent);
     expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
-    expect(screen.getByText(/couldn’t reach today’s prayer service/)).toHaveTextContent('Details: Error');
+    expect(screen.getByText(/couldn’t be written just now/)).not.toHaveTextContent(/Error|Details|offline/);
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
     vi.useRealTimers();
   });
 

@@ -168,6 +168,11 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 - `supabase/functions/daily-prayer/`, `safety-check/` — Deno entries + `deno.json` import map (pin npm versions ≥2 weeks old;
   Deno refuses brand-new releases). Deployed with `--no-verify-jwt --use-api`; it verifies sessions itself.
 - `src/pages/today/` — Today (heart picker → prayer), PrayerCard (save/copy/share/rate). `/prayers` saved list.
+- Prayer wait + reveal (Barbara, 2026-12-07): `src/pages/today/PrayerWait.tsx` (orb, slow line at 10 s, `OrbRelease`
+  from the orb's own position), `src/lib/prayerReveal.ts` (`REVEAL` timings, `minWaitMs` 1.5 s (tests set 0),
+  `prayerLines`), `PrayerCard reveal` (InkLines: hidden full text for screen readers + `.ink-line`s; verse + buttons in
+  `.prayer-card__after` beneath the prayer), CSS at the end of `pages.css` (`--orb-core/--orb-mid` tokens, Reduce
+  Motion block). Today phase `failed` → calm "Try again". Tests: `src/test/prayerReveal.test.tsx`.
 - `src/lib/prayer.ts` (client calls; waits 60 s, then re-checks ~45 s for a saved prayer before an
   offline fallback that shows its reason), `shareCard.ts` (canvas image).
 - Journal: `supabase/migrations/20261203000000_journal.sql` (journal_entries, RLS owner-only, no admin
@@ -276,6 +281,9 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
+
+- 2026-12-07 — Daily prayer orb wait + line-by-line reveal built (demo PrayerRevealC). On branch, waiting for her
+  "Publish".
 
 - 2026-12-07 — Night theme for the whole app built (Automatic / Always light / Always dark; dim palette; never flips
   mid-use; recap night colours). Published with the splash on Barbara's "Publish". Waiting for her iPad check.
