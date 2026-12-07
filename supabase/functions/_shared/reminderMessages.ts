@@ -19,7 +19,7 @@ export const EVENING_MESSAGES = [
   'A quiet prayer to end your day is waiting.',
   'When the house is still, night prayer is here.',
   'Rest in God’s care tonight. Night prayer is ready.',
-  'Let tonight’s prayer be read over you.',
+  'Let tonight’s prayer wash over you.',
   'The day is done. Night prayer is here when you want it.',
 ] as const;
 

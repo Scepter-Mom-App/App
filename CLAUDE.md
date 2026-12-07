@@ -277,10 +277,19 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   `--on-accent`, `--head-bg`, `--shadow`, `--mark`, `--card-*`) equal to the day values. Never hardcode a colour in
   shared CSS; add a role token. Look-back night colours: `NIGHT` / `lookFor` in `Recap.tsx`, contents in `recap.css`.
   Settings "Night theme". Tests: `src/test/theme.test.tsx`, night pairs in `contrast.test.ts` (read from tokens.css).
+- Reminders v2 (Barbara, 2026-12-07): migration `20261216000000_evening_reminders.sql` (`morning_reminder` default on at
+  07:30, `evening_reminder` + `evening_reminder_time` 20:30, members/trial/gift only; both before 22:00; `last_evening_on`;
+  `due_reminders` returns `kind`; `reminder_phones()`). Words: `_shared/reminderMessages.ts` (7 + 7, approved by Barbara,
+  evening 6 = "Let tonight's prayer wash over you."; all 7 before a repeat). Morning opens Today, evening opens `/night`.
+  Offer after her first prayer ("Not now" = 7 days, phone "no" = never again + reminders off). Settings "Reminders" with
+  "Send me a test reminder" (`reminders` action 'test', signed-in, not marked as sent).
 - Running head: Journal and Settings links once onboarded.
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
+
+- 2026-12-07 — Reminders v2 (morning + evening) and the prayer orb reveal published on Barbara's "Publish". She
+  approved the 14 messages (evening 6 changed by her). Design checkpoint findings approved: applying them.
 
 - 2026-12-07 — Daily prayer orb wait + line-by-line reveal built (demo PrayerRevealC). On branch, waiting for her
   "Publish".
