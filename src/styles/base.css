@@ -47,7 +47,7 @@ select {
 
 ::selection {
   background: var(--tyrian);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .visually-hidden {

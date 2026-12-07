@@ -6,6 +6,33 @@
     <title>Scepter</title>
     <meta name="description" content="Come boldly. A personal prayer, a private journal and calm at night, for single mothers." />
     <meta name="theme-color" content="#F5F4F2" />
+    <!-- THEME:START Night theme, decided before anything is drawn (same rule as src/lib/theme.ts):
+         her choice in Settings, else night from 8 PM to 5 AM or whenever the phone is in dark mode.
+         To check: add ?theme=dark, ?theme=light or ?theme=auto to the address (saved, like the Settings choice). -->
+    <script>
+      (function () {
+        var pref = 'auto';
+        try {
+          var asked = /[?&]theme=(dark|light|auto)\b/.exec(location.search);
+          if (asked) {
+            if (asked[1] === 'auto') localStorage.removeItem('scepter.theme');
+            else localStorage.setItem('scepter.theme', asked[1]);
+          }
+          var saved = localStorage.getItem('scepter.theme');
+          if (saved === 'dark' || saved === 'light') pref = saved;
+        } catch (e) {}
+        var dark = pref === 'dark';
+        if (pref === 'auto') {
+          var h = new Date().getHours();
+          var phoneDark = false;
+          try { phoneDark = matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+          dark = h >= 20 || h < 5 || phoneDark;
+        }
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        if (dark) document.querySelector('meta[name="theme-color"]').setAttribute('content', '#07030A');
+      })();
+    </script>
+    <!-- THEME:END -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -105,9 +132,10 @@
     <link rel="apple-touch-startup-image" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/splash/night-1536x2048.png" />
     <link rel="apple-touch-startup-image" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape) and (prefers-color-scheme: dark)" href="/splash/night-2048x1536.png" />
     <!-- STARTUP:END -->
-    <!-- SPLASH:START (Barbara, 2026-12-07). ~4 s on a fresh open; tap to skip; night look 8 PM–5 AM. -->
+    <!-- SPLASH:START (Barbara, 2026-12-07). ~4 s on a fresh open; tap to skip; night look whenever the night theme is on. -->
     <style>
       html { background: #f5f4f2; }
+      html[data-theme='dark'] { background: #07030a; }
       #splash { --bg: #f5f4f2; --ink: #1b1320; --dot: #66023c; --line: #66023c;
         --b1: 242, 181, 192; --b2: 233, 160, 176; --b3: 217, 138, 160; --o1: 0.9; --o2: 0.7; --o3: 0.55; --grain: 0.16;
         position: fixed; inset: 0; z-index: 9999; overflow: hidden; background: var(--bg); cursor: pointer;
@@ -162,7 +190,7 @@
     </div>
     <script>
       /* CONFIG
-         force:   null = automatic by time of day · 'day' · 'night'
+         force:   null = follow the app's theme (night theme on → night look) · 'day' · 'night'
          preview: true = always play (ignore the once-per-session rule) and tap to replay
          The same preview works from a link, with nothing to edit: add ?splash=day or ?splash=night to the address. */
       var CONFIG = { force: null, preview: false };
@@ -170,8 +198,8 @@
         var splash = document.getElementById('splash');
         var asked = /[?&]splash=(day|night)\b/.exec(location.search);
         if (asked) CONFIG = { force: asked[1], preview: true };
-        var hour = new Date().getHours();
-        var night = CONFIG.force ? CONFIG.force === 'night' : hour >= 20 || hour < 5; // matches night prayer
+        // Hands off into the same theme the app opens in (THEME script above), so night never ends on cream.
+        var night = CONFIG.force ? CONFIG.force === 'night' : document.documentElement.dataset.theme === 'dark';
         if (night) {
           splash.classList.add('night');
           document.documentElement.style.background = '#07030a';

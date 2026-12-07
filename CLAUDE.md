@@ -264,10 +264,21 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   fade only. Startup images (plain paper / night colour, no wordmark, light/dark by the iPad's appearance setting):
   `node scripts/splash-images.mjs` writes `public/splash/` (84 PNGs, not precached) and the links in `index.html`.
   Tests: `src/test/splash.test.ts`.
+- Night theme (Barbara, 2026-12-07): `src/lib/theme.ts` (`scepter.theme` in localStorage: auto/light/dark; `resolveTheme`
+  auto = 8 PM–5 AM or phone dark mode; `refreshTheme` only on route change and return to the app, in `App.tsx`, never
+  mid-screen; `html.theme-fade` ~1.5 s). Inline THEME script at the top of `index.html` sets `<html data-theme>` before
+  paint (same rule; `?theme=dark|light|auto` link saves a choice, for checking screens); the splash night look follows it.
+  Colours: `:root[data-theme='dark']` in `tokens.css` (screen only, so print stays light) plus role tokens (`--btn-bg`,
+  `--on-accent`, `--head-bg`, `--shadow`, `--mark`, `--card-*`) equal to the day values. Never hardcode a colour in
+  shared CSS; add a role token. Look-back night colours: `NIGHT` / `lookFor` in `Recap.tsx`, contents in `recap.css`.
+  Settings "Night theme". Tests: `src/test/theme.test.tsx`, night pairs in `contrast.test.ts` (read from tokens.css).
 - Running head: Journal and Settings links once onboarded.
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
+
+- 2026-12-07 — Night theme for the whole app built (Automatic / Always light / Always dark; dim palette; never flips
+  mid-use; recap night colours). On branch with the splash, waiting for her "Publish".
 
 - 2026-12-07 — Opening splash built (Barbara's design: app wordmark and colours, plain startup image, drift out and
   fade). On branch, waiting for her "Publish".

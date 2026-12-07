@@ -517,3 +517,10 @@ That's the whole section.
   default and night look 8 PM–5 AM, Reduce Motion fade-only. Her choices: the app's own wordmark and colours (EB
   Garamond, paper, Tyrian period) rather than Fraunces and the warmer cream; plain startup image with no wordmark (so
   "Scepter." forms only once); the blobs drift out and fade into Today, with no blobs added to Today.
+- 2026-12-07 — Night theme for the whole app (Barbara): Settings "Night theme" = Automatic (default: 8 PM–5 AM, or
+  whenever the phone is in dark mode), Always light, Always dark (saved on the phone). Truly dim: near-black like night
+  prayer, soft cream text (never white), muted rose accents, deep wine buttons, no light areas. Every screen, including
+  the splash (now follows the theme, so it hands off into a dark Today) and pop-ups; night prayer unchanged; daytime
+  unchanged. Never flips mid-use: decided on open, re-checked only on the next screen change or return to the app,
+  with a ~1.5 s fade. Dark startup image when the phone is in dark mode. Look-back at night: each page in a deep shade
+  of its own colour (Barbara's values). All night text passes WCAG AA. Printing stays on white paper.

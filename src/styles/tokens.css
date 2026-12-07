@@ -15,6 +15,19 @@
   --grey-light: #756d79; /* lightest grey that still passes WCAG AA on paper: the AI note on wisdom answers */
   --rule: #d8d3d6;
 
+  /* Roles (the same colours as above by day; the night theme gives each its own dim value) */
+  --on-accent: #ffffff; /* tick and text on a Tyrian fill */
+  --btn-bg: var(--ink);
+  --btn-ink: var(--paper);
+  --btn-line: var(--ink);
+  --btn-bg-hover: var(--tyrian);
+  --head-bg: rgba(245, 244, 242, 0.92); /* running head over the page */
+  --shadow: rgba(27, 19, 32, 0.35);
+  --mark: rgba(168, 133, 80, 0.28); /* highlighter: gilt, softly */
+  --card-bg: #4a1528; /* "Your week with God" card */
+  --card-ink: #f7eee6;
+  --card-swash: #c9637e;
+
   /* Type */
   --sans: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif;
   --serif: 'EB Garamond', Garamond, 'Times New Roman', serif;
@@ -44,4 +57,50 @@
   :root {
     --m: 40px;
   }
+}
+
+/*
+  Night theme (Barbara, 2026-12-07): truly dim, for bedtime. Near-black like the night prayer screen,
+  soft warm cream text (never white), muted rose accents, deep wine buttons. No large light areas.
+  On when <html data-theme="dark"> (src/lib/theme.ts). Every text pair is checked in src/test/contrast.test.ts.
+  Screen only: printing and "Save as PDF" stay on white paper with dark ink.
+*/
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --paper: #07030a;
+    --white: #130b12; /* raised "leaf" surfaces: a touch above the page */
+    --ink: #d9cbc6;
+    --ink-soft: #c9b9b4;
+    --tyrian: #c08497; /* muted rose: links, ticks, thin bars */
+    --tyrian-2: #a8798a;
+    --gilt: #8a7048;
+    --grey: #a8979a;
+    --grey-light: #9a898d;
+    --rule: #2b2129;
+
+    --on-accent: #07030a;
+    --btn-bg: #3b1428; /* deep wine, never a bright button */
+    --btn-ink: #e6d8d2;
+    --btn-line: #6b5a5f;
+    --btn-bg-hover: #4d1b34;
+    --head-bg: rgba(7, 3, 10, 0.92);
+    --shadow: rgba(0, 0, 0, 0.6);
+    --mark: rgba(168, 133, 80, 0.3);
+    --card-bg: #2e0d1a;
+    --card-ink: #ead9d6;
+    --card-swash: #6e2742;
+  }
+}
+
+/* A slow, soft change between day and night (never mid-screen: see src/lib/theme.ts). */
+html.theme-fade,
+html.theme-fade body,
+html.theme-fade body * {
+  transition:
+    background-color 1.5s ease,
+    color 1.5s ease,
+    border-color 1.5s ease,
+    box-shadow 1.5s ease,
+    fill 1.5s ease !important;
 }

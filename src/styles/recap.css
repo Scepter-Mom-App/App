@@ -104,6 +104,20 @@
   --rc-c: #f2c9cf;
   opacity: 0.8;
 }
+/* Contents at night (Barbara, 2026-12-07): near-black with dim wine and indigo shapes. */
+:root[data-theme='dark'] .rc-cover {
+  background: #0e0810;
+  color: #d9cbc6;
+}
+:root[data-theme='dark'] .rc-cb0 {
+  --rc-c: #3a0f28;
+}
+:root[data-theme='dark'] .rc-cb1 {
+  --rc-c: #191540;
+}
+:root[data-theme='dark'] .rc-cb2 {
+  --rc-c: #2a0d20;
+}
 /* The slow drift moves only transform (no shape redraws), so it stays smooth on iPad. */
 @keyframes rc-lavaA {
   0%,

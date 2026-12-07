@@ -1,4 +1,6 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect, useRef } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { refreshTheme } from './lib/theme';
 import { Layout } from './components';
 import { Gate } from './pages/Gate';
 import { DesignPreview } from './pages/DesignPreview';
@@ -32,7 +34,31 @@ import { SavedWisdom } from './pages/wisdom/SavedWisdom';
 import { NightPrayer } from './pages/night/NightPrayer';
 import { HomeScreenGuide } from './pages/HomeScreenGuide';
 
+/**
+ * Night theme: decided when the app opens, then checked again only on her next screen change or when she
+ * comes back to the app, so it never flips while she is reading or writing (Barbara, 2026-12-07).
+ */
+function useThemeBetweenScreens() {
+  const { pathname } = useLocation();
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    refreshTheme();
+  }, [pathname]);
+  useEffect(() => {
+    const back = () => {
+      if (document.visibilityState === 'visible') refreshTheme();
+    };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, []);
+}
+
 export function App() {
+  useThemeBetweenScreens();
   return (
     <Layout>
       <Routes>

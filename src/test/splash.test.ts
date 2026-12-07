@@ -13,8 +13,10 @@ describe('opening splash', () => {
     expect(html).toContain("splash.addEventListener('click', finish)");
   });
 
-  it('uses the night look from 8 PM to 5 AM, like night prayer', () => {
-    expect(html).toContain('hour >= 20 || hour < 5');
+  it('uses the night look whenever the night theme is on, so it hands off into a dark Today', () => {
+    expect(html).toContain("document.documentElement.dataset.theme === 'dark'");
+    expect(html.indexOf('THEME:START')).toBeLessThan(html.indexOf('SPLASH:START'));
+    expect(html).toContain("html[data-theme='dark'] { background: #07030a; }");
   });
 
   it('can be previewed: CONFIG at the top of the script, or ?splash=day / ?splash=night', () => {

@@ -17,6 +17,7 @@ import {
   type RecapPage,
 } from '../../../supabase/functions/_shared/recap.ts';
 import { fetchOwnWeek, loadRecap, markSeen, type OwnWeek, type StoredRecap } from '../../lib/recap';
+import { currentTheme } from '../../lib/theme';
 import '../../styles/recap.css';
 
 type Blob = [left: number, top: number, width: number, height: number];
@@ -32,6 +33,22 @@ const LOOKS: Record<PageKey, Look> = {
   verse: { bg: '#C7BEE0', swash: '#8E5A96', ink: '#1E1030', size: 2, layout: [[-40, -60, 470, 260], [40, 620, 320, 200], [300, 380, 150, 160]] },
   write: { bg: '#1E1018', swash: '#9C3D5C', ink: '#F7EEE6', size: 3, layout: [[-100, 520, 380, 360], [210, 40, 260, 220], [120, 380, 140, 120]] },
 };
+/**
+ * At night (night theme on) each page keeps its own colour as a deep, dim shade (Barbara, 2026-12-07):
+ * her backgrounds, blob colours and text colours, word for word. Buttons use the blob colour, never a light fill.
+ */
+const NIGHT: Record<PageKey, Pick<Look, 'bg' | 'swash' | 'ink'>> = {
+  word: { bg: '#2E0D1A', swash: '#6E2742', ink: '#EAD9D6' },
+  carried: { bg: '#1B2230', swash: '#3E4C68', ink: '#DCDDE6' },
+  prayers: { bg: '#1F2619', swash: '#6B4128', ink: '#DCDCCB' },
+  win: { bg: '#2C2210', swash: '#743A2E', ink: '#EEE1C4' },
+  answered: { bg: '#2A2218', swash: '#5E4A32', ink: '#EADFCD' },
+  verse: { bg: '#1C1630', swash: '#4E3460', ink: '#DED6EE' },
+  write: { bg: '#120A10', swash: '#4E1F32', ink: '#E2D4D0' },
+};
+export function lookFor(key: PageKey, night: boolean): Look {
+  return night ? { ...LOOKS[key], ...NIGHT[key] } : LOOKS[key];
+}
 const OPACITY = [1, 0.85, 0.7];
 
 function useViewport() {
@@ -140,6 +157,8 @@ export function Recap() {
   const [own, setOwn] = useState<OwnWeek | null>(null);
   const [current, setCurrent] = useState<number | null>(null);
   const [seen, setSeen] = useState<Set<string>>(new Set());
+  // Read once when the look-back opens: the theme never changes while she is in it.
+  const [night] = useState(() => currentTheme() === 'dark');
   const titleRef = useRef<HTMLHeadingElement>(null);
   const rowRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const lastRow = useRef(0);
@@ -199,7 +218,9 @@ export function Recap() {
   if (!isMonday(week)) return <Navigate to="/journal" replace />;
 
   const page = current !== null ? pages[current] : null;
-  const look = page ? LOOKS[page.key] : null;
+  const look = page ? lookFor(page.key, night) : null;
+  /** A filled button: dark ink by day; at night the page's blob colour, so nothing bright shines. */
+  const solid = look ? (night ? { background: look.swash, color: look.ink, borderColor: look.swash } : { background: look.ink, color: look.bg, borderColor: look.ink }) : {};
   const total = String(pages.length).padStart(2, '0');
   const coverWord = pages[0]?.title?.replace(/\.$/, '') ?? '';
 
@@ -289,7 +310,7 @@ export function Recap() {
             </div>
           </div>
         </div>
-        <Grain opacity={0.28} />
+        <Grain opacity={night ? 0.1 : 0.28} />
       </section>
 
       {page && look ? (
@@ -305,7 +326,7 @@ export function Recap() {
               <div className={`rc-blob rc-lava${k + 1}`} style={blobGlide(look, k, vp).inner} />
             </div>
           ))}
-          <Grain opacity={0.32} />
+          <Grain opacity={night ? 0.12 : 0.32} />
           <div className="rc-wrap">
             <div className="rc-pagebar">
               <span className="rc-marker">
@@ -362,7 +383,7 @@ export function Recap() {
               <button
                 type="button"
                 className="rc-btn"
-                style={{ background: look.ink, color: look.bg, borderColor: look.ink }}
+                style={solid}
                 onClick={() => navigate('/journal/new/free', { state: { prompt: WRITE_BACK_PROMPT } })}
               >
                 Start writing
@@ -387,7 +408,7 @@ export function Recap() {
               type="button"
               className="rc-sq"
               aria-label="Next page"
-              style={{ border: `1px solid ${look.ink}`, background: look.ink, color: look.bg }}
+              style={{ border: '1px solid', ...solid }}
               onClick={() => open((current! + 1) % pages.length)}
             >
               →

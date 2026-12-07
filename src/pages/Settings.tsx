@@ -7,9 +7,16 @@ import { errorDetail } from '../lib/errors';
 import { describeMembership, fetchMembership, isMember, openPortal, type Membership } from '../lib/membership';
 import { isAdmin } from '../lib/gifts';
 import { getVoicePref, setVoicePref, type VoicePref } from '../lib/night';
+import { readThemePref, setThemePref, type ThemePref } from '../lib/theme';
 import { needsHomeScreen, pushSupported, remindersOn, turnOffReminders, turnOnReminders } from '../lib/reminders';
 import { setReminderTime } from '../lib/profile';
 import { DeleteAccount } from './DeleteAccount';
+
+const THEME_CHOICES: [ThemePref, string, string?][] = [
+  ['auto', 'Automatic', 'Dim from 8 PM to 5 AM, and whenever your phone is in dark mode'],
+  ['light', 'Always light'],
+  ['dark', 'Always dark'],
+];
 
 /** Settings. Kept deliberately short; more arrives in later milestones. */
 export function Settings() {
@@ -24,6 +31,7 @@ export function Settings() {
 
   const [admin, setAdmin] = useState(false);
   const [voice, setVoice] = useState<VoicePref | null>(getVoicePref);
+  const [theme, setTheme] = useState<ThemePref>(readThemePref);
   const [reminder, setReminder] = useState<boolean | null>(null);
   const [reminderBusy, setReminderBusy] = useState(false);
   const [reminderNote, setReminderNote] = useState('');
@@ -214,6 +222,27 @@ export function Settings() {
             {reminderNote}
           </p>
         ) : null}
+      </section>
+
+      <section className="stack section" aria-labelledby="set-theme">
+        <h2 id="set-theme" className="choice-group__title">
+          Night theme
+        </h2>
+        <div className="choice-group__list">
+          {THEME_CHOICES.map(([value, label, hint]) => (
+            <Choice
+              key={value}
+              label={label}
+              hint={hint}
+              selected={theme === value}
+              onToggle={() => {
+                setThemePref(value);
+                setTheme(value);
+              }}
+            />
+          ))}
+        </div>
+        <p className="fine">Dim colours for bedtime. Saved on this phone only.</p>
       </section>
 
       <section className="stack section" aria-labelledby="set-night">
