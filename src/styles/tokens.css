@@ -30,6 +30,7 @@
   --card-swash: #c9637e;
   --orb-core: #c77ba0; /* the glow while her prayer is written */
   --orb-mid: #e3b4c9;
+  --welcome-glow: #e9c6d5; /* the soft shape behind the first-time welcome (approved demo) */
 
   /* Fixed palettes: these screens look the same by day and night or carry their own night values below. */
   /* Night prayer screen (always dark; docs/design/recap-and-night-brand.html) */
@@ -114,6 +115,7 @@
   --dur-switch: 0.4s; /* look-back colours switching on the tap (Barbara, 2026-12-06) */
   --dur-breath: 3s; /* the orb breathing */
   --dur-release: 1.8s; /* the orb opening as her prayer arrives (approved demo) */
+  --dur-sheet: 0.7s; /* a card sliding up from the bottom (first-time welcome, approved demo) */
 
   /* Type */
   --sans: 'Schibsted Grotesk', sans-serif; /* stored in the app: src/styles/fonts.css */
@@ -179,6 +181,7 @@
     --card-swash: #6e2742;
     --orb-core: #6e2742; /* deep wine glow on the dark page */
     --orb-mid: #3a1226;
+    --welcome-glow: #3a0f28;
 
     --rc-cover-bg: #0e0810;
     --rc-cover-ink: #d9cbc6;

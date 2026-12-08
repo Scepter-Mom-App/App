@@ -210,7 +210,7 @@ export function PrayerCard({ prayer, onChange, compact = false, reveal = false, 
 }
 
 /** The prayer, one line at a time, like ink settling. Read as one paragraph by a screen reader. */
-function InkLines({ text }: { text: string }) {
+export function InkLines({ text }: { text: string }) {
   const lines = prayerLines(text);
   return (
     <p className="prayer prayer-card__text prayer-lines">

@@ -157,8 +157,15 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   in `journal_entries.safety_level` / `prayers.safety_level`. Safety checks are NOT logged in `ai_calls`.
 - `src/pages/Gate.tsx` — `/` shows SignIn (required "I'm 18 or older" checkbox; "I'm not 18 yet" →
   `NotEighteen`) → `AgeCheck` (once, if `profiles.age_confirmed_at` is null; auto-records if ticked on this
-  phone, `scepter.age18`) → Onboarding (7 steps: 5 = promise + `NOT_A_PERSON`, 6 = health data consent,
-  7 = personalization, skipped without consent) → Today.
+  phone, `scepter.age18`) → first-time welcome → Today.
+- First-time welcome (Barbara's approved demo, 2026-12-08): `src/pages/welcome/Welcome.tsx`, `src/lib/welcome.ts`,
+  `src/styles/welcome.css`. Steps: welcome → name (saved at once, `saveFirstName`) → "Hi, [name]." (4 s or tap) →
+  promise (`NOT_A_PERSON`, legal links) → health data consent → journal personalization (skipped without consent) →
+  heart (Today's topics + sentence) → first prayer (orb + ink reveal, "Your first prayer · …") → reminder card
+  (~5 s after; replaces Today's ReminderOffer for that day, "Not now" = 7 days). Progress = 4 thin lines. Resumes from
+  `scepter.welcome` (per account) if she quits partway. Replay without a new account: `/?welcome=replay` (preview:
+  saves nothing, no new prayer, shows today's prayer or an offline one). Children's names no longer asked.
+  Tests: `src/test/welcome.test.tsx`.
 - Consent: `src/data/consent.ts` (words + `CONSENT_VERSION`; change the version when the words change),
   `ConsentDetails`, `/consent` page + `ConsentInvite` (shown instead of the journal editor and the prayer
   sentence box without consent), Settings "Your words" (withdraw, optional `deleteTypedContent`). DB:
@@ -296,6 +303,9 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
+
+- 2026-12-08 — First-time welcome built to Barbara's approved demo (replaces the old 7-step setup). On branch,
+  waiting for her "Publish". Replay: https://app.scepter.mom/?welcome=replay
 
 - 2026-12-07 — Reminders v2 (morning + evening) and the prayer orb reveal published on Barbara's "Publish". She
   approved the 14 messages (evening 6 changed by her).

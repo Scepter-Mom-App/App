@@ -93,6 +93,11 @@ async function updateProfile(client: SupabaseClient, userId: string, patch: Part
   return data as Profile;
 }
 
+/** Her first name, saved as soon as she gives it in the welcome. */
+export function saveFirstName(client: SupabaseClient, userId: string, firstName: string): Promise<Profile> {
+  return updateProfile(client, userId, { first_name: firstName.trim().slice(0, 60) });
+}
+
 /** "I'm 18 or older." */
 export function confirmAge(client: SupabaseClient, userId: string): Promise<Profile> {
   return updateProfile(client, userId, { age_confirmed_at: new Date().toISOString() });

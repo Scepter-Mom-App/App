@@ -1,0 +1,286 @@
+/*
+ * The first-time welcome (Barbara, 2026-12-08; approved demo "First-time welcome"). A full-screen layer over the
+ * page, like the look-back. Every value comes from tokens.css. Reduce Motion: no blur, no movement, simple fades.
+ */
+.welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  padding-top: var(--safe-top);
+}
+.welcome em {
+  font-style: italic;
+}
+.welcome .body {
+  font-size: var(--text-md);
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* The soft shape at the top right, drifting slowly. A pre-softened gradient, never a live blur (iPad). */
+.welcome__glow {
+  position: absolute;
+  top: -110px;
+  right: -130px;
+  width: 380px;
+  height: 320px;
+  border-radius: var(--radius-round);
+  background: radial-gradient(closest-side, var(--welcome-glow), transparent);
+  opacity: 0.55;
+  pointer-events: none;
+  will-change: transform;
+  animation: welcome-drift 34s var(--ease-soft) infinite;
+}
+@keyframes welcome-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0);
+  }
+  50% {
+    transform: translate3d(24px, -28px, 0) rotate(18deg);
+  }
+}
+
+/* Wordmark and the four thin progress lines. */
+.welcome__head {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-24) var(--m) 0;
+}
+.welcome__progress {
+  display: flex;
+  gap: calc(var(--space-4) + 2px);
+}
+.welcome__line {
+  display: block;
+  width: 8px;
+  height: 2px;
+  background: var(--rule);
+  transition:
+    width var(--dur-calm) var(--ease),
+    background var(--dur-calm) var(--ease);
+}
+.welcome__line.is-done {
+  background: var(--tyrian);
+}
+.welcome__line.is-now {
+  width: 20px;
+}
+
+.welcome__body {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 var(--m);
+}
+.welcome__step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+  padding: var(--space-48) 0 var(--space-32);
+}
+.welcome__step--center {
+  flex: 1;
+  justify-content: center;
+  gap: var(--space-24);
+}
+.welcome__step--loose {
+  gap: var(--space-32);
+}
+.welcome--heart .welcome__step {
+  gap: var(--space-16);
+}
+.welcome__step > div:has(> .btn) {
+  align-self: flex-start;
+}
+.welcome__lede {
+  color: var(--ink-soft);
+}
+.welcome__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}
+.welcome--praying .welcome__body,
+.welcome--failed .welcome__body {
+  justify-content: center;
+}
+
+/* Each screen settles in: the question, then its answer, then the button. */
+.w-in {
+  animation: w-fade var(--dur-calm) var(--ease) both;
+}
+.w-in--2 {
+  animation-delay: calc(var(--dur-calm) / 3);
+}
+.w-in--3 {
+  animation-delay: calc(var(--dur-calm) * 2 / 3);
+}
+@keyframes w-fade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* "Hi, Barbara.": into focus (opacity, blur and a slight rise; never letter spacing), a gilt line, then the welcome. */
+.welcome__hello {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-20);
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.welcome__hello:focus {
+  outline: none;
+}
+.welcome__hi {
+  font-size: 3.5rem;
+  will-change: opacity, filter, transform;
+  animation: w-name var(--dur-glide) var(--dur-quick) var(--ease) both;
+}
+@keyframes w-name {
+  from {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+.welcome__gilt {
+  width: 56px;
+  height: 1px;
+  background: var(--gilt);
+  animation: w-draw var(--dur-slow) calc(var(--dur-calm) + var(--dur-quick) / 2) var(--ease) both;
+}
+@keyframes w-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.welcome__glad {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: var(--text-prayer);
+  line-height: 1.5;
+  color: var(--ink-soft);
+  animation: w-fade var(--dur-calm) calc(var(--dur-glide) - var(--dur-quick) / 2) var(--ease) both;
+}
+
+/* Her first prayer: the label, then the same line-by-line reveal as the daily prayer, then the verse. */
+.welcome__prayer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-48) 0 calc(var(--space-120) * 2);
+}
+.welcome__label {
+  animation: ink-settle var(--dur-slow) var(--ease) both;
+}
+.welcome__label:focus {
+  outline: none;
+}
+.welcome__after {
+  animation: after-fade var(--dur-calm) var(--ease) both;
+}
+.welcome__after .scripture {
+  margin-top: var(--space-12);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--rule);
+}
+
+/* The reminder card, sliding up from the bottom. */
+.welcome__sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 61;
+  background: var(--white);
+  border-top: 1px solid var(--rule);
+  padding: var(--space-24) var(--m) calc(var(--space-40) + var(--safe-bottom));
+  animation: w-sheet var(--dur-sheet) var(--ease) both;
+}
+.welcome__sheet-inner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  max-width: 560px;
+  margin: 0 auto;
+}
+.welcome__sheet--quiet {
+  background: var(--paper);
+}
+.welcome__sheet-title {
+  font-size: 1.75rem;
+}
+@keyframes w-sheet {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.welcome__foot {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-16) var(--m) calc(var(--space-16) + var(--safe-bottom));
+}
+
+/* Reduce Motion: nothing drifts, blurs or rises. Simple fades only. */
+@media (prefers-reduced-motion: reduce) {
+  .welcome__glow {
+    animation: none !important;
+  }
+  .w-in,
+  .welcome__hi,
+  .welcome__gilt,
+  .welcome__glad,
+  .welcome__label,
+  .welcome__after,
+  .welcome__sheet,
+  .welcome .prayer-lines {
+    animation: rm-fade-in var(--dur-calm) var(--ease-soft) both !important;
+    filter: none !important;
+  }
+  .welcome__line {
+    transition: none;
+  }
+}
