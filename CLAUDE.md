@@ -301,9 +301,9 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   tokens file, spacing scale, one motion curve, fonts in the app, Garamond headings, no codes/counts. Published
   2026-12-08 on her "Publish", with the app.scepter.mom hand-off (ADDRESS script in index.html).
 - 2026-12-08 — Domain move: Barbara owns scepter.mom (Porkbun). Steps given (org domain verification TXT, apex A/AAAA
-  → GitHub Pages, www + app CNAME → scepter-mom-app.github.io, delete Porkbun pixie parking). The switch commit
-  (BASE_PATH /, CNAME, address.json, APP_URL defaults) is prepared but NOT published: only after she sets
-  app.scepter.mom as the App repo's custom domain. Then: Supabase Site URL/redirects, APP_URL secret, Stripe portal
+  → GitHub Pages, www + app CNAME → scepter-mom-app.github.io, delete Porkbun pixie parking). She verified the domain
+  in the org, set Website → scepter.mom and App → app.scepter.mom; the switch (BASE_PATH /, CNAME, address.json,
+  APP_URL defaults) published on her "Publish". Still to do: Supabase Site URL/redirects, APP_URL secret, Stripe portal
   link, MailerLite links, Enforce HTTPS, re-add the home-screen app and reminders on the new address.
 
 - 2026-12-07 — Daily prayer orb wait + line-by-line reveal built (demo PrayerRevealC). On branch, waiting for her
