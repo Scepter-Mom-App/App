@@ -170,6 +170,8 @@
   font-family: var(--serif);
   font-size: 1.5rem;
   line-height: 1;
+  color: inherit;
+  text-decoration: none;
 }
 .rc-wordmark b {
   font-weight: 400;

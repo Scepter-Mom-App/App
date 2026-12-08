@@ -224,9 +224,9 @@ export function Recap() {
         <div className="rc-cgrid">
           <div className="rc-wrap">
             <div className="rc-mast">
-              <span className="rc-wordmark">
+              <Link to="/" className="rc-wordmark" aria-label="Scepter, home">
                 Scepter<b>.</b>
-              </span>
+              </Link>
               <span className="rc-marker">
                 <i className="rc-tyrian">Your week with God</i>
                 <span className="rc-grey">No. {issueNumber(week, profile?.onboarded_at?.slice(0, 10) ?? null)}</span>

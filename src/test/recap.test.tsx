@@ -132,6 +132,16 @@ describe('Your week with God', () => {
     expect(screen.getByText('Isaiah 40:31 · World English Bible')).toBeInTheDocument();
   });
 
+  it('the Scepter. wordmark on the cover goes home', async () => {
+    renderAt(`/recap/${WEEK}`, full().client);
+    await screen.findByRole('heading', { level: 1, name: 'Steadfast.' });
+    const cover = screen.getByRole('region', { name: 'Your week with God' });
+    const home = within(cover).getByRole('link', { name: 'Scepter, home' });
+    expect(home).toHaveAttribute('href', '/');
+    await userEvent.click(home);
+    expect(screen.queryByRole('heading', { level: 1, name: 'Steadfast.' })).not.toBeInTheDocument();
+  });
+
   it('Write back opens a free write with the question', async () => {
     renderAt(`/recap/${WEEK}`, full().client);
     await userEvent.click(await screen.findByRole('button', { name: 'Write back' }));
