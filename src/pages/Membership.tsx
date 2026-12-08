@@ -2,8 +2,18 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Button, Choice } from '../components';
 import { useAuth } from '../auth/AuthProvider';
-import { describeMembership, fetchFoundingSpotsLeft, fetchMembership, isMember, openPortal, startCheckout, type Membership as M } from '../lib/membership';
-import { availablePlans, formatPrice, type PlanId } from '../../supabase/functions/_shared/plans.ts';
+import {
+  clearPendingPlan,
+  describeMembership,
+  fetchFoundingSpotsLeft,
+  fetchMembership,
+  isMember,
+  openPortal,
+  savePendingPlan,
+  startCheckout,
+  type Membership as M,
+} from '../lib/membership';
+import { availablePlans, formatPrice, isPlanId, type PlanId } from '../../supabase/functions/_shared/plans.ts';
 
 const POLL_MS = 2000;
 const POLL_TRIES = 15;
@@ -18,13 +28,19 @@ export function Membership() {
   const checkout = params.get('checkout'); // "success" | "cancelled" | null
   const [m, setM] = useState<M | null>(null);
   const [foundingLeft, setFoundingLeft] = useState<number | null>(null);
-  const [choice, setChoice] = useState<PlanId>(() => availablePlans()[0]?.id ?? 'yearly');
+  // ?plan=founding (from /join or an email link) chooses that plan, if it's offered.
+  const asked = params.get('plan');
+  const askedPlan = asked && isPlanId(asked) ? asked : null;
+  const [choice, setChoice] = useState<PlanId>(
+    () => availablePlans().find((p) => p.id === askedPlan)?.id ?? availablePlans()[0]?.id ?? 'yearly',
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [waiting, setWaiting] = useState(checkout === 'success');
 
   useEffect(() => {
     if (!client || !session) return;
+    clearPendingPlan(); // She's here now: the front page goes back to her day.
     let cancelled = false;
     let tries = 0;
     const load = async () => {
@@ -50,7 +66,11 @@ export function Membership() {
     };
   }, [client, session, checkout]);
 
-  if (!client || (ready && !session)) return <Navigate to="/" replace />;
+  if (!client || (ready && !session)) {
+    // Signed out with a plan in the link: remember it through sign-in.
+    if (client && askedPlan) savePendingPlan(askedPlan);
+    return <Navigate to="/" replace />;
+  }
 
   async function go(fn: () => Promise<void>) {
     setBusy(true);

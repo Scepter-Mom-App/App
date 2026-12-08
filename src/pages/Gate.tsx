@@ -7,6 +7,7 @@ import { Button } from '../components';
 import { AgeCheck } from './AgeCheck';
 import { Navigate } from 'react-router-dom';
 import { readPendingCode } from '../lib/gifts';
+import { readPendingPlan } from '../lib/membership';
 
 /** Decides what the front page shows: sign in, onboarding, or her day. */
 export function Gate() {
@@ -37,5 +38,8 @@ export function Gate() {
   if (!profile?.onboarded_at) return <Onboarding />;
   // She opened a gift link before signing in: take her back to it now that she's ready.
   if (readPendingCode()) return <Navigate to="/redeem" replace />;
+  // She tapped "Join" in an email before signing in: open membership with that plan chosen.
+  const plan = readPendingPlan();
+  if (plan) return <Navigate to={`/membership?plan=${plan}`} replace />;
   return <Today />;
 }

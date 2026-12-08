@@ -206,7 +206,9 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   subscription items), functions `billing/` and `stripe-webhook/` (Stripe 23.1.0, deployed
   --no-verify-jwt; webhook verifies Stripe's signature and re-reads the subscription). Table
   `subscriptions` (server-written; user reads own). App: `src/lib/membership.ts`, `/membership`
-  (honest paywall), Settings membership section. Journal rule (Barbara): non-member = locked; trial/member
+  (honest paywall), Settings membership section. Email links (Barbara, 2026-12-08): `/join` (`src/pages/Join.tsx`) remembers
+  the founding plan on this phone (`savePendingPlan`, `scepter.pendingPlan`, 14 days), Gate sends her to
+  `/membership?plan=founding` after sign-in + setup; `?plan=` preselects. No separate Stripe payment links (the app must see every member). Journal rule (Barbara): non-member = locked; trial/member
   = full; ended = read + delete only, enforced by RLS via `has_membership()`. Founding closes after 500
   (`founding_spots_left()`, `FOUNDING_LIMIT`).
 - Weekly look-back "Your week with God" (Barbara, 2026-12-06): migration `20261211000000_weekly_recaps.sql`

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { renderAt } from './renderApp';
 import { fakeSupabase, type PrayerRowFake } from './fakeSupabase';
 import { PLANS } from '../../supabase/functions/_shared/plans.ts';
+import { PENDING_PLAN_KEY, readPendingPlan, savePendingPlan } from '../lib/membership';
 
 const ONBOARDED = { first_name: 'Ruth', onboarded_at: '2026-12-01T00:00:00Z', heart_categories: ['fear'] };
 const oldPrayer = (i: number): PrayerRowFake => ({
@@ -28,6 +29,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   PLANS.founding.available = true;
+  localStorage.removeItem(PENDING_PLAN_KEY);
 });
 
 describe('free prayers and the paywall', () => {
@@ -157,5 +159,48 @@ describe('Settings: manage or cancel', () => {
     expect(await screen.findByText(/Not a member yet\. A few free prayers are still yours\./)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Become a member' })).toHaveAttribute('href', '/membership');
     expect(screen.queryByRole('button', { name: 'Manage or cancel membership' })).toBeNull();
+  });
+});
+
+describe('joining from an email link (/join): one link, straight to checkout', () => {
+  it('signed out: remembers the founding plan on this phone and shows sign-in', async () => {
+    renderAt('/join', fakeSupabase({ signedIn: false }).client);
+    expect(await screen.findByRole('heading', { name: 'Come boldly.' })).toBeInTheDocument();
+    expect(readPendingPlan()).toBe('founding');
+  });
+
+  it('after sign-in and setup, the front page opens membership with Founding chosen, once', async () => {
+    const user = userEvent.setup();
+    savePendingPlan('founding');
+    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED });
+    renderAt('/', fake.client);
+    expect(await screen.findByRole('heading', { name: 'Keep praying with Scepter.' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Founding member · \$30 a year/ })).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() => expect(localStorage.getItem(PENDING_PLAN_KEY)).toBeNull());
+    await user.click(screen.getByRole('button', { name: 'Start your 7-day free trial' }));
+    expect(fake.invoke).toHaveBeenCalledWith('billing', { body: { action: 'checkout', plan: 'founding' } });
+  });
+
+  it('a member who taps the link just sees that she is a member', async () => {
+    savePendingPlan('founding');
+    renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED, subscription: { status: 'active', plan: 'yearly' } }).client);
+    expect(await screen.findByRole('heading', { name: 'You’re a member.' })).toBeInTheDocument();
+  });
+
+  it('?plan= chooses another plan; once the founding places are gone it falls back to Yearly', async () => {
+    renderAt('/membership?plan=monthly', fakeSupabase({ signedIn: true, profile: ONBOARDED }).client);
+    expect(await screen.findByRole('button', { name: /Monthly/ })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('founding chosen but closed: Yearly is chosen instead', async () => {
+    renderAt('/membership?plan=founding', fakeSupabase({ signedIn: true, profile: ONBOARDED, foundingSpotsLeft: 0 }).client);
+    await waitFor(() => expect(screen.getByRole('button', { name: /Yearly/ })).toHaveAttribute('aria-pressed', 'true'));
+  });
+
+  it('an old link (over 14 days) is forgotten, and a made-up plan is ignored', () => {
+    savePendingPlan('founding', Date.now() - 15 * 86_400_000);
+    expect(readPendingPlan()).toBeNull();
+    localStorage.setItem(PENDING_PLAN_KEY, JSON.stringify({ plan: 'free-forever', at: Date.now() }));
+    expect(readPendingPlan()).toBeNull();
   });
 });

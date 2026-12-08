@@ -28,6 +28,7 @@ import { Recap } from './pages/recap/Recap';
 import { Gift } from './pages/gift/Gift';
 import { GiftThanks } from './pages/gift/GiftThanks';
 import { Redeem } from './pages/gift/Redeem';
+import { Join } from './pages/Join';
 import { Admin } from './pages/gift/Admin';
 import { Wisdom } from './pages/wisdom/Wisdom';
 import { SavedWisdom } from './pages/wisdom/SavedWisdom';
@@ -74,6 +75,7 @@ export function App() {
         <Route path="/journal/:date" element={<Navigate to="/journal" replace />} />
         <Route path="/recap/:week" element={<Recap />} />
         <Route path="/membership" element={<Membership />} />
+        <Route path="/join" element={<Join />} />
         <Route path="/gift" element={<Gift />} />
         <Route path="/gift/thanks" element={<GiftThanks />} />
         <Route path="/redeem" element={<Redeem />} />

@@ -126,3 +126,39 @@ export async function openPortal(client: SupabaseClient): Promise<void> {
 export function freeWords(left: number, tail = ''): string {
   return `${left === 1 ? 'A free prayer is' : 'A few free prayers are'} still yours${tail}.`;
 }
+
+/**
+ * A plan she chose from an email link (/join) before signing in waits here, on this phone, until she
+ * has signed in and set up; then the front page opens membership with that plan chosen. Kept 14 days.
+ */
+export const PENDING_PLAN_KEY = 'scepter.pendingPlan';
+const PENDING_PLAN_DAYS = 14;
+
+export function savePendingPlan(plan: PlanId, now = Date.now()) {
+  try {
+    localStorage.setItem(PENDING_PLAN_KEY, JSON.stringify({ plan, at: now }));
+  } catch {
+    /* she can choose it on the membership page */
+  }
+}
+
+export function readPendingPlan(now = Date.now()): PlanId | null {
+  try {
+    const raw = localStorage.getItem(PENDING_PLAN_KEY);
+    if (!raw) return null;
+    const { plan, at } = JSON.parse(raw) as { plan?: unknown; at?: unknown };
+    if (typeof plan !== 'string' || !isPlanId(plan) || typeof at !== 'number') return null;
+    if (now - at > PENDING_PLAN_DAYS * 86_400_000) return null;
+    return plan;
+  } catch {
+    return null;
+  }
+}
+
+export function clearPendingPlan() {
+  try {
+    localStorage.removeItem(PENDING_PLAN_KEY);
+  } catch {
+    /* nothing to clear */
+  }
+}
