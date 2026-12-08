@@ -297,8 +297,13 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 - 2026-12-07 — Reminders v2 (morning + evening) and the prayer orb reveal published on Barbara's "Publish". She
   approved the 14 messages (evening 6 changed by her).
 - 2026-12-07 — Design checkpoint: audit reported, Barbara approved all fixes ("Make all of the changes"); one shared
-  tokens file, spacing scale, one motion curve, fonts in the app, Garamond headings, no codes/counts. On branch,
-  waiting for her "Publish".
+  tokens file, spacing scale, one motion curve, fonts in the app, Garamond headings, no codes/counts. Published
+  2026-12-08 on her "Publish", with the app.scepter.mom hand-off (ADDRESS script in index.html).
+- 2026-12-08 — Domain move: Barbara owns scepter.mom (Porkbun). Steps given (org domain verification TXT, apex A/AAAA
+  → GitHub Pages, www + app CNAME → scepter-mom-app.github.io, delete Porkbun pixie parking). The switch commit
+  (BASE_PATH /, CNAME, address.json, APP_URL defaults) is prepared but NOT published: only after she sets
+  app.scepter.mom as the App repo's custom domain. Then: Supabase Site URL/redirects, APP_URL secret, Stripe portal
+  link, MailerLite links, Enforce HTTPS, re-add the home-screen app and reminders on the new address.
 
 - 2026-12-07 — Daily prayer orb wait + line-by-line reveal built (demo PrayerRevealC). On branch, waiting for her
   "Publish".
