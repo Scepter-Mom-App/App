@@ -59,18 +59,40 @@ describe('free prayers and the paywall', () => {
 });
 
 describe('membership page (honest paywall)', () => {
-  it('lists the plans from the config file with their real prices', async () => {
-    renderAt('/membership', fakeSupabase({ signedIn: true, profile: ONBOARDED }).client);
-    expect(await screen.findByRole('button', { name: /Founding member · \$30 a year/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Yearly · \$39 a year/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Monthly · \$4\.99 a month/ })).toBeInTheDocument();
+  it('shows yearly first as the best value (the founding price while it’s open), then monthly', async () => {
+    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED });
+    renderAt('/membership', fake.client);
+    const yearly = await screen.findByRole('button', { name: /^Yearly · \$29\.99\/year · Best value/ });
+    expect(yearly).toHaveTextContent('About $2.50 a month. Founding price, locked in for as long as you stay a member.');
+    expect(yearly).toHaveAttribute('aria-pressed', 'true');
+    const monthly = screen.getByRole('button', { name: /^Monthly · \$9\.99\/month/ });
+    expect(yearly.compareDocumentPosition(monthly) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryByText(/\$39\.99/)).toBeNull(); // the founding price stands in for it
+    expect(
+      screen.getByText(/Your founding price stays \$29\.99\/year as long as your membership stays active\. If you cancel, rejoining is at\s+the current price\./),
+    ).toBeInTheDocument();
+    expect(fake.raw.rpc).toHaveBeenCalledWith('count_paywall_view');
   });
 
-  it('says founding pricing is for the first 500 members, and hides it once they have joined', async () => {
-    renderAt('/membership', fakeSupabase({ signedIn: true, profile: ONBOARDED, foundingSpotsLeft: 0 }).client);
-    await screen.findByRole('button', { name: /Yearly/ });
-    await waitFor(() => expect(screen.queryByRole('button', { name: /Founding/ })).toBeNull());
-    expect(PLANS.founding.note).toMatch(/first 500 members/);
+  it('once the 500 founding places are taken: $39.99/year, about $3.33 a month, and no founding note', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED, foundingSpotsLeft: 0 });
+    renderAt('/membership', fake.client);
+    const yearly = await screen.findByRole('button', { name: /^Yearly · \$39\.99\/year · Best value\s*About \$3\.33 a month\.$/ });
+    await waitFor(() => expect(screen.queryByText(/Founding price/)).toBeNull());
+    expect(yearly).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByText(/founding price stays/)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Start your 7-day free trial' }));
+    expect(fake.invoke).toHaveBeenCalledWith('billing', { body: { action: 'checkout', plan: 'yearly' } });
+  });
+
+  it('monthly can be chosen', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED });
+    renderAt('/membership', fake.client);
+    await user.click(await screen.findByRole('button', { name: /^Monthly · \$9\.99\/month/ }));
+    await user.click(screen.getByRole('button', { name: 'Start your 7-day free trial' }));
+    expect(fake.invoke).toHaveBeenCalledWith('billing', { body: { action: 'checkout', plan: 'monthly' } });
   });
 
   it('hides the founding offer when it is switched off', async () => {
@@ -175,7 +197,7 @@ describe('joining from an email link (/join): one link, straight to checkout', (
     const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED });
     renderAt('/', fake.client);
     expect(await screen.findByRole('heading', { name: 'Keep praying with Scepter.' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Founding member · \$30 a year/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: /^Yearly · \$29\.99\/year/ })).toHaveAttribute('aria-pressed', 'true');
     await waitFor(() => expect(localStorage.getItem(PENDING_PLAN_KEY)).toBeNull());
     await user.click(screen.getByRole('button', { name: 'Start your 7-day free trial' }));
     expect(fake.invoke).toHaveBeenCalledWith('billing', { body: { action: 'checkout', plan: 'founding' } });

@@ -2,11 +2,13 @@
  * Memberships with Stripe: checkout, the customer portal, and the webhook that keeps the
  * subscriptions table in step with Stripe. No Deno APIs here, so it can be tested.
  *
- * Prices come from plans.ts (price_data), so nothing needs creating in the Stripe dashboard and
- * changing a price is a one-line edit. Each subscription keeps the price it started with.
+ * Prices come from plans.ts. Each one is a saved Stripe price under one product, "Scepter", found by its lookup key
+ * (scepter_<plan>_<cents>_<interval>) and created the first time it's needed, so nothing needs making by hand in
+ * the Stripe dashboard, in test or live mode. Changing an amount makes a new price for new members only: a Stripe
+ * subscription keeps the price it started with on every renewal (the Customer Portal has plan switching off).
  */
 import type Stripe from 'stripe';
-import { PLANS, hasAccess, isPlanId, type PlanId } from './plans.ts';
+import { PLANS, hasAccess, isPlanId, lookupKey, priceLine, type Plan, type PlanId } from './plans.ts';
 import { fulfilGift, isGiftSession, type GiftDeps } from './gifts.ts';
 
 export type SubscriptionRow = {
@@ -30,9 +32,56 @@ export type BillingStore = {
   foundingSpotsLeft(): Promise<number>;
   /** Is she in a free year from a gift or church code? */
   codeYearActive?(userId: string): Promise<boolean>;
+  /** Anonymous paywall count (no user id): a checkout opened, or a membership paid for (Barbara, 2026-12-08). */
+  countPaywall?(event: 'checkout' | 'paid', plan: PlanId): Promise<void>;
 };
 
-type StripeLike = Pick<Stripe, 'customers' | 'checkout' | 'billingPortal' | 'subscriptions' | 'webhooks'>;
+type StripeLike = Pick<Stripe, 'customers' | 'checkout' | 'billingPortal' | 'subscriptions' | 'webhooks' | 'prices' | 'products'>;
+
+/** The product every membership price belongs to. Found by this metadata (or the name "Scepter"), else created. */
+export const PRODUCT = { name: 'Scepter', metadata: { scepter: 'membership' } } as const;
+
+const priceIds = new Map<string, string>();
+let productId: string | null = null;
+
+/** For tests: forget what this server instance has looked up. */
+export function forgetStripeIds() {
+  priceIds.clear();
+  productId = null;
+}
+
+async function membershipProduct(stripe: Pick<Stripe, 'products'>): Promise<string> {
+  if (productId) return productId;
+  const list = await stripe.products.list({ active: true, limit: 100 });
+  const found =
+    list.data.find((p) => p.metadata?.scepter === PRODUCT.metadata.scepter) ?? list.data.find((p) => p.name === PRODUCT.name);
+  productId = found?.id ?? (await stripe.products.create({ name: PRODUCT.name, metadata: { ...PRODUCT.metadata } })).id;
+  return productId;
+}
+
+/** The saved Stripe price for a plan, made once if it doesn't exist yet. */
+export async function ensurePrice(stripe: Pick<Stripe, 'prices' | 'products'>, p: Plan): Promise<string> {
+  const key = lookupKey(p);
+  const cached = priceIds.get(key);
+  if (cached) return cached;
+  const found = await stripe.prices.list({ lookup_keys: [key], active: true, limit: 1 });
+  let id = found.data[0]?.id;
+  if (!id) {
+    const price = await stripe.prices.create({
+      product: await membershipProduct(stripe),
+      currency: 'usd',
+      unit_amount: p.amountCents,
+      recurring: { interval: p.interval },
+      lookup_key: key,
+      transfer_lookup_key: true, // two first checkouts at once: the second simply takes the key
+      nickname: `${p.name} ${priceLine(p)}`,
+      metadata: { plan: p.id },
+    });
+    id = price.id;
+  }
+  priceIds.set(key, id);
+  return id;
+}
 
 const json = (status: number, body: unknown, headers: Record<string, string>) =>
   new Response(JSON.stringify(body), { status, headers: { ...headers, 'Content-Type': 'application/json' } });
@@ -60,6 +109,8 @@ export function rowFromSubscription(sub: Stripe.Subscription, userId: string): S
 /** Checkout for one plan. A free trial is offered only if she has never had one. */
 export function checkoutParams(opts: {
   plan: PlanId;
+  /** The saved Stripe price for this plan (ensurePrice). */
+  priceId: string;
   userId: string;
   customerId: string;
   hadTrial: boolean;
@@ -71,15 +122,7 @@ export function checkoutParams(opts: {
     customer: opts.customerId,
     client_reference_id: opts.userId,
     line_items: [
-      {
-        quantity: 1,
-        price_data: {
-          currency: 'usd',
-          unit_amount: p.amountCents,
-          recurring: { interval: p.interval },
-          product_data: { name: `Scepter ${p.name}` },
-        },
-      },
+      { quantity: 1, price: opts.priceId },
     ],
     subscription_data: {
       metadata: { user_id: opts.userId, plan: p.id },
@@ -122,6 +165,10 @@ export function supabaseBillingStore(admin: {
       const { data, error } = await admin.rpc('membership_status', { p_user: userId });
       if (error) throw error;
       return data === 'gift';
+    },
+    async countPaywall(event, plan) {
+      const { error } = await admin.rpc('count_paywall_server', { p_event: event, p_plan: plan });
+      if (error) throw error;
     },
   };
 }
@@ -173,9 +220,11 @@ export async function handleBilling(
       customerId = customer.id;
       await deps.store.saveSubscription({ user_id: user.id, stripe_customer_id: customerId });
     }
+    const priceId = await ensurePrice(deps.stripe, PLANS[body.plan]);
     const session = await deps.stripe.checkout.sessions.create(
-      checkoutParams({ plan: body.plan, userId: user.id, customerId, hadTrial: Boolean(existing?.had_trial), appUrl: deps.appUrl }),
+      checkoutParams({ plan: body.plan, priceId, userId: user.id, customerId, hadTrial: Boolean(existing?.had_trial), appUrl: deps.appUrl }),
     );
+    await deps.store.countPaywall?.('checkout', body.plan).catch(() => {}); // a count never stops a checkout
     return json(200, { url: session.url }, cors);
   }
 
@@ -220,7 +269,8 @@ export async function handleStripeWebhook(
 
   let subscriptionId: string | null = null;
   let userHint: string | null = null;
-  if (event.type === 'checkout.session.completed') {
+  const fromCheckout = event.type === 'checkout.session.completed';
+  if (fromCheckout) {
     const s = event.data.object as Stripe.Checkout.Session;
     if (isGiftSession(s)) {
       if (!deps.gifts) return new Response('gifts not set up', { status: 500 }); // Stripe retries later
@@ -245,5 +295,9 @@ export async function handleStripeWebhook(
   // A trial, once used, stays used.
   row.had_trial = row.had_trial || Boolean(existing?.had_trial);
   await deps.store.saveSubscription(row);
+  // Counted once per new subscription (Stripe may send the same event again).
+  if (fromCheckout && row.plan && existing?.stripe_subscription_id !== sub.id) {
+    await deps.store.countPaywall?.('paid', row.plan).catch(() => {});
+  }
   return new Response('ok', { status: 200 });
 }

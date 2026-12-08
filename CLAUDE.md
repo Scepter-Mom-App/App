@@ -209,8 +209,13 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   function `journal-prompts/` (`journalPromptsRequest.ts`: AI varies wording or writes My Story prompts from
   themes of unlocked entries; second check; otherwise the library as written). Thank → `answered_at` set.
 - Payments: `supabase/functions/_shared/plans.ts` (ALL prices, founding switch, FREE_PRAYERS,
-  `mayReceivePrayer`), `billing.ts` (checkout/portal/webhook, `rowFromSubscription` reads period end from
-  subscription items), functions `billing/` and `stripe-webhook/` (Stripe 23.1.0, deployed
+  `mayReceivePrayer`, `offeredPlans` = yearly-or-founding first + monthly, `perMonth`). Prices (Barbara 2026-12-08):
+  founding $29.99/yr (first 500), yearly $39.99/yr, monthly $9.99/mo, gift $39.99 once; 7-day trial kept. `billing.ts`
+  (checkout/portal/webhook; `ensurePrice` finds or makes a saved Stripe price under one "Scepter" product by lookup key
+  `scepter_<plan>_<cents>_<interval>`, so a new amount = a new price and members keep theirs; `rowFromSubscription` reads
+  period end from subscription items). Paywall counts: migration `20261217000000_paywall_counts.sql` (anonymous
+  month/event/plan; `count_paywall_view` from the app, `count_paywall_server` checkout + paid from the functions,
+  `admin_paywall` on /admin), functions `billing/` and `stripe-webhook/` (Stripe 23.1.0, deployed
   --no-verify-jwt; webhook verifies Stripe's signature and re-reads the subscription). Table
   `subscriptions` (server-written; user reads own). App: `src/lib/membership.ts`, `/membership`
   (honest paywall), Settings membership section. Email links (Barbara, 2026-12-08): `/join` (`src/pages/Join.tsx`) remembers
@@ -232,7 +237,7 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   (her free year), `code_attempts` (10 wrong a day); `redeem_code()` → ok/invalid/used/expired/member/too_many;
   `membership_status()` (Stripe status, else 'gift' in a code year) used by every function; `has_membership`
   counts code years; admin RPCs check `is_admin()`). Barbara's admin row is added by hand in the dashboard.
-  `_shared/gifts.ts` (gift checkout $39 `GIFT` in plans.ts, `handleGift` checkout/card, `fulfilGift`,
+  `_shared/gifts.ts` (gift checkout $39.99 `GIFT` in plans.ts, `handleGift` checkout/card, `fulfilGift`,
   `giftEmail`, `resendSender`) + function `gift/` (no account). Webhook makes the code and emails the buyer
   once (needs `RESEND_API_KEY`; without it answers 500 so Stripe retries). App: `src/lib/gifts.ts`,
   `src/pages/gift/` (`/gift`, `/gift/thanks` printable card, `/redeem` with pending code saved before
@@ -304,8 +309,11 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 ## Progress
 
-- 2026-12-08 — First-time welcome built to Barbara's approved demo (replaces the old 7-step setup). On branch,
-  waiting for her "Publish". Replay: https://app.scepter.mom/?welcome=replay
+- 2026-12-08 — New prices + paywall counts built (Stripe test mode). On branch, NOT published: Barbara reviews first.
+  Website prices updated on the Website repo's branch (not published). Church sponsor checkout: after launch.
+
+- 2026-12-08 — First-time welcome built to Barbara's approved demo (replaces the old 7-step setup). Published on her
+  "Publish". Replay: https://app.scepter.mom/?welcome=replay
 
 - 2026-12-07 — Reminders v2 (morning + evening) and the prayer orb reveal published on Barbara's "Publish". She
   approved the 14 messages (evening 6 changed by her).

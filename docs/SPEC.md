@@ -102,12 +102,13 @@ FEATURES (build in this order; see Milestones)
 
 7. PAYMENTS AND MEMBERSHIP
 - Plans (all prices in one config file so I can change them):
-  - Monthly: $4.99/month with a 7-day free trial.
-  - Yearly: $39/year with a 7-day free trial. (I may raise this to $49. Never above that.)
-  - Founding member: $30/year, locked in for as long as she stays a member. Available only until I turn it off in config.
+  - Monthly: $9.99/month with a 7-day free trial. (Was $4.99; changed 2026-12-08, see change log.)
+  - Yearly: $39.99/year with a 7-day free trial. (Never above $49.)
+  - Founding member: $29.99/year, locked in for as long as her membership stays active (if she cancels, rejoining is
+    at the current price). Only for the first 500 founding members; closes by itself after that, or when I turn it off in config.
 - Free without paying: onboarding plus 3 daily prayers, so she can feel it before the paywall. Then a calm, honest paywall screen (no fake countdowns, no dark patterns).
 - Stripe Customer Portal for managing or canceling the subscription. Canceling is easy and clearly visible.
-- GIFT A MEMBERSHIP (required at launch): anyone can buy one year of Scepter for a mom ($39, one-time) without an account. They get a gift code by email and a printable or shareable gift card in Scepter's style, with an optional personal message. The mom redeems the code at sign-up for one free year, no card required.
+- GIFT A MEMBERSHIP (required at launch): anyone can buy one year of Scepter for a mom ($39.99, one-time; was $39) without an account. They get a gift code by email and a printable or shareable gift card in Scepter's style, with an optional personal message. The mom redeems the code at sign-up for one free year, no card required.
 - CHURCH SPONSORSHIPS (simple version at launch): from the admin area I can create a batch of codes for a church (church name, number of codes, expiry). Redeeming works like a gift. Track redemptions per church.
 
 8. SAFETY (applies to every AI feature)
@@ -531,3 +532,10 @@ That's the whole section.
   0.42 s apart; split by sentence, long sentences at a comma), then the verse beneath it and the buttons fade in.
   Night theme: deep wine orb. Reduce Motion: still orb, prayer fades in as one block. If it can't be written: a calm
   message and "Try again", never an error code (the prepared prayer still shows when offline). No new screens.
+- 2026-12-08 — New prices (Barbara): founding $29.99/year (first 500, kept while the membership stays active; rejoining
+  after cancelling is at the current price), yearly $39.99/year, monthly $9.99/month, gift $39.99 once. The 7-day free
+  trial stays; the free tier (3 prayers) is unchanged; no free memberships. Paywall: one yearly plan first as the best
+  value ("$39.99/year, about $3.33 a month", or the founding price while it's open), monthly below. Stripe: one
+  "Scepter" product with a saved price per plan (made automatically, found by lookup key). Anonymous paywall counts
+  (saw the prices / opened checkout / finished checkout, yearly vs monthly) on /admin. "Sponsor moms in your church"
+  checkout: after launch.

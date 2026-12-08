@@ -80,11 +80,11 @@ const billingStore = (over: Partial<BillingStore> = {}): BillingStore => ({
 });
 
 describe('gift price and checkout', () => {
-  it('a gift is $39, paid once (no subscription, no trial)', () => {
-    expect(GIFT.amountCents).toBe(3900);
+  it('a gift is $39.99, paid once (no subscription, no trial)', () => {
+    expect(GIFT.amountCents).toBe(3999);
     const p = giftCheckoutParams({ recipientName: 'Ruth', message: 'Hi', appUrl: APP });
     expect(p.mode).toBe('payment');
-    expect(p.line_items![0].price_data).toMatchObject({ currency: 'usd', unit_amount: 3900 });
+    expect(p.line_items![0].price_data).toMatchObject({ currency: 'usd', unit_amount: 3999 });
     expect(p.line_items![0].price_data).not.toHaveProperty('recurring');
     expect(p).not.toHaveProperty('subscription_data');
     expect(p.metadata).toEqual({ kind: 'gift', recipient_name: 'Ruth', message: 'Hi' });

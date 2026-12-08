@@ -79,6 +79,29 @@ run('admin area and account deletion', () => {
     await expect(asUser(client, A, () => client.query('select public.admin_metrics()'))).rejects.toThrow(/not allowed/);
   });
 
+  it('paywall counts are anonymous: a phone counts views only, the server counts checkouts and payments, Barbara reads', async () => {
+    await asUser(client, A, () => client.query('select public.count_paywall_view()'));
+    await client.query('select public.count_paywall_view()');
+    await asServer(client, () => client.query("select public.count_paywall_server('checkout', 'founding')"));
+    await client.query("select public.count_paywall_server('checkout', 'founding')");
+    await client.query("select public.count_paywall_server('paid', 'monthly')");
+    const cols = (await client.query("select column_name from information_schema.columns where table_schema = 'public' and table_name = 'paywall_counts' order by 1")).rows.map((r) => r.column_name);
+    expect(cols).toEqual(['count', 'event', 'month', 'plan']); // no user id
+    const rows = (await asUser(client, ADMIN, () => client.query('select event, plan, count from public.admin_paywall() order by event, plan'))).rows;
+    expect(rows).toEqual([
+      { event: 'checkout', plan: 'founding', count: 1 },
+      { event: 'paid', plan: 'monthly', count: 1 },
+      { event: 'view', plan: 'none', count: 1 },
+    ]);
+    // A phone can't count a checkout or a payment, or read or change the counts.
+    await expect(asUser(client, A, () => client.query("select public.count_paywall_server('paid', 'yearly')"))).rejects.toThrow(/permission denied/);
+    await expect(asUser(client, A, () => client.query("select public.add_paywall_count('paid', 'yearly')"))).rejects.toThrow(/permission denied/);
+    await expect(asUser(client, A, () => client.query('select * from public.paywall_counts'))).rejects.toThrow(/permission denied/);
+    await expect(asUser(client, A, () => client.query('select * from public.admin_paywall()'))).rejects.toThrow(/not allowed/);
+    await expect(asUser(client, null, () => client.query('select public.count_paywall_view()'))).rejects.toThrow(/permission denied/);
+    await expect(asServer(client, () => client.query("select public.count_paywall_server('view', 'none')"))).rejects.toThrow(/bad count/);
+  });
+
   it('deleting her account removes everything she has: every table that holds her id goes with her', async () => {
     // Every column in public that points at a user must be removed (or emptied) with the account.
     const fks = (

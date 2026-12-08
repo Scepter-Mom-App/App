@@ -23,7 +23,7 @@ export const PLANS: Record<PlanId, Plan> = {
   monthly: {
     id: 'monthly',
     name: 'Monthly',
-    amountCents: 499,
+    amountCents: 999,
     interval: 'month',
     trialDays: 7,
     available: true,
@@ -32,7 +32,7 @@ export const PLANS: Record<PlanId, Plan> = {
   yearly: {
     id: 'yearly',
     name: 'Yearly',
-    amountCents: 3900, // Barbara may raise this to $49. Never above that (a test enforces it).
+    amountCents: 3999, // Barbara, 2026-12-08. Never above $49 (a test enforces it).
     interval: 'year',
     trialDays: 7,
     available: true,
@@ -41,11 +41,11 @@ export const PLANS: Record<PlanId, Plan> = {
   founding: {
     id: 'founding',
     name: 'Founding member',
-    amountCents: 3000,
+    amountCents: 2999,
     interval: 'year',
     trialDays: 7,
     available: true, // Set to false to close the founding offer early. It also closes by itself after FOUNDING_LIMIT.
-    note: 'For our first 500 members. Locked in at this price for as long as you stay a member.',
+    note: 'Founding price, locked in for as long as you stay a member.',
   },
 };
 
@@ -69,16 +69,37 @@ export function isPlanId(x: unknown): x is PlanId {
   return x === 'monthly' || x === 'yearly' || x === 'founding';
 }
 
-/** A gift membership: one free year, paid once (Barbara: $39). */
-export const GIFT = { amountCents: 3900, name: 'A year of Scepter, as a gift' } as const;
+/** A gift membership: one free year, paid once (Barbara, 2026-12-08: $39.99). */
+export const GIFT = { amountCents: 3999, name: 'A year of Scepter, as a gift' } as const;
 
-/** "$4.99" / "$39" */
+/** "$9.99" / "$39" */
 export function formatPrice(cents: number): string {
   return cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`;
 }
 
+/** "$39.99/year" */
 export function priceLine(p: Plan): string {
-  return `${formatPrice(p.amountCents)} a ${p.interval}`;
+  return `${formatPrice(p.amountCents)}/${p.interval}`;
+}
+
+/** A yearly price per month, rounded to the cent: $39.99 → "$3.33", $29.99 → "$2.50". */
+export function perMonth(p: Plan): string {
+  return formatPrice(Math.round(p.amountCents / 12));
+}
+
+/**
+ * What the paywall offers (Barbara, 2026-12-08): one yearly plan first, as the best value (the founding price while
+ * founding places are open, otherwise the public yearly price), then monthly.
+ */
+export function offeredPlans(foundingSpotsLeft: number | null = null): Plan[] {
+  const open = availablePlans(foundingSpotsLeft);
+  const yearly = open.find((p) => p.id === 'founding') ?? open.find((p) => p.id === 'yearly');
+  return [yearly, open.find((p) => p.id === 'monthly')].filter((p): p is Plan => Boolean(p));
+}
+
+/** Stripe price key: a new price (amount or interval) gets a new Stripe price; old members keep theirs. */
+export function lookupKey(p: Plan): string {
+  return `scepter_${p.id}_${p.amountCents}_${p.interval}`;
 }
 
 /**

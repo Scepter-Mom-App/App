@@ -326,6 +326,18 @@
 .choice[aria-pressed='true'] .choice__label {
   color: var(--tyrian);
 }
+.choice__tag {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--tyrian);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+/* The best-value plan on the membership screen: a thin Tyrian rule down its left side. */
+.plan-option--best .choice {
+  box-shadow: inset 2px 0 0 var(--tyrian);
+  padding-left: var(--space-12);
+}
 .choice__hint {
   font-family: var(--serif);
   font-style: italic;

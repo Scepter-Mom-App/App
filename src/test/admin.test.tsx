@@ -30,6 +30,27 @@ describe('admin area', () => {
     expect(screen.getByRole('navigation', { name: 'Admin' })).toBeInTheDocument();
   });
 
+  it('Overview shows who saw the prices and who finished checkout, yearly (founding included) vs monthly', async () => {
+    const now = new Date();
+    const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+    const paywall = [
+      { month, event: 'view', plan: 'none', count: 40 },
+      { month, event: 'checkout', plan: 'founding', count: 9 },
+      { month, event: 'checkout', plan: 'monthly', count: 4 },
+      { month, event: 'paid', plan: 'founding', count: 6 },
+      { month: '2000-01-01', event: 'view', plan: 'none', count: 5 },
+    ];
+    renderAt('/admin', admin({ admin_paywall: paywall }).client);
+    const now6 = await screen.findByRole('region', { name: 'Membership screen, last 6 months' });
+    const thisMonth = screen.getByRole('region', { name: 'Membership screen, this month' });
+    await waitFor(() => expect(within(thisMonth).getByText('Saw the prices').nextSibling).toHaveTextContent('40'));
+    expect(within(now6).getByText('Saw the prices').nextSibling).toHaveTextContent('45');
+    expect(within(thisMonth).getByText('Opened checkout, yearly').nextSibling).toHaveTextContent('9');
+    expect(within(thisMonth).getByText('Opened checkout, monthly').nextSibling).toHaveTextContent('4');
+    expect(within(thisMonth).getByText('Finished checkout, yearly').nextSibling).toHaveTextContent('6');
+    expect(within(thisMonth).getByText('Finished checkout, monthly').nextSibling).toHaveTextContent('0');
+  });
+
   it('Prayers shows “Not quite” with her note and a weekly sample, names hidden by the database', async () => {
     const fake = admin({
       admin_not_quite: [

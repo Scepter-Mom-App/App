@@ -40,6 +40,26 @@ async function rpc<T>(client: SupabaseClient, fn: string, args?: Record<string, 
 }
 
 export const fetchMetrics = (client: SupabaseClient) => rpc<Metrics>(client, 'admin_metrics');
+/** One month's anonymous paywall count (Barbara, 2026-12-08). */
+export type PaywallCount = { month: string; event: 'view' | 'checkout' | 'paid'; plan: 'none' | 'founding' | 'yearly' | 'monthly'; count: number };
+export const fetchPaywall = async (client: SupabaseClient) => (await rpc<PaywallCount[] | null>(client, 'admin_paywall')) ?? [];
+
+/** The paywall rows Barbara reads: founding counts as yearly. */
+export function paywallRows(counts: PaywallCount[], month?: string): [string, number][] {
+  const sum = (event: PaywallCount['event'], yearly: boolean | null) =>
+    counts
+      .filter((c) => (!month || c.month === month) && c.event === event)
+      .filter((c) => yearly === null || (c.plan === 'monthly') !== yearly)
+      .reduce((n, c) => n + c.count, 0);
+  return [
+    ['Saw the prices', sum('view', null)],
+    ['Opened checkout, yearly', sum('checkout', true)],
+    ['Opened checkout, monthly', sum('checkout', false)],
+    ['Finished checkout, yearly', sum('paid', true)],
+    ['Finished checkout, monthly', sum('paid', false)],
+  ];
+}
+
 export const fetchAiSample = (client: SupabaseClient) => rpc<SamplePrayer[]>(client, 'admin_ai_sample', { p_days: 7, p_limit: 30 });
 export const fetchNotQuite = (client: SupabaseClient) => rpc<SamplePrayer[]>(client, 'admin_not_quite', { p_days: 30 });
 

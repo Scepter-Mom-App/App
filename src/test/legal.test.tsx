@@ -22,7 +22,8 @@ describe('Terms, Privacy Policy and How Scepter keeps you safe', () => {
     expect(screen.getByText(/AI can make\s+mistakes/)).toBeInTheDocument();
     expect(screen.getByText(/governed by the laws of the State of Wisconsin/)).toBeInTheDocument();
     expect(screen.getByText(/Cancel anytime/)).toBeInTheDocument();
-    expect(screen.getByText(/\$4.99 a month/)).toBeInTheDocument();
+    expect(screen.getByText(/\$9\.99 a month/)).toBeInTheDocument();
+    expect(screen.getByText(/Your founding price stays \$29\.99\/year as long as your membership stays active\. If you cancel, rejoining is at the current\s+price\./)).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'scepter.mom.app@gmail.com' })[0]).toHaveAttribute('href', 'mailto:scepter.mom.app@gmail.com');
   });
 

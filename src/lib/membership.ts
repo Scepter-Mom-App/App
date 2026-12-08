@@ -99,6 +99,15 @@ export async function fetchFoundingSpotsLeft(client: SupabaseClient): Promise<nu
   return error ? null : Number(data ?? 0);
 }
 
+/** "She saw the membership screen": one anonymous count (no user id). Never stops the screen. */
+export async function countPaywallView(client: SupabaseClient): Promise<void> {
+  try {
+    await client.rpc('count_paywall_view');
+  } catch {
+    /* a count is never worth an error */
+  }
+}
+
 async function billing(client: SupabaseClient, body: object): Promise<string> {
   const { data, error } = await client.functions.invoke<{ url?: string; error?: string }>('billing', { body });
   if (error) {

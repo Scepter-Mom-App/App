@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { Button, Choice } from '../components';
 import { useAuth } from '../auth/AuthProvider';
 import {
   clearPendingPlan,
+  countPaywallView,
   describeMembership,
   fetchFoundingSpotsLeft,
   fetchMembership,
@@ -13,7 +14,7 @@ import {
   startCheckout,
   type Membership as M,
 } from '../lib/membership';
-import { availablePlans, formatPrice, isPlanId, type PlanId } from '../../supabase/functions/_shared/plans.ts';
+import { PLANS, isPlanId, offeredPlans, perMonth, priceLine, type Plan, type PlanId } from '../../supabase/functions/_shared/plans.ts';
 
 const POLL_MS = 2000;
 const POLL_TRIES = 15;
@@ -31,9 +32,9 @@ export function Membership() {
   // ?plan=founding (from /join or an email link) chooses that plan, if it's offered.
   const asked = params.get('plan');
   const askedPlan = asked && isPlanId(asked) ? asked : null;
-  const [choice, setChoice] = useState<PlanId>(
-    () => availablePlans().find((p) => p.id === askedPlan)?.id ?? availablePlans()[0]?.id ?? 'yearly',
-  );
+  // Yearly (founding while it's open) is chosen first, as the best value; a ?plan= link can choose monthly.
+  const [choice, setChoice] = useState<PlanId>(() => (askedPlan === 'monthly' ? 'monthly' : offeredPlans()[0]?.id ?? 'yearly'));
+  const counted = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [waiting, setWaiting] = useState(checkout === 'success');
@@ -59,7 +60,10 @@ export function Membership() {
     fetchFoundingSpotsLeft(client).then((n) => {
       if (cancelled) return;
       setFoundingLeft(n);
+      // Founding places all taken: the public yearly price takes its place.
       if (n !== null && n <= 0) setChoice((c) => (c === 'founding' ? 'yearly' : c));
+      // Founding still open: it stands in for the public yearly price.
+      else setChoice((c) => (c === 'yearly' && offeredPlans(n)[0]?.id === 'founding' ? 'founding' : c));
     });
     return () => {
       cancelled = true;
@@ -128,7 +132,12 @@ export function Membership() {
     );
   }
 
-  const plans = availablePlans(foundingLeft);
+  if (!counted.current) {
+    counted.current = true;
+    countPaywallView(client); // anonymous: how many see the prices (Barbara, 2026-12-08)
+  }
+  const plans = offeredPlans(foundingLeft);
+  const founding = plans.some((p) => p.id === 'founding');
   const trial = !m.hadTrial ? plans.find((p) => p.id === choice)?.trialDays ?? 0 : 0;
 
   return (
@@ -155,10 +164,11 @@ export function Membership() {
 
       <div className="choice-group__list plans" role="group" aria-label="Choose a plan">
         {plans.map((p) => (
-          <div key={p.id} className={`plan-option${p.id === 'founding' ? ' plan-option--founding' : ''}`}>
+          <div key={p.id} className={`plan-option${p.interval === 'year' ? ' plan-option--best' : ''}`}>
             <Choice
-              label={`${p.name} · ${formatPrice(p.amountCents)} a ${p.interval}`}
-              hint={p.note}
+              label={planLabel(p)}
+              tag={p.interval === 'year' ? 'Best value' : undefined}
+              hint={planHint(p)}
               selected={choice === p.id}
               onToggle={() => setChoice(p.id)}
             />
@@ -171,6 +181,12 @@ export function Membership() {
       </Button>
       <ul className="plain-list membership__promises fine">
         {trial > 0 ? <li>You won’t be charged during the {trial}-day free trial.</li> : null}
+        {founding ? (
+          <li>
+            Your founding price stays {priceLine(PLANS.founding)} as long as your membership stays active. If you cancel, rejoining is at
+            the current price.
+          </li>
+        ) : null}
         <li>You can cancel anytime from Settings, and keep access until the end of what you’ve paid for.</li>
         <li>If your membership ever ends, you can still read and delete your journal entries.</li>
         <li>Payments are handled securely by Stripe. Scepter never sees your card number.</li>
@@ -185,4 +201,16 @@ export function Membership() {
       ) : null}
     </div>
   );
+}
+
+/** "Yearly · $39.99/year" / "Monthly · $9.99/month" */
+function planLabel(p: Plan): string {
+  return `${p.interval === 'year' ? 'Yearly' : 'Monthly'} · ${priceLine(p)}`;
+}
+
+/** "About $3.33 a month." (+ the founding note) / "Billed monthly. Cancel anytime." */
+function planHint(p: Plan): string {
+  if (p.interval === 'month') return p.note;
+  const each = `About ${perMonth(p)} a month.`;
+  return p.id === 'founding' ? `${each} ${p.note}` : each;
 }

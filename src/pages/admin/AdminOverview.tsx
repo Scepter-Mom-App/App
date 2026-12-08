@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
-import { fetchMetrics, type Metrics } from '../../lib/admin';
+import { fetchMetrics, fetchPaywall, paywallRows, type Metrics, type PaywallCount } from '../../lib/admin';
 import { AdminFrame } from './AdminFrame';
 
 /** /admin: simple numbers (counts only, never anyone's words). */
@@ -15,9 +15,12 @@ export function AdminOverview() {
 function Numbers() {
   const { client } = useAuth();
   const [m, setM] = useState<Metrics | null>(null);
+  const [paywall, setPaywall] = useState<PaywallCount[]>([]);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    if (client) fetchMetrics(client).then(setM, () => setError('We couldn’t load the numbers. Please reload.'));
+    if (!client) return;
+    fetchMetrics(client).then(setM, () => setError('We couldn’t load the numbers. Please reload.'));
+    fetchPaywall(client).then(setPaywall, () => setPaywall([]));
   }, [client]);
 
   if (error) {
@@ -29,6 +32,8 @@ function Numbers() {
   }
   if (!m) return <p className="muted">One moment…</p>;
   const paying = m.paying_monthly + m.paying_yearly + m.paying_founding;
+  const now = new Date();
+  const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
   const groups: [string, [string, number][]][] = [
     [
       'Moms',
@@ -50,6 +55,8 @@ function Numbers() {
         ['Trials ever started', m.trials_started],
       ],
     ],
+    ['Membership screen, this month', paywallRows(paywall, thisMonth)],
+    ['Membership screen, last 6 months', paywallRows(paywall)],
     [
       'Leaving',
       [

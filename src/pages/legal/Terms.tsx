@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { FREE_PRAYERS, GIFT, PLANS, formatPrice } from '../../../supabase/functions/_shared/plans.ts';
+import { FOUNDING_LIMIT, FREE_PRAYERS, GIFT, PLANS, formatPrice } from '../../../supabase/functions/_shared/plans.ts';
 import { COMPANY, Email, LegalPage, Section } from './LegalPage';
 
 /**
@@ -69,7 +69,9 @@ export function Terms() {
           </li>
           {founding.available ? (
             <li>
-              {founding.name} (first 500 members): {formatPrice(founding.amountCents)} a year, kept for as long as you stay a member.
+              {founding.name} (first {FOUNDING_LIMIT} members): {formatPrice(founding.amountCents)} a year. Your founding price stays{' '}
+              {formatPrice(founding.amountCents)}/year as long as your membership stays active. If you cancel, rejoining is at the current
+              price.
             </li>
           ) : null}
         </ul>
@@ -84,8 +86,8 @@ export function Terms() {
         </p>
         <p>If you delete your account, your membership ends that day, with no refund for the time left.</p>
         <p>
-          If prices change, the new price applies only to new memberships. You keep the price you signed up at for as long as you stay a
-          member.
+          If prices change, the new price applies only to new memberships. You keep the price you signed up at for as long as your
+          membership stays active.
         </p>
       </Section>
 

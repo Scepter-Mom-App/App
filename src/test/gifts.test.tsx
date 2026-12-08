@@ -31,10 +31,10 @@ describe('give a gift (no account needed)', () => {
     const fake = fakeSupabase({ signedIn: false });
     renderAt('/gift', fake.client);
     expect(await screen.findByRole('heading', { name: 'Give a year of Scepter.' })).toBeInTheDocument();
-    expect(screen.getByText(/One year, \$39, paid once\. It never renews\./)).toBeInTheDocument();
+    expect(screen.getByText(/One year, \$39\.99, paid once\. It never renews\./)).toBeInTheDocument();
     await user.type(screen.getByLabelText('Her first name (optional)'), 'Naomi');
     await user.type(screen.getByLabelText('A message for her (optional)'), 'You are loved.');
-    await user.click(screen.getByRole('button', { name: 'Continue to payment · $39' }));
+    await user.click(screen.getByRole('button', { name: 'Continue to payment · $39.99' }));
     await waitFor(() => expect(assign).toHaveBeenCalledWith('https://checkout.stripe.com/gift'));
     expect(fake.invoke).toHaveBeenCalledWith('gift', { body: { action: 'checkout', recipientName: 'Naomi', message: 'You are loved.' } });
   });
