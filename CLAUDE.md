@@ -327,7 +327,8 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 - 2026-12-09 — Cancellation flow built (email on cancel, "Canceled members"/"Members" in MailerLite only for active subscribers,
   feedback page + admin tab, sign-in email box unticked). Website hero: "Come" Garamond 500 + "boldly." Garamond italic, two
-  lines on phones. Both on branches, waiting for Barbara's "Publish" and her MailerLite API key.
+  lines on phones. Published 2026-12-09 on her "Publish" (migration + email + stripe-webhook; website main). Waiting for her
+  MailerLite API key and her test cancel + rejoin.
 
 - 2026-12-09 — Font check: app wordmark, headings and icons are EB Garamond 400; two headings fixed (Today “What’s on
   your heart today?”, /support service names). Website: “Come boldly.” and section headings were Schibsted 700, now
