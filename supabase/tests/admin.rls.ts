@@ -111,7 +111,7 @@ run('admin area and account deletion', () => {
       );
       await client.query(
         `insert into public.subscriptions (user_id, status, plan)
-         select ('00000000-0000-4000-9000-' || lpad(n::text, 12, '0'))::uuid, 'trialing', 'founding' from generate_series($1::int, $2::int) n`,
+         select ('00000000-0000-4000-9000-' || lpad(n::text, 12, '0'))::uuid, 'active', 'founding' from generate_series($1::int, $2::int) n`,
         [from, to],
       );
     };
@@ -136,6 +136,44 @@ run('admin area and account deletion', () => {
     await expect(asUser(client, A, () => client.query('select public.claim_founding_alert()'))).rejects.toThrow(/permission denied/);
     await expect(asUser(client, ADMIN, () => client.query('select public.release_founding_alert(500)'))).rejects.toThrow(/permission denied/);
     await expect(asUser(client, A, () => client.query('select * from public.founding_alerts'))).rejects.toThrow(/permission denied/);
+  });
+
+  it('founding 500 counts paid members only: trials take no spot, a paid spot is never reopened (Barbara, 2026-12-09)', async () => {
+    const ids = [1, 2, 3, 4].map((n) => `00000000-0000-4000-9100-${String(n).padStart(12, '0')}`);
+    for (const [i, id] of ids.entries()) await client.query('insert into auth.users (id, email) values ($1, $2)', [id, `f${i}@example.com`]);
+    const left = async () => (await client.query('select public.founding_spots_left() as n')).rows[0].n;
+    const upsert = (id: string, status: string, extra = '') =>
+      client.query(
+        `insert into public.subscriptions (user_id, status, plan) values ($1, $2, 'founding')
+         on conflict (user_id) do update set status = excluded.status ${extra}`,
+        [id, status],
+      );
+    // The webhook writes as service_role (checked once; asServer rolls back), then the state is built up.
+    await asServer(client, () => upsert(ids[0], 'active'));
+    const save = (id: string, status: string, extra = '') => upsert(id, status, extra);
+    const paidAt = async (id: string) => (await client.query('select paid_at from public.subscriptions where user_id = $1', [id])).rows[0].paid_at;
+
+    await save(ids[0], 'trialing');
+    await save(ids[1], 'trialing');
+    expect(await left()).toBe(500); // trials take no spot
+    expect(await paidAt(ids[0])).toBeNull();
+
+    await save(ids[0], 'active'); // her trial converted: first payment
+    expect(await paidAt(ids[0])).not.toBeNull();
+    expect(await left()).toBe(499);
+
+    await save(ids[1], 'canceled'); // trial ended without paying: still no spot
+    expect(await left()).toBe(499);
+
+    await save(ids[0], 'past_due');
+    await save(ids[0], 'canceled', ', paid_at = null'); // the webhook can never clear it
+    expect(await paidAt(ids[0])).not.toBeNull();
+    expect(await left()).toBe(499); // a paid spot is not reopened
+
+    await save(ids[2], 'past_due'); // first payment failed after the trial: not paid
+    expect(await left()).toBe(499);
+    await save(ids[3], 'active'); // paid at once (no trial)
+    expect(await left()).toBe(498);
   });
 
   it('deleting her account removes everything she has: every table that holds her id goes with her', async () => {

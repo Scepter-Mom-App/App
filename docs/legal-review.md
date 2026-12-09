@@ -16,8 +16,8 @@ Please confirm or fill in:
    separate consent (onboarding step 6, `src/data/consent.ts`), right to delete and withdraw, 45-day answer time,
    processors named (Supabase, Anthropic). Confirm whether a separate standalone Consumer Health Data Privacy Policy
    page is required (it is currently a section with the anchor `/privacy#health`).
-5. **Backups.** The policy says deleted data leaves encrypted backups "within about 30 days". Confirm with the
-   Supabase plan's backup retention before launch.
+5. **Backups.** Barbara's decision (2026-12-09): Supabase Pro keeps daily backups for 7 days, so the policy says
+   "Deleted data is permanently removed from our backups within 7 days." Pro starts the week before launch.
 6. **AI training.** The policy says Anthropic does not train on what we send "under its commercial terms". Confirm
    against Anthropic's current commercial terms.
 7. **Admin access.** The policy says the team sees counts and a sample of AI prayers with names hidden and no

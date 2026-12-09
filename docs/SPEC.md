@@ -384,6 +384,13 @@ That's the whole section.
 ## Change log
 
 - 2026-12-01 — Spec saved from the founder's original brief.
+- 2026-12-09 — Barbara's launch decisions. (1) Supabase stays on Free while building and testing; she upgrades to
+  Pro ($25/mo) the week before launch. (2) Pro keeps daily backups for 7 days; the Privacy Policy says "Deleted data is
+  permanently removed from our backups within 7 days." (3) The founding 500 counts PAID members only, not trials. A mom
+  who starts a founding trial while spots are open keeps $29.99 when she converts, even if the 500 fill during her
+  trial. Founding closes to new trials once 500 have paid. A paid spot is never reopened.
+- 2026-12-09 — Barbara: all 30 night prayers revised (one moment each, Scripture echoed but never quoted, none ends on
+  "rest" before the closing line) and approved, with her fix to 8.
 - 2026-12-09 — Barbara: cancellation flow. When a member cancels (Stripe tells us), the app emails her right away: when her
   access ends, how to rejoin, and one optional question, "What could we have done better?" (answers on /admin/feedback,
   anonymous unless she ticks "It's okay to write back to me"). At the same time she joins the MailerLite group "Canceled

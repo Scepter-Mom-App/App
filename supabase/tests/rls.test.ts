@@ -433,15 +433,15 @@ run('membership rules: journal and founding offer', () => {
     await expect(asUser(client, A, () => write('2026-12-03'))).rejects.toThrow(/row-level security/);
   });
 
-  it('founding places close after 500 founding members (cancellations do not reopen them)', async () => {
+  it('founding places close after 500 paid founding members (cancellations do not reopen them)', async () => {
     const left = async () => (await client.query('select public.founding_spots_left() as n')).rows[0].n;
     expect(await left()).toBe(500);
     await client.query(`
       insert into auth.users (id, email)
       select gen_random_uuid(), 'f' || g || '@example.com' from generate_series(1, 500) g`);
     await client.query(`
-      insert into public.subscriptions (user_id, status, plan)
-      select id, case when random() < 0.2 then 'canceled' else 'active' end, 'founding'
+      insert into public.subscriptions (user_id, status, plan, paid_at)
+      select id, case when random() < 0.2 then 'canceled' else 'active' end, 'founding', now() -- paid, some cancelled since
       from auth.users where email like 'f%@example.com'`);
     expect(await left()).toBe(0);
     // Anyone may ask how many remain (used by the membership page), even signed out.

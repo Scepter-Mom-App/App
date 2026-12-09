@@ -96,7 +96,7 @@ every screen must work one-handed and load fast.
 9. Morning reminders (Web Push + VAPID + scheduled job) and add-to-home-screen guide.
 10. Admin area, privacy and terms pages, account deletion, final polish.
 
-After Milestone 10: pre-launch checklist (Stripe live mode, Supabase plan, DNS for
+After Milestone 10: pre-launch checklist (Stripe live mode, Supabase Pro the week before launch, DNS for
 `app.scepter.mom`, phone test script, and the safety gate: `ANTHROPIC_API_KEY=... node scripts/eval-safety.ts`
 must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`; lawyer review of legal text).
 
@@ -225,8 +225,10 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   Founding alerts: migration `20261218000000_founding_alerts.sql` (`founding_alerts` 450/500, `claim_founding_alert()` /
   `release_founding_alert()` service_role only; addresses = admins' sign-in emails, never in code), `_shared/foundingAlerts.ts`
   (sent by stripe-webhook after each membership change through Resend; a failed email is retried on the next change). No separate Stripe payment links (the app must see every member). Journal rule (Barbara): non-member = locked; trial/member
-  = full; ended = read + delete only, enforced by RLS via `has_membership()`. Founding closes after 500
-  (`founding_spots_left()`, `FOUNDING_LIMIT`).
+  = full; ended = read + delete only, enforced by RLS via `has_membership()`. Founding closes after 500 PAID
+  (`founding_spots_left()`, `FOUNDING_LIMIT`; Barbara 2026-12-09, migration `20261220000000_founding_paid.sql`:
+  `subscriptions.paid_at` set by a trigger the first time status is 'active', never cleared; trials take no spot and
+  keep $29.99 on converting even if the 500 fill meanwhile; alerts count paid too).
 - Cancellation flow (Barbara, 2026-12-09): migration `20261219000000_cancellations.sql` (`profiles.email_updates_at`, set by
   the server only; `cancellations` one open per mom, `token_hash` for the email's question link; `cancel_feedback`; service_role
   select/insert/update, moms nothing; `cancel_contact()` server only; `admin_cancel_feedback()` anonymous + [name] unless
@@ -325,9 +327,12 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 ## Progress
 
+- 2026-12-09 — Barbara's decisions: Supabase Free until the week before launch, then Pro; backups 7 days (Privacy
+  wording hers); founding 500 = paid only (migration `20261220000000_founding_paid.sql`). On branch, waiting for "Publish".
+  Night prayers (all 30) published the same day.
+
 - 2026-12-09 — Night prayers: Barbara sent 18–30, then asked for the whole set to be perfected; all 30 revised (one
-  moment each, Scripture echoed not quoted, none ends on "rest") and approved by her with one fix (8). On branch,
-  waiting for her "Publish".
+  moment each, Scripture echoed not quoted, none ends on "rest") and approved by her with one fix (8). Published.
 
 - 2026-12-09 — Cancellation flow built (email on cancel, "Canceled members"/"Members" in MailerLite only for active subscribers,
   feedback page + admin tab, sign-in email box unticked). Website hero: "Come" Garamond 500 + "boldly." Garamond italic, two
@@ -342,7 +347,7 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   for her “Publish”.
 
 - 2026-12-09 — Founding-closed line on /membership + founding alert emails (450, 500) published on Barbara's
-  "Publish" (migration + stripe-webhook). Before Stripe live mode: clear test-mode rows from `subscriptions` (they count toward the 500).
+  "Publish" (migration + stripe-webhook). Before Stripe live mode: clear test-mode rows from `subscriptions` (paid ones count toward the 500).
 
 - 2026-12-09 — New prices + paywall counts published on Barbara's "Publish" (app + migration + billing/webhook
   functions; Stripe still test mode), and the landing page prices (Website main). Waiting for her test signups

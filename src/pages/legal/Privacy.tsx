@@ -112,8 +112,8 @@ export function Privacy() {
 
       <Section title="How long we keep it">
         <p>
-          We keep your information while you have an account. When you delete something, it’s removed right away; copies in our encrypted
-          backups are overwritten within about 30 days. If you delete your account, everything in it is deleted.
+          We keep your information while you have an account. When you delete something, it’s removed right away. Deleted data is permanently
+          removed from our backups within 7 days. If you delete your account, everything in it is deleted.
         </p>
       </Section>
 
