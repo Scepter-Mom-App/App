@@ -126,6 +126,13 @@
 .today__greeting {
   margin-top: var(--space-8);
 }
+/* A heading, so EB Garamond (Barbara's font check, 2026-12-09). */
+.today__ask {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
 
 /* Simple list with thin rules */
 .plain-list {
@@ -171,9 +178,10 @@
   border-bottom: 1px solid var(--rule);
 }
 .support__name {
-  font-size: var(--text-lg);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.15;
 }
 .support__desc {
   color: var(--grey);

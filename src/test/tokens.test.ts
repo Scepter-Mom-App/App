@@ -72,6 +72,24 @@ describe('one shared style file', () => {
     }
   });
 
+  it('every heading in the app is EB Garamond 400, except the small uppercase group labels (interface text)', () => {
+    // Each class used on an <h1>–<h4> must set the serif at 400 somewhere in the styles.
+    const tsx = all.filter((f) => f.endsWith(".tsx"));
+    const classes = new Set<string>();
+    for (const f of tsx) {
+      for (const m of readFileSync(f, 'utf8').matchAll(/<h[1-4][^>]*className="([^"]*)"/g)) classes.add(m[1].split(' ')[0]);
+    }
+    const css = all.filter((f) => f.endsWith('.css')).map((f) => readFileSync(f, 'utf8')).join('\n');
+    const allowed = new Set(['choice-group__title', 'visually-hidden']);
+    const off = [...classes].filter((cls) => {
+      if (allowed.has(cls)) return false;
+      const re = new RegExp(`\\.${cls}[^{]*\\{([^}]*)\\}`, 'g');
+      const blocks = [...css.matchAll(re)].map((m) => m[1]).join(';');
+      return !(blocks.includes('var(--serif)') && !/font-weight:\s*(500|600|700)/.test(blocks));
+    });
+    expect(off).toEqual([]);
+  });
+
   it('every heading style is EB Garamond', () => {
     const css = readFileSync(join(src, 'styles', 'components.css'), 'utf8');
     for (const cls of ['.h1', '.h2', '.h-serif']) {

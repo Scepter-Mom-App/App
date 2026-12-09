@@ -216,7 +216,7 @@ export function Today() {
       }}
     >
       {greeting}
-      <h2 className="lede">What’s on your heart today?</h2>
+      <h2 className="today__ask">What’s on your heart today?</h2>
       <div>
         {groups.map((g) => (
           <ChoiceGroup key={g} title={GROUP_TITLES[g]}>

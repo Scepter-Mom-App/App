@@ -139,7 +139,7 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   shadows, motion (`--ease`, `--dur-quick/calm/slow/glide/draw/switch/breath/release`). `src/test/tokens.test.ts` fails on
   a colour, spacing or timing written anywhere else (canvas/theme/design page and the inline splash may repeat token
   values only). Fonts are stored in the app (`src/styles/fonts.css`, @fontsource, latin + latin-ext); no Google Fonts.
-  All headings EB Garamond. No error codes shown to her (`errorDetail` → console only). No prayer counts
+  All headings EB Garamond 400 (tokens test checks every h1–h4; small uppercase group labels stay Schibsted). No error codes shown to her (`errorDetail` → console only). No prayer counts
   (`freeWords`). `components.css`, `pages.css`.
 - `src/components/` — Wordmark, Button, Choice/ChoiceGroup, TextField, Scripture, Leaf, Marker,
   CrisisLine, Layout (running head + footer with 988 line).
@@ -312,6 +312,11 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
+
+- 2026-12-09 — Font check: app wordmark, headings and icons are EB Garamond 400; two headings fixed (Today “What’s on
+  your heart today?”, /support service names). Website: “Come boldly.” and section headings were Schibsted 700, now
+  EB Garamond 400; fonts stored with the site (`fonts/`, same @fontsource files, no Google Fonts). On branches, waiting
+  for her “Publish”.
 
 - 2026-12-09 — Founding-closed line on /membership + founding alert emails (450, 500) published on Barbara's
   "Publish" (migration + stripe-webhook). Before Stripe live mode: clear test-mode rows from `subscriptions` (they count toward the 500).
