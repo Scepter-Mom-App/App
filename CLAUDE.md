@@ -313,8 +313,8 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 ## Progress
 
-- 2026-12-09 — Founding-closed line on /membership + founding alert emails (450, 500) built. On branch, waiting for
-  her "Publish". Before Stripe live mode: clear test-mode rows from `subscriptions` (they count toward the 500).
+- 2026-12-09 — Founding-closed line on /membership + founding alert emails (450, 500) published on Barbara's
+  "Publish" (migration + stripe-webhook). Before Stripe live mode: clear test-mode rows from `subscriptions` (they count toward the 500).
 
 - 2026-12-09 — New prices + paywall counts published on Barbara's "Publish" (app + migration + billing/webhook
   functions; Stripe still test mode), and the landing page prices (Website main). Waiting for her test signups
