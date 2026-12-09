@@ -4,182 +4,182 @@ One is read each night, after the breathing and a rest verse. Every night ends w
 
 **I can rest now. God is in charge.**
 
-## 1
+## 1: End of a full day
 
-Lord, today was full. I gave what I had, and where I fell short, Your grace covers it.
+Lord, today was full, and I gave it everything I had. Some of it went well, and some of it didn’t.
 
-I hand You the worries I can’t fix tonight. Watch over my family while we sleep. Quiet my mind and hold my heart.
+I hand the whole day back to You now, the finished and the unfinished. Quiet my mind and hold my heart.
 
-## 2
+## 2: A day that went wrong
 
-Lord, thank You for carrying me through this day, even the parts I would rather forget.
+Lord, today did not go the way I planned. Things broke, plans shifted, and I spent the day catching up.
 
-I lay down every conversation, every bill, every unfinished task. They are safe with You until morning.
+Thank You for carrying me through it anyway. What went wrong today is safe with You until morning.
 
-## 3
+## 3: The only grown-up in the house
 
-Lord, my body is tired and my mind keeps running. Slow it down, one breath at a time.
+Lord, I’m the only grown-up in this house tonight. I’ve checked the doors, and part of me is still on guard.
 
 You never sleep, so I can. Keep watch over this home and everyone in it.
 
-## 4
+## 4: Unseen work
 
-Lord, I did my best today, and You saw all of it, the parts no one thanked me for.
+Lord, I did my best today, and You saw all of it, even the parts no one thanked me for.
 
-Let that be enough tonight. Give me deep rest and wake me gently.
+Let that be enough tonight. Give me deep sleep and wake me gently.
 
-## 5
+## 5: Things I couldn't say
 
-Lord, I bring You the things I couldn’t say out loud today.
+Lord, I bring You the things I couldn’t say out loud today, the words I held back and the feelings I had no time for.
 
-You already know them. I cast them on You, because You care for me. Give me peace in their place.
+You already know them. I give them to You, because You care for me. Give me peace in their place.
 
-## 6
+## 6: The first quiet moment
 
-Lord, thank You for the small good things today: a kind word, a laugh, a moment of quiet.
+Lord, this is the first quiet moment I’ve had all day. No one needs me right now.
 
-Help me fall asleep remembering those, and not the noise.
+Meet me here in the stillness. Let my breathing slow and my heart settle. You are with me.
 
-## 7
+## 7: When I'm not well myself
 
-Lord, I am not doing this alone, even when it feels that way. You are here, in this room.
+Lord, I’m not feeling well tonight, and there is no one to take over tomorrow.
 
-Wrap Your peace around me and around the ones I love. Let tonight be gentle.
+Touch my body with Your healing while I sleep. Give me what I need for the morning, one hour at a time.
 
-## 8
+## 8: The second shift
 
-Lord, some days I parent on empty. Today was one of them. Thank You for filling the gaps.
+Father, I worked all day and came home to a second shift. I gave my patience away until there was none left.
 
-Restore what was used up. Give me rest that reaches all the way down.
+Fill me again while I sleep. Restore what was used up, all the way down.
 
-## 9
+## 9: When God feels far
 
-Lord, I can’t solve tomorrow tonight. I give it to You.
+Lord, You felt far away today. I prayed in the car and in the kitchen, and heard only quiet.
 
-Tomorrow’s needs will meet Your mercy in the morning.
+But my feelings are not the measure of Your love. Even when I can’t sense You, You are here. Hold on to me tonight.
 
-## 10
+## 10: After we argued
 
-Lord, I forgive myself for the hurried words and the things left undone, because You already have.
+Lord, we argued tonight, my child and I, and we went to bed with it unfinished.
 
-Wash this day clean. Let me sleep as one who is loved.
+Soften both our hearts while we sleep. Give me gentle words in the morning, and let love be the first thing we say.
 
-## 11
+## 11: A roof and warm beds
 
-Lord, thank You for the roof over us and the beds we sleep in tonight.
+Lord, thank You for the roof over us, the heat in these rooms and the beds we sleep in tonight.
 
-Provide for what we need, and help me trust You with the rest. Keep us safe until morning.
+Every one of them came from Your hand. Keep us safe and warm until morning.
 
-## 12
+## 12: After crying
 
-Lord, if my heart is heavy tonight, I don’t have to carry it into sleep.
+Father, I cried tonight, after the house went quiet. Some of it was tiredness, and some of it was more.
 
-I set it down in Your hands. Hold me close, and let me feel that I am not forgotten.
+You keep count of every tear, and none of them are wasted. Hold me close, and let me feel that I am not forgotten.
 
-## 13
+## 13: Loved the same
 
-Lord, You saw every moment of this day, the patient ones and the hard ones.
+Lord, Your love for me did not rise with my good moments today or fall with my hard ones.
 
-Thank You that Your love for me didn’t change with any of them. Let me rest in that.
+I am loved the same at the end of this day as I was at the start. Let that settle deep in me tonight.
 
-## 14
+## 14: The undone things
 
-Lord, quiet the list in my head. The dishes, the forms, the calls can all wait.
+Lord, the dishes are still in the sink and the laundry isn’t folded. Some things didn’t get done today.
 
-Right now I am Yours, and nothing else needs me.
+They can wait. Right now I am Yours, and nothing else needs me.
 
-## 15
+## 15: The people I love who aren't here
 
-Lord, bless the ones I love as they sleep. Guard their dreams and their hearts.
+Lord, I bring You the people I love who aren’t under this roof tonight. You know their names and what they’re carrying.
 
-And guard mine too. I trust You with all of us tonight.
+Care for them in ways I can’t. And let me sleep, trusting that You are near them too.
 
-## 16
+## 16: Strong for everyone
 
 Lord, I was strong for everyone today. Tonight I don’t have to be.
 
 I can be small and tired in Your presence. Hold me the way I hold my children.
 
-## 17
+## 17: Strength I didn't know I had
 
 Lord, thank You for the strength You gave me today, more than I knew I had.
 
 Now restore it while I sleep, so I can meet tomorrow with a soft heart.
 
-## 18
+## 18: A racing mind
 
 Lord, the house is quiet now, and my mind is still running. I hand You the list I keep going over in the dark.
 
-You know what tomorrow needs, and You will be there before I am. Slow my thoughts. Loosen my shoulders. Let me stop planning and simply be held.
+You already know what tomorrow needs. Slow my thoughts. Loosen my shoulders. Let me stop planning and simply be held.
 
-## 19
+## 19: Lonely
 
 Father, I’m lonely tonight. No one asked how my day went, and no one is here to share the weight.
 
-But You see me. You saw every small thing I did today that no one noticed. Come close in this quiet room, and let me feel that I am not alone.
+But You see me, and You want to hear all of it. Come close in this quiet room, and let me feel that I am not alone.
 
-## 20
+## 20: Money
 
 Lord, I’m worried about money again. The numbers don’t line up, and I can’t fix them tonight. So I give them to You.
 
 You feed the birds and clothe the fields, and You have not forgotten us. Let me set this down until morning and trust You with what I cannot hold.
 
-## 21
+## 21: Not the mom I wanted to be
 
 Father, I wasn’t the mom I wanted to be today. I was short. I was tired. I said things I wish I hadn’t.
 
 Thank You that Your mercy is new every morning. Help me forgive myself the way You already have, and give me a fresh start tomorrow.
 
-## 22
+## 22: A sick child
 
 Lord, my child is sick, and I’m listening for every cough. Watch over this little one more closely than I can.
 
 Bring healing, ease the fever, and give us both rest. When I wake to check again, let me feel Your peace sitting right beside me.
 
-## 23
+## 23: A tired body
 
 Father, my body is so tired. I’ve been carrying, lifting, driving and holding all day.
 
-Let my muscles soften. Let my breathing slow. You give rest to those You love, and tonight I receive it. I don’t have to earn sleep. I can simply let go.
+Let my muscles soften. Let my breathing slow. You give rest to those You love, and tonight I receive it. I don’t have to earn sleep.
 
-## 24
+## 24: The other parent
 
 Lord, I’m thinking about my children’s other parent, and my heart feels tight. I give You the hurt, the frustration and the things I can’t control.
 
 Guard my children’s hearts. Guard mine. Give me wisdom for tomorrow and peace for tonight.
 
-## 25
+## 25: The years ahead
 
-Father, I’m afraid of what’s ahead: the bills, the decisions, the years I can’t see. But You already know every one of them, and You are already there.
+Father, I’m afraid of what’s ahead: the decisions, the changes, the years I can’t see.
 
-I don’t need the whole road tonight. I only need to know that You hold it. Help me rest in that.
+But You already know every one of them, and You are already there. I don’t need the whole road tonight. I only need to know that You hold it.
 
-## 26
+## 26: Grief
 
-Lord, I’m grieving something tonight: the life I thought I’d have, the help I hoped for, the plans that changed. You are close to the brokenhearted.
+Lord, I’m grieving something tonight: the life I thought I’d have, the help I hoped for, the plans that changed.
 
-Sit with me in this. You don’t rush me, and You don’t leave. Let Your comfort cover me like a blanket.
+You are close to the brokenhearted. Sit with me in this. You don’t rush me, and You don’t leave. Let Your comfort cover me like a blanket.
 
-## 27
+## 27: Small good things
 
-Father, thank You for today. For the small laugh, the hug, the meal on the table, the moment it all felt okay.
+Father, thank You for today: the small laugh, the hug, the meal on the table, the moment it all felt okay.
 
 I don’t want to fall asleep only counting what went wrong. You were good to us today. Let gratitude be the last thing on my heart.
 
-## 28
+## 28: Am I enough
 
-Lord, I wonder if I’m enough for my children. Some days I don’t feel like it. But You chose me to be their mother, and You fill in every gap I can’t.
+Lord, I wonder if I’m enough for my children. Some days I don’t feel like it.
 
-I am not doing this alone. Tonight, let me believe that I am loved, and that I am enough in You.
+But You chose me to be their mother, and You fill in every gap I can’t. Tonight, let me believe that I am loved, and that I am enough in You.
 
-## 29
+## 29: Can't sleep
 
 Father, I can’t sleep, and I don’t even know why. I don’t need to explain it. You understand me fully.
 
 So I’ll just breathe and stay here with You. Let Your quiet fill this room. Let my mind grow still, and let sleep come gently when it’s ready.
 
-## 30
+## 30: The children asleep
 
-Lord, my children are asleep, and they are safe in Your hands. Watch over them through the night. Watch over me too.
+Lord, my children are asleep, and they are safe in Your hands. Watch over them through the night, and watch over me too.
 
 Whatever today held, it’s finished now. Tomorrow is Yours. I give You this night and everything in it.
