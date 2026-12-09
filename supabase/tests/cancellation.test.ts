@@ -50,6 +50,16 @@ function memoryCancels(contact = { email: EMAIL as string | null, first_name: 'R
     update: async (id, f) => {
       Object.assign(rows.find((r) => r.id === id)!, f);
     },
+    claimEmail: async (id, hash, at) => {
+      await Promise.resolve(); // like the database: another delivery may run in between
+      const r = rows.find((x) => x.id === id)!;
+      if (r.emailed_at) return false;
+      Object.assign(r, { emailed_at: at, token_hash: hash });
+      return true;
+    },
+    releaseEmail: async (id) => {
+      rows.find((r) => r.id === id)!.emailed_at = null;
+    },
     closeOpen: async (u) => {
       for (const r of rows) if (r.user_id === u && !r.rejoined_at) r.rejoined_at = NOW.toISOString();
     },
@@ -150,6 +160,18 @@ describe('after a membership change', () => {
     expect(d.sendEmail).toHaveBeenCalledTimes(1);
     expect(d.list!.toCanceled).toHaveBeenCalledTimes(1);
     expect(m.rows).toHaveLength(1);
+  });
+
+  it('the same news delivered twice at the same moment: one email, and its link is the one saved', async () => {
+    const m = memoryCancels();
+    let n = 0;
+    const d = { ...deps(m), newToken: () => String(++n).repeat(48) };
+    const change = { sub: sub({ cancel_at_period_end: true }), row: row(), existing: row(), fromCheckout: false };
+    await Promise.all([afterMembershipChange(d, change), afterMembershipChange(d, change), afterMembershipChange(d, change)]);
+    expect(d.sendEmail).toHaveBeenCalledTimes(1);
+    const text = (d.sendEmail.mock.calls[0][0] as { text: string }).text;
+    const token = /feedback\?c=([0-9a-f]+)/.exec(text)![1];
+    expect(m.rows[0].token_hash).toBe(await sha256Hex(token));
   });
 
   it('a failed email throws (Stripe tries again) and is sent on the retry; MailerLite is not repeated', async () => {

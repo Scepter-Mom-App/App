@@ -35,7 +35,14 @@ export type CancelStore = {
   open(userId: string): Promise<Cancellation | null>;
   /** Start one. Null if one is already open (or her account is gone). */
   create(c: Pick<Cancellation, 'user_id' | 'stripe_subscription_id' | 'plan' | 'access_until'>): Promise<Cancellation | null>;
-  update(id: string, fields: Partial<Pick<Cancellation, 'emailed_at' | 'list_synced_at' | 'rejoin_synced_at'>> & { token_hash?: string }): Promise<void>;
+  update(id: string, fields: Partial<Pick<Cancellation, 'list_synced_at' | 'rejoin_synced_at'>>): Promise<void>;
+  /**
+   * Claim her one email, with the hash of its question link, in one step: true for exactly one caller, even when Stripe
+   * delivers the same news twice at the same moment (otherwise a second link would replace the first).
+   */
+  claimEmail(id: string, tokenHash: string, at: string): Promise<boolean>;
+  /** The email could not be sent: free it so Stripe's retry sends it. */
+  releaseEmail(id: string): Promise<void>;
   /** She is a member again: mark the open one rejoined. */
   closeOpen(userId: string): Promise<void>;
   /** A rejoined cancellation whose MailerLite move hasn't happened yet. */
@@ -185,7 +192,7 @@ export async function afterMembershipChange(
     }
     if (deps.sendEmail && !open.emailed_at) {
       const token = (deps.newToken ?? randomToken)();
-      await deps.store.update(open.id, { token_hash: await sha256Hex(token) });
+      if (!(await deps.store.claimEmail(open.id, await sha256Hex(token), stamp))) return; // another delivery sent it
       const mail = cancelEmail({
         firstName: who.first_name,
         accessUntil: open.access_until ?? stamp,
@@ -195,8 +202,12 @@ export async function afterMembershipChange(
         token,
         now,
       });
-      await deps.sendEmail({ ...mail, to: who.email }); // throws: Stripe tries again
-      await deps.store.update(open.id, { emailed_at: stamp });
+      try {
+        await deps.sendEmail({ ...mail, to: who.email });
+      } catch (e) {
+        await deps.store.releaseEmail(open.id);
+        throw e; // the webhook answers 500 and Stripe tries again
+      }
     }
     return;
   }
@@ -242,6 +253,20 @@ export function supabaseCancelStore(admin: Admin): CancelStore {
     },
     async update(id, fields) {
       const { error } = await admin.from('cancellations').update(fields).eq('id', id);
+      if (error) throw error;
+    },
+    async claimEmail(id, tokenHash, at) {
+      const { data, error } = await admin
+        .from('cancellations')
+        .update({ token_hash: tokenHash, emailed_at: at })
+        .eq('id', id)
+        .is('emailed_at', null)
+        .select('id');
+      if (error) throw error;
+      return Array.isArray(data) && data.length > 0;
+    },
+    async releaseEmail(id) {
+      const { error } = await admin.from('cancellations').update({ emailed_at: null }).eq('id', id);
       if (error) throw error;
     },
     async closeOpen(userId) {
