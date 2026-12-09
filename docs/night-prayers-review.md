@@ -32,7 +32,7 @@ Let that be enough tonight. Give me deep rest and wake me gently.
 
 Lord, I bring You the things I couldn’t say out loud today.
 
-You already know them. Hold them for me while I sleep, and give me peace in their place.
+You already know them. I cast them on You, because You care for me. Give me peace in their place.
 
 ## 6
 
@@ -56,7 +56,7 @@ Restore what was used up. Give me rest that reaches all the way down.
 
 Lord, I can’t solve tomorrow tonight. I give it to You.
 
-Tomorrow’s needs will meet Your mercy in the morning. For now, help me simply rest.
+Tomorrow’s needs will meet Your mercy in the morning.
 
 ## 10
 
@@ -72,7 +72,7 @@ Provide for what we need, and help me trust You with the rest. Keep us safe unti
 
 ## 12
 
-Lord, my heart is heavy tonight. I don’t have to carry it into sleep.
+Lord, if my heart is heavy tonight, I don’t have to carry it into sleep.
 
 I set it down in Your hands. Hold me close, and let me feel that I am not forgotten.
 
@@ -86,7 +86,7 @@ Thank You that Your love for me didn’t change with any of them. Let me rest in
 
 Lord, quiet the list in my head. The dishes, the forms, the calls can all wait.
 
-Right now I am Yours, and this is the time to rest.
+Right now I am Yours, and nothing else needs me.
 
 ## 15
 
@@ -98,13 +98,13 @@ And guard mine too. I trust You with all of us tonight.
 
 Lord, I was strong for everyone today. Tonight I don’t have to be.
 
-I can be small and tired in Your presence. Hold me the way I hold my little ones.
+I can be small and tired in Your presence. Hold me the way I hold my children.
 
 ## 17
 
 Lord, thank You for the strength You gave me today, more than I knew I had.
 
-Now give me sleep that restores it, so I can meet tomorrow with a soft heart.
+Now restore it while I sleep, so I can meet tomorrow with a soft heart.
 
 ## 18
 
