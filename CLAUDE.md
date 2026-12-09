@@ -309,8 +309,9 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 ## Progress
 
-- 2026-12-08 — New prices + paywall counts built (Stripe test mode). On branch, NOT published: Barbara reviews first.
-  Website prices updated on the Website repo's branch (not published). Church sponsor checkout: after launch.
+- 2026-12-09 — New prices + paywall counts published on Barbara's "Publish" (app + migration + billing/webhook
+  functions; Stripe still test mode), and the landing page prices (Website main). Waiting for her test signups
+  (founding, monthly, gift). Church sponsor checkout: after launch. Claude GitHub App now covers the Website repo.
 
 - 2026-12-08 — First-time welcome built to Barbara's approved demo (replaces the old 7-step setup). Published on her
   "Publish". Replay: https://app.scepter.mom/?welcome=replay
