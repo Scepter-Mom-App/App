@@ -4,6 +4,7 @@ import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 import { handleStripeWebhook, supabaseBillingStore } from '../_shared/billing.ts';
 import { resendSender, supabaseGiftStore } from '../_shared/gifts.ts';
+import { supabaseAlertStore } from '../_shared/foundingAlerts.ts';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
 
@@ -19,6 +20,8 @@ const APP_URL = env('APP_URL') || 'https://app.scepter.mom/';
 const gifts = env('RESEND_API_KEY')
   ? { store: supabaseGiftStore(admin), sendEmail: resendSender(env('RESEND_API_KEY')), appUrl: APP_URL }
   : undefined;
+// Founding alerts (450 and 500) to the admins' sign-in emails, through the same sender.
+const alerts = env('RESEND_API_KEY') ? { store: supabaseAlertStore(admin), sendEmail: resendSender(env('RESEND_API_KEY')) } : undefined;
 
 Deno.serve(async (req) => {
   if (!stripe || !env('STRIPE_WEBHOOK_SECRET')) return new Response('payments not set up yet', { status: 503 });
@@ -29,6 +32,7 @@ Deno.serve(async (req) => {
       webhookSecret: env('STRIPE_WEBHOOK_SECRET'),
       cryptoProvider,
       gifts,
+      alerts,
     });
   } catch (e) {
     const err = e as { name?: string; message?: string };

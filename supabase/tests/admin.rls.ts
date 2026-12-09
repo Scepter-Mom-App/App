@@ -102,6 +102,42 @@ run('admin area and account deletion', () => {
     await expect(asServer(client, () => client.query("select public.count_paywall_server('view', 'none')"))).rejects.toThrow(/bad count/);
   });
 
+  it('founding alerts: one at 450 and one at 500, each once, to the admins’ emails, server only', async () => {
+    const addFounding = async (from: number, to: number) => {
+      await client.query(
+        `insert into auth.users (id, email) select ('00000000-0000-4000-9000-' || lpad(n::text, 12, '0'))::uuid, 'm' || n || '@example.com'
+         from generate_series($1::int, $2::int) n`,
+        [from, to],
+      );
+      await client.query(
+        `insert into public.subscriptions (user_id, status, plan)
+         select ('00000000-0000-4000-9000-' || lpad(n::text, 12, '0'))::uuid, 'trialing', 'founding' from generate_series($1::int, $2::int) n`,
+        [from, to],
+      );
+    };
+    const claim = async () => (await asServer(client, () => client.query('select public.claim_founding_alert() as a'))).rows[0].a;
+    const claimKept = async () => (await client.query('select public.claim_founding_alert() as a')).rows[0].a;
+
+    await addFounding(1, 449);
+    expect(await claimKept()).toBeNull();
+    await addFounding(450, 450);
+    expect(await claim()).toEqual({ threshold: 450, members: 450, emails: ['admin@example.com'] }); // allowed as the server
+    expect(await claimKept()).toEqual({ threshold: 450, members: 450, emails: ['admin@example.com'] });
+    expect(await claimKept()).toBeNull(); // sent once
+
+    // The email failed: released, so it is tried again.
+    await client.query('select public.release_founding_alert(450)');
+    expect((await claimKept())?.threshold).toBe(450);
+
+    await addFounding(451, 500);
+    expect(await claimKept()).toEqual({ threshold: 500, members: 500, emails: ['admin@example.com'] });
+    expect(await claimKept()).toBeNull();
+
+    await expect(asUser(client, A, () => client.query('select public.claim_founding_alert()'))).rejects.toThrow(/permission denied/);
+    await expect(asUser(client, ADMIN, () => client.query('select public.release_founding_alert(500)'))).rejects.toThrow(/permission denied/);
+    await expect(asUser(client, A, () => client.query('select * from public.founding_alerts'))).rejects.toThrow(/permission denied/);
+  });
+
   it('deleting her account removes everything she has: every table that holds her id goes with her', async () => {
     // Every column in public that points at a user must be removed (or emptied) with the account.
     const fks = (

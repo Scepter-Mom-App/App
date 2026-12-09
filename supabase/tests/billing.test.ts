@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import Stripe from 'stripe';
 import { checkoutParams, ensurePrice, forgetStripeIds, handleBilling, handleStripeWebhook, rowFromSubscription, type BillingStore, type SubscriptionRow } from '../functions/_shared/billing.ts';
+import { foundingAlertEmail, sendFoundingAlerts, type FoundingAlert } from '../functions/_shared/foundingAlerts.ts';
 import { FOUNDING_LIMIT, FREE_PRAYERS, GIFT, PLANS, YEARLY_MAX_CENTS, availablePlans, formatPrice, lookupKey, mayReceivePrayer, offeredPlans, perMonth, priceLine } from '../functions/_shared/plans.ts';
 
 const USER = { id: 'user-1', email: 'mom@example.com' };
@@ -318,5 +319,53 @@ describe('Stripe webhook', () => {
     const row = rowFromSubscription(subscription({ metadata: { user_id: 'u', plan: 'nonsense' } }), 'u');
     expect(row.plan).toBeNull();
     expect(row.trial_end).toBe(new Date(1_796_600_000 * 1000).toISOString());
+  });
+});
+
+describe('founding alerts (450 and 500)', () => {
+  const alertStore = (queue: (FoundingAlert | null)[]) => ({
+    claim: vi.fn(async () => queue.shift() ?? null),
+    release: vi.fn(async () => {}),
+  });
+
+  it('emails each admin once per alert, with no mom’s details', async () => {
+    const store = alertStore([{ threshold: 450, members: 450, emails: ['admin@example.com'] }]);
+    const sendEmail = vi.fn(async (_mail: { to: string; subject: string; text: string }) => {});
+    expect(await sendFoundingAlerts({ store, sendEmail })).toBe(1);
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    const mail = sendEmail.mock.calls[0][0];
+    expect(mail.to).toBe('admin@example.com');
+    expect(mail.subject).toBe('Scepter: 450 founding members');
+    expect(mail.text).toMatch(/450 of your 500 founding spots are now claimed, so 50 are left/);
+    expect(mail.text).toMatch(/Day 7 email/);
+  });
+
+  it('at 500 says the offer has closed and what new moms now see', () => {
+    const mail = foundingAlertEmail({ threshold: 500, members: 500, emails: [] });
+    expect(mail.subject).toBe('Scepter: all 500 founding spots are claimed');
+    expect(mail.text).toMatch(/closed by itself. New moms now see \$39\.99\/year or \$9\.99\/month/);
+    expect(mail.text).toMatch(/app\.scepter\.mom\/join still works/);
+  });
+
+  it('a failed email frees the alert so the next change tries again', async () => {
+    const store = alertStore([{ threshold: 500, members: 500, emails: ['admin@example.com'] }]);
+    await expect(sendFoundingAlerts({ store, sendEmail: vi.fn(async () => Promise.reject(new Error('email not sent (500)'))) })).rejects.toThrow();
+    expect(store.release).toHaveBeenCalledWith(500);
+  });
+
+  it('the webhook checks after saving a membership, and an alert problem never fails it', async () => {
+    const store = alertStore([]);
+    store.claim.mockRejectedValueOnce(new Error('db down'));
+    const m = memoryStore();
+    const ev = { id: 'evt_1', object: 'event', type: 'customer.subscription.updated', data: { object: { id: 'sub_1' } } };
+    const res = await handleStripeWebhook(signed(ev), {
+      stripe: fakeStripe(),
+      store: m.store,
+      webhookSecret: WHSEC,
+      alerts: { store, sendEmail: vi.fn(async () => {}) },
+    });
+    expect(res.status).toBe(200);
+    expect(store.claim).toHaveBeenCalled();
+    expect(m.get()?.status).toBe('trialing');
   });
 });

@@ -138,6 +138,8 @@ export function Membership() {
   }
   const plans = offeredPlans(foundingLeft);
   const founding = plans.some((p) => p.id === 'founding');
+  // She came from a founding link (/join, an email), but the founding spots are gone (Barbara, 2026-12-09).
+  const foundingClosed = askedPlan === 'founding' && foundingLeft !== null && !founding;
   const trial = !m.hadTrial ? plans.find((p) => p.id === choice)?.trialDays ?? 0 : 0;
 
   return (
@@ -152,6 +154,11 @@ export function Membership() {
       ) : null}
       <h1 className="h-serif">Keep praying with Scepter.</h1>
       <div className="bar" aria-hidden="true" />
+      {foundingClosed ? (
+        <p className="body" role="status">
+          All founding spots have been claimed. Thank you for being here. Here’s our regular membership.
+        </p>
+      ) : null}
       {checkout === 'cancelled' ? (
         <p className="notice">No problem. Nothing was charged.</p>
       ) : (

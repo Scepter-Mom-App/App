@@ -10,6 +10,7 @@
 import type Stripe from 'stripe';
 import { PLANS, hasAccess, isPlanId, lookupKey, priceLine, type Plan, type PlanId } from './plans.ts';
 import { fulfilGift, isGiftSession, type GiftDeps } from './gifts.ts';
+import { sendFoundingAlerts, type AlertDeps } from './foundingAlerts.ts';
 
 export type SubscriptionRow = {
   user_id: string;
@@ -253,6 +254,8 @@ export async function handleStripeWebhook(
     cryptoProvider?: Stripe.CryptoProvider;
     /** Gift purchases (one-time payments): make the code and email it to the buyer. */
     gifts?: GiftDeps;
+    /** Founding alerts to Barbara at 450 and 500 founding members. */
+    alerts?: AlertDeps;
   },
 ): Promise<Response> {
   if (req.method !== 'POST') return new Response('method', { status: 405 });
@@ -298,6 +301,10 @@ export async function handleStripeWebhook(
   // Counted once per new subscription (Stripe may send the same event again).
   if (fromCheckout && row.plan && existing?.stripe_subscription_id !== sub.id) {
     await deps.store.countPaywall?.('paid', row.plan).catch(() => {});
+  }
+  // An alert never stops a membership from being saved; a failed email is tried again on the next change.
+  if (deps.alerts) {
+    await sendFoundingAlerts(deps.alerts).catch((e) => console.error('founding alert not sent:', String((e as Error)?.message ?? e).slice(0, 200)));
   }
   return new Response('ok', { status: 200 });
 }

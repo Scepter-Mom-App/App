@@ -86,6 +86,24 @@ describe('membership page (honest paywall)', () => {
     expect(fake.invoke).toHaveBeenCalledWith('billing', { body: { action: 'checkout', plan: 'yearly' } });
   });
 
+  it('from a founding link once the spots are gone: a kind line, then the regular price', async () => {
+    renderAt('/membership?plan=founding', fakeSupabase({ signedIn: true, profile: ONBOARDED, foundingSpotsLeft: 0 }).client);
+    expect(
+      await screen.findByText('All founding spots have been claimed. Thank you for being here. Here’s our regular membership.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Yearly · \$39\.99\/year/ })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('no such line while founding spots are open, or when she didn’t come from a founding link', async () => {
+    const { unmount } = renderAt('/membership?plan=founding', fakeSupabase({ signedIn: true, profile: ONBOARDED, foundingSpotsLeft: 12 }).client);
+    await screen.findByRole('button', { name: /^Yearly · \$29\.99\/year/ });
+    expect(screen.queryByText(/All founding spots have been claimed/)).toBeNull();
+    unmount();
+    renderAt('/membership', fakeSupabase({ signedIn: true, profile: ONBOARDED, foundingSpotsLeft: 0 }).client);
+    await screen.findByRole('button', { name: /^Yearly · \$39\.99\/year/ });
+    expect(screen.queryByText(/All founding spots have been claimed/)).toBeNull();
+  });
+
   it('monthly can be chosen', async () => {
     const user = userEvent.setup();
     const fake = fakeSupabase({ signedIn: true, profile: ONBOARDED });
