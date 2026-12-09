@@ -3,7 +3,8 @@
  * In her voice ("Lord, ..."), short enough to hear half asleep. Two parts each: shown as two
  * paragraphs and read aloud with a pause between. No Scripture quoted here (the verse comes from
  * the WEB file), no "should", no guilt. Every night prayer ends with NIGHT_ENDING, never changed.
- * Prayers 1–17: Barbara's revised wording (2026-12-06). 18–30: draft, waiting for the rest of her revision.
+ * All 30 in Barbara's wording (1–17 on 2026-12-06, 18–30 on 2026-12-09). Each is split into two parts
+ * at a sentence break; her words are unchanged.
  */
 export const NIGHT_ENDING = 'I can rest now. God is in charge.';
 
@@ -77,56 +78,56 @@ export const NIGHT_PRAYERS: readonly (readonly [string, string])[] = [
     'Now restore it while I sleep, so I can meet tomorrow with a soft heart.',
   ],
   [
-    'Lord, I give You my fears about money, about the future, about doing this right.',
-    'You have been faithful before, and You will be faithful again. Help me rest on that.',
+    'Lord, the house is quiet now, and my mind is still running. I hand You the list I keep going over in the dark.',
+    'You know what tomorrow needs, and You will be there before I am. Slow my thoughts. Loosen my shoulders. Let me stop planning and simply be held.',
   ],
   [
-    'Lord, if I wake in the night, let my first thought be of You.',
-    'Turn my worry into prayer and my prayer into peace. Then help me drift back to sleep.',
+    'Father, I’m lonely tonight. No one asked how my day went, and no one is here to share the weight.',
+    'But You see me. You saw every small thing I did today that no one noticed. Come close in this quiet room, and let me feel that I am not alone.',
   ],
   [
-    'Lord, this home is not perfect, but You are here. Fill it with Your peace tonight.',
-    'Let every room be quiet, every heart be calm, and every sleeper be safe.',
+    'Lord, I’m worried about money again. The numbers don’t line up, and I can’t fix them tonight. So I give them to You.',
+    'You feed the birds and clothe the fields, and You have not forgotten us. Let me set this down until morning and trust You with what I cannot hold.',
   ],
   [
-    'Lord, thank You that tomorrow is a new day and Your mercy comes with it.',
-    'I let go of today, the good and the hard. I am ready to rest.',
+    'Father, I wasn’t the mom I wanted to be today. I was short. I was tired. I said things I wish I hadn’t.',
+    'Thank You that Your mercy is new every morning. Help me forgive myself the way You already have, and give me a fresh start tomorrow.',
   ],
   [
-    'Lord, I bring You the people who weigh on my heart tonight. You know their names.',
-    'Care for them in ways I can’t. And let me sleep, trusting that You are near them too.',
+    'Lord, my child is sick, and I’m listening for every cough. Watch over this little one more closely than I can.',
+    'Bring healing, ease the fever, and give us both rest. When I wake to check again, let me feel Your peace sitting right beside me.',
   ],
   [
-    'Lord, I am grateful for this moment of stillness, the first all day.',
-    'Meet me in it. Let my breathing slow and my shoulders drop. You are with me.',
+    'Father, my body is so tired. I’ve been carrying, lifting, driving and holding all day.',
+    'Let my muscles soften. Let my breathing slow. You give rest to those You love, and tonight I receive it. I don’t have to earn sleep. I can simply let go.',
   ],
   [
-    'Lord, I didn’t get everything right today. Thank You that You don’t ask me to be perfect.',
-    'Only to come to You. So here I am. Give me rest.',
+    'Lord, I’m thinking about my children’s other parent, and my heart feels tight. I give You the hurt, the frustration and the things I can’t control.',
+    'Guard my children’s hearts. Guard mine. Give me wisdom for tomorrow and peace for tonight.',
   ],
   [
-    'Lord, when I feel alone at night, remind me that You are closer than my next breath.',
-    'Let Your presence fill the quiet. I am held, I am seen, and I am safe with You.',
+    'Father, I’m afraid of what’s ahead: the bills, the decisions, the years I can’t see. But You already know every one of them, and You are already there.',
+    'I don’t need the whole road tonight. I only need to know that You hold it. Help me rest in that.',
   ],
   [
-    'Lord, thank You for the laughter in this home, the hugs, and even the endless questions.',
-    'Help me treasure today’s small moments, and give us all good sleep tonight.',
+    'Lord, I’m grieving something tonight: the life I thought I’d have, the help I hoped for, the plans that changed. You are close to the brokenhearted.',
+    'Sit with me in this. You don’t rush me, and You don’t leave. Let Your comfort cover me like a blanket.',
   ],
   [
-    'Lord, I put down the role I play all day: planner, provider, fixer.',
-    'Tonight I am simply Your daughter. Let me rest like one.',
+    'Father, thank You for today. For the small laugh, the hug, the meal on the table, the moment it all felt okay.',
+    'I don’t want to fall asleep only counting what went wrong. You were good to us today. Let gratitude be the last thing on my heart.',
   ],
   [
-    'Lord, calm the parts of me that are still braced for trouble.',
-    'Nothing tonight is too big for You. Let my body learn that it is safe to rest.',
+    'Lord, I wonder if I’m enough for my children. Some days I don’t feel like it. But You chose me to be their mother, and You fill in every gap I can’t.',
+    'I am not doing this alone. Tonight, let me believe that I am loved, and that I am enough in You.',
   ],
   [
-    'Lord, thank You for walking with me through this whole week, step by step.',
-    'Give me rest tonight, and courage for whatever comes next.',
+    'Father, I can’t sleep, and I don’t even know why. I don’t need to explain it. You understand me fully.',
+    'So I’ll just breathe and stay here with You. Let Your quiet fill this room. Let my mind grow still, and let sleep come gently when it’s ready.',
   ],
   [
-    'Lord, I am tired in more ways than one. You know exactly how tired.',
-    'Refresh my body, my mind and my spirit while I sleep. I trust You with the night.',
+    'Lord, my children are asleep, and they are safe in Your hands. Watch over them through the night. Watch over me too.',
+    'Whatever today held, it’s finished now. Tomorrow is Yours. I give You this night and everything in it.',
   ],
 ];
 

@@ -21,11 +21,11 @@ describe('the night prayers', () => {
   it('there are 30, in her voice, gentle, with no Scripture quoted and no “should”', () => {
     expect(NIGHT_PRAYERS.length).toBe(30);
     for (const [a, b] of NIGHT_PRAYERS) {
-      expect(a).toMatch(/^Lord, /);
+      expect(a).toMatch(/^(Lord|Father), /);
       const text = `${a} ${b}`;
       expect(text).not.toMatch(/\bshould\b|\bmust\b|\d+:\d+/i);
       for (const re of BANNED) expect(text).not.toMatch(re);
-      expect(text.split(/\s+/).length).toBeLessThanOrEqual(45);
+      expect(text.split(/\s+/).length).toBeLessThanOrEqual(55);
     }
   });
 

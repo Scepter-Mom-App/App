@@ -268,8 +268,8 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   `WisdomAnswerView`), `src/data/wisdomSample.ts` (made-up example shown to non-members). Tests: `supabase/tests/
   wisdom.test.ts`, `wisdom.rls.ts`, `src/test/wisdom.test.tsx`.
 - Night prayer (Milestone 8, Barbara 2026-12-06): `/night` (`src/pages/night/NightPrayer.tsx`, `src/styles/night.css`,
-  approved design docs/design/recap-and-night-brand.html). `src/data/nightPrayers.ts` (30 pre-written prayers, Barbara
-  to review; `NIGHT_ENDING` never changes; `nightIndex` rotation; `isNightHours` 8 PM–5 AM). `src/lib/night.ts`
+  approved design docs/design/recap-and-night-brand.html). `src/data/nightPrayers.ts` (30 prayers, all in Barbara's
+  wording since 2026-12-09, each split in two at a sentence break; start "Lord," or "Father,"; `NIGHT_ENDING` never changes; `nightIndex` rotation; `isNightHours` 8 PM–5 AM). `src/lib/night.ts`
   (voice pref in localStorage `scepter.nightVoice`, `pickVoice`, `nightPlan` = rest verse + prayer, `nightScript`,
   `makeNightSound` Web Audio hum, `SLEEP_FADE_SECONDS`=600). Free for every signed-in mom; no AI, no server.
   Today: main dark button 8 PM–5 AM, else a quiet link. Settings: "Night prayer voice". Wake lock while it plays.
@@ -325,6 +325,9 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 ## Progress
 
+- 2026-12-09 — Night prayers 18–30 replaced with Barbara's wording, word for word (sent in two pastes). On branch,
+  waiting for her "Publish".
+
 - 2026-12-09 — Cancellation flow built (email on cancel, "Canceled members"/"Members" in MailerLite only for active subscribers,
   feedback page + admin tab, sign-in email box unticked). Website hero: "Come" Garamond 500 + "boldly." Garamond italic, two
   lines on phones. Published 2026-12-09 on her "Publish" (migration + email + stripe-webhook; website main). MAILERLITE_API_KEY
@@ -378,8 +381,8 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 - 2026-12-06 — Milestone 8 (night prayer) published. **Approved by Barbara 2026-12-06** on her iPad ("All is
   functioning well") once silent mode was off (iPad mutes web speech in silent mode). Later, by Barbara: replace the
-  voices (designed voices), choose a lighter intro/exit sound, send prayers 18–30 (her paste was cut off; 1–17 are
-  hers). Next: Milestone 9, morning reminders + add-to-home-screen guide.
+  voices (designed voices), choose a lighter intro/exit sound, prayers 18–30 (sent
+  2026-12-09, now in). Next: Milestone 9, morning reminders + add-to-home-screen guide.
 
 - 2026-12-06 — Milestone 7 (Ask for Wisdom) built and published on Barbara's "Publish" (migration + `wisdom`
   function). **Approved by Barbara 2026-12-06** after her phone test (answer, save, delete, Level 2 → support screen).
