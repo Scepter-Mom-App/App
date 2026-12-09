@@ -11,6 +11,7 @@ import type Stripe from 'stripe';
 import { PLANS, hasAccess, isPlanId, lookupKey, priceLine, type Plan, type PlanId } from './plans.ts';
 import { fulfilGift, isGiftSession, type GiftDeps } from './gifts.ts';
 import { sendFoundingAlerts, type AlertDeps } from './foundingAlerts.ts';
+import { afterMembershipChange, type CancelDeps } from './cancellation.ts';
 
 export type SubscriptionRow = {
   user_id: string;
@@ -256,6 +257,8 @@ export async function handleStripeWebhook(
     gifts?: GiftDeps;
     /** Founding alerts to Barbara at 450 and 500 founding members. */
     alerts?: AlertDeps;
+    /** Cancellation email + MailerLite groups (Barbara, 2026-12-09). */
+    cancels?: CancelDeps;
   },
 ): Promise<Response> {
   if (req.method !== 'POST') return new Response('method', { status: 405 });
@@ -302,6 +305,8 @@ export async function handleStripeWebhook(
   if (fromCheckout && row.plan && existing?.stripe_subscription_id !== sub.id) {
     await deps.store.countPaywall?.('paid', row.plan).catch(() => {});
   }
+  // She canceled or came back: her email (a failed email throws, so Stripe tries again) and MailerLite groups.
+  if (deps.cancels) await afterMembershipChange(deps.cancels, { sub, row, existing, fromCheckout });
   // An alert never stops a membership from being saved; a failed email is tried again on the next change.
   if (deps.alerts) {
     await sendFoundingAlerts(deps.alerts).catch((e) => console.error('founding alert not sent:', String((e as Error)?.message ?? e).slice(0, 200)));

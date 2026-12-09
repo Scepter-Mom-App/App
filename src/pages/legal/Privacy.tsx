@@ -23,7 +23,12 @@ export function Privacy() {
       <Section title="What we keep">
         <ul className="legal__list">
           <li>
-            <strong>Your account:</strong> your email address, used to sign you in.
+            <strong>Your account:</strong> your email address, used to sign you in. If you tick “Send me prayers and updates by
+            email,” we also add it to our email list (you can unsubscribe from any of those emails).
+          </li>
+          <li>
+            <strong>If you end your membership:</strong> your answer to “What could we have done better?”, if you choose to give one. We
+            see it without your name or email address unless you tick “It’s okay to write back to me.”
           </li>
           <li>
             <strong>What you tell us about you:</strong> your first name, your children’s first names if you add them (used only inside your
@@ -82,6 +87,10 @@ export function Privacy() {
           </li>
           <li>
             <strong>Resend</strong> delivers our emails, such as your sign-in code and gift codes.
+          </li>
+          <li>
+            <strong>MailerLite</strong> sends our prayers and updates by email, only if you asked for them. It receives your email address,
+            your first name, and whether you are a member. Never your journal, prayers or anything you write.
           </li>
           <li>
             <strong>Apple, Google and your browser’s maker</strong> deliver morning reminders to your phone. The message is encrypted so only

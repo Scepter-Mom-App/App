@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { REPLAY_PARAM, readWelcome, startReplay } from '../lib/welcome';
 import { readPendingCode } from '../lib/gifts';
 import { readPendingPlan } from '../lib/membership';
+import { recordPendingEmailUpdates } from '../lib/emailUpdates';
 
 /** Decides what the front page shows: sign in, onboarding, or her day. */
 export function Gate() {
@@ -28,6 +29,12 @@ export function Gate() {
     navigate('/', { replace: true });
     refresh((n) => n + 1);
   }, [replay, userId, setUp, navigate]);
+
+  // She ticked "Send me prayers and updates by email" at sign-in: record it now (tried again next open if it fails).
+  useEffect(() => {
+    if (!client || !userId) return;
+    recordPendingEmailUpdates(client).catch(() => {});
+  }, [client, userId]);
 
   // Before Supabase is connected, keep showing the calm placeholder.
   if (!client) return <Home />;

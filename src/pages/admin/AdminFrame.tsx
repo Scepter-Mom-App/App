@@ -9,6 +9,7 @@ const TABS = [
   ['/admin/prayers', 'Prayers'],
   ['/admin/verses', 'Verses'],
   ['/admin/codes', 'Codes'],
+  ['/admin/feedback', 'Feedback'],
 ] as const;
 
 /**

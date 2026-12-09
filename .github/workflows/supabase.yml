@@ -46,7 +46,7 @@ jobs:
           deno-version: v2.x
       - name: Type-check functions with Deno
         if: steps.check.outputs.ready == 'true'
-        run: for f in daily-prayer safety-check journal-prompts weekly-recap billing stripe-webhook gift wisdom reminders account; do (cd supabase/functions/$f && deno check index.ts); done
+        run: for f in daily-prayer safety-check journal-prompts weekly-recap billing stripe-webhook gift wisdom reminders account email; do (cd supabase/functions/$f && deno check index.ts); done
       - name: Apply migrations
         if: steps.check.outputs.ready == 'true'
         env:
@@ -61,6 +61,6 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
           # Functions check the user's session (or Stripe's signature) themselves.
-          for f in daily-prayer safety-check journal-prompts weekly-recap billing stripe-webhook gift wisdom reminders account; do
+          for f in daily-prayer safety-check journal-prompts weekly-recap billing stripe-webhook gift wisdom reminders account email; do
             supabase functions deploy "$f" --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --use-api
           done

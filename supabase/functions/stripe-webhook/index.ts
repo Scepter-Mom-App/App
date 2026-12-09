@@ -5,6 +5,8 @@ import { createClient } from '@supabase/supabase-js';
 import { handleStripeWebhook, supabaseBillingStore } from '../_shared/billing.ts';
 import { resendSender, supabaseGiftStore } from '../_shared/gifts.ts';
 import { supabaseAlertStore } from '../_shared/foundingAlerts.ts';
+import { supabaseCancelStore } from '../_shared/cancellation.ts';
+import { mailerLite } from '../_shared/mailerlite.ts';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
 
@@ -23,6 +25,14 @@ const gifts = env('RESEND_API_KEY')
 // Founding alerts (450 and 500) to the admins' sign-in emails, through the same sender.
 const alerts = env('RESEND_API_KEY') ? { store: supabaseAlertStore(admin), sendEmail: resendSender(env('RESEND_API_KEY')) } : undefined;
 
+// Cancellation (Barbara, 2026-12-09): her email through Resend; MailerLite groups once MAILERLITE_API_KEY is set.
+const cancels = {
+  store: supabaseCancelStore(admin),
+  sendEmail: env('RESEND_API_KEY') ? resendSender(env('RESEND_API_KEY')) : undefined,
+  list: env('MAILERLITE_API_KEY') ? mailerLite(env('MAILERLITE_API_KEY')) : undefined,
+  appUrl: APP_URL,
+};
+
 Deno.serve(async (req) => {
   if (!stripe || !env('STRIPE_WEBHOOK_SECRET')) return new Response('payments not set up yet', { status: 503 });
   try {
@@ -33,6 +43,7 @@ Deno.serve(async (req) => {
       cryptoProvider,
       gifts,
       alerts,
+      cancels,
     });
   } catch (e) {
     const err = e as { name?: string; message?: string };

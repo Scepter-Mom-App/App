@@ -63,6 +63,10 @@ export function paywallRows(counts: PaywallCount[], month?: string): [string, nu
 export const fetchAiSample = (client: SupabaseClient) => rpc<SamplePrayer[]>(client, 'admin_ai_sample', { p_days: 7, p_limit: 30 });
 export const fetchNotQuite = (client: SupabaseClient) => rpc<SamplePrayer[]>(client, 'admin_not_quite', { p_days: 30 });
 
+/** Answers to "What could we have done better?" (cancellation email). Email only if she said it's okay to write back. */
+export type CancelFeedback = { answered_on: string; plan: string | null; answer: string; email: string | null };
+export const fetchCancelFeedback = (client: SupabaseClient) => rpc<CancelFeedback[]>(client, 'admin_cancel_feedback');
+
 export type VerseReview = { removed: Set<string>; approved: Map<string, string> };
 export const verseKey = (category: string, ref: string) => `${category}|${ref}`;
 

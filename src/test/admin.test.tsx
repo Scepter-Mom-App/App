@@ -15,7 +15,7 @@ const admin = (extra: Record<string, unknown> = {}, opts: Record<string, unknown
 
 describe('admin area', () => {
   it('is “page not found” for everyone but Barbara', async () => {
-    for (const path of ['/admin', '/admin/prayers', '/admin/verses', '/admin/codes']) {
+    for (const path of ['/admin', '/admin/prayers', '/admin/verses', '/admin/codes', '/admin/feedback']) {
       const { unmount } = renderAt(path, fakeSupabase({ signedIn: true, profile: ONBOARDED }).client);
       expect(await screen.findByRole('heading', { name: "This page isn't here." })).toBeInTheDocument();
       unmount();

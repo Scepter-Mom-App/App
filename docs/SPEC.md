@@ -384,6 +384,12 @@ That's the whole section.
 ## Change log
 
 - 2026-12-01 — Spec saved from the founder's original brief.
+- 2026-12-09 — Barbara: cancellation flow. When a member cancels (Stripe tells us), the app emails her right away: when her
+  access ends, how to rejoin, and one optional question, "What could we have done better?" (answers on /admin/feedback,
+  anonymous unless she ticks "It's okay to write back to me"). At the same time she joins the MailerLite group "Canceled
+  members", ONLY if she is subscribed to our marketing emails; never re-add anyone who unsubscribed. If she rejoins, she moves
+  back to "Members" so the win-back emails stop. App sign-in gets "Send me prayers and updates by email", unticked by default
+  (Barbara chose unticked so everyone on the list agreed); ticking it adds her to "Members".
 - 2026-12-01 — Barbara: onboarding gets a 6th screen after the privacy promise asking her to turn on
   journal personalization, with a one-tap "Yes, turn it on" (and an equally visible "Not now").
   Personalization is still off unless she says yes. She can change it anytime in Settings

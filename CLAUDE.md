@@ -227,6 +227,18 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   (sent by stripe-webhook after each membership change through Resend; a failed email is retried on the next change). No separate Stripe payment links (the app must see every member). Journal rule (Barbara): non-member = locked; trial/member
   = full; ended = read + delete only, enforced by RLS via `has_membership()`. Founding closes after 500
   (`founding_spots_left()`, `FOUNDING_LIMIT`).
+- Cancellation flow (Barbara, 2026-12-09): migration `20261219000000_cancellations.sql` (`profiles.email_updates_at`, set by
+  the server only; `cancellations` one open per mom, `token_hash` for the email's question link; `cancel_feedback`; service_role
+  select/insert/update, moms nothing; `cancel_contact()` server only; `admin_cancel_feedback()` anonymous + [name] unless
+  `contact_ok`, then her email). `_shared/cancellation.ts` (`afterMembershipChange`, called by stripe-webhook after saving:
+  canceling/ended → one email via Resend (access date in her time zone, rejoin link, founding note, "What could we have done
+  better?" link `/feedback?c=`), a failed email throws → 500 → Stripe retries; live → rejoined; MailerLite step logged, retried on
+  her next change). `_shared/mailerlite.ts` (groups "Members"/"Canceled members" found by name or made; every step looks her up and
+  does nothing unless status `active`: never re-adds anyone who unsubscribed; secret `MAILERLITE_API_KEY`, optional).
+  `_shared/emailRequest.ts` + function `email/` ('updates' signed in: sign-in box "Send me prayers and updates by email", unticked,
+  remembered as `scepter.emailUpdates` until recorded by Gate, then 'sent'; Welcome refreshes her name; 'feedback' no sign-in,
+  safety-only check, Level 2 → /support). App: `src/lib/emailUpdates.ts`, `src/pages/Feedback.tsx` (checkbox "It's okay to write
+  back to me"), `/admin/feedback`. Tests: `supabase/tests/cancellation.test.ts`, `cancellation.rls.ts`, `src/test/cancellation.test.tsx`.
 - Weekly look-back "Your week with God" (Barbara, 2026-12-06): migration `20261211000000_weekly_recaps.sql`
   (`weekly_recaps`: AI parts only, one row per Monday week; she reads/deletes/marks `seen_pages`; service_role
   select+insert; `recap_journal_week()` gives the server dates + categories of UNLOCKED entries only, never text).
@@ -312,6 +324,10 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
+
+- 2026-12-09 — Cancellation flow built (email on cancel, "Canceled members"/"Members" in MailerLite only for active subscribers,
+  feedback page + admin tab, sign-in email box unticked). Website hero: "Come" Garamond 500 + "boldly." Garamond italic, two
+  lines on phones. Both on branches, waiting for Barbara's "Publish" and her MailerLite API key.
 
 - 2026-12-09 — Font check: app wordmark, headings and icons are EB Garamond 400; two headings fixed (Today “What’s on
   your heart today?”, /support service names). Website: “Come boldly.” and section headings were Schibsted 700, now

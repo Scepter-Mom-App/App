@@ -31,6 +31,7 @@ import { ConsentInvite } from '../Consent';
 import { InkLines } from '../today/PrayerCard';
 import { OrbRelease, PrayerWait } from '../today/PrayerWait';
 import '../../styles/welcome.css';
+import { emailUpdatesSent, sendEmailUpdates } from '../../lib/emailUpdates';
 
 /** Her choices while she is on the support screen (same key as Today), so "I'm safe, take me back" can continue. */
 const PENDING_KEY = 'scepter.pendingPrayer';
@@ -166,7 +167,11 @@ export function Welcome({ onDone }: { onDone: () => void }) {
     if (preview || !client) return;
     // Saved now; if this doesn't reach the server, it is saved again with her first prayer.
     saveFirstName(client, userId, name)
-      .then(setProfile)
+      .then((p) => {
+        setProfile(p);
+        // Her first name on our email list too, if she asked for emails at sign-in.
+        if (emailUpdatesSent()) sendEmailUpdates(client, false).catch(() => {});
+      })
       .catch((err) => console.warn(errorDetail(err)));
   }
 

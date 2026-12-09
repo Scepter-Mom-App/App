@@ -751,3 +751,6 @@ import './reminders.rls';
 
 // Milestone 10: admin area, verse review, account deletion.
 import './admin.rls';
+
+// Cancellation flow: cancellations, answers, email updates.
+import './cancellation.rls';

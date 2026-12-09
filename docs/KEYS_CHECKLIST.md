@@ -16,9 +16,12 @@ Every key Scepter needs, where to create it, and exactly where it goes.
 | 5 | Stripe **test** secret key (`sk_test_…`) | **Secret** | Stripe (Test mode) › Developers › API keys | Supabase › Edge Functions › Secrets › `STRIPE_SECRET_KEY` | Yes |
 | 5 | Stripe **test** webhook signing secret (`whsec_…`) | **Secret** | Stripe (Test mode) › Developers › Webhooks › endpoint `…/functions/v1/stripe-webhook` | Supabase › Edge Functions › Secrets › `STRIPE_WEBHOOK_SECRET` | Yes |
 | 6 | Resend API key (`re_…`), for gift emails | **Secret** | resend.com › API Keys › Create (permission: Sending access, domain scepter.mom) | Supabase › Edge Functions › Secrets › `RESEND_API_KEY` | Yes |
+| 6 | MailerLite API key, for the email list ("Members" and "Canceled members" groups) | **Secret** | MailerLite › Integrations › API › Generate new token | Supabase › Edge Functions › Secrets › `MAILERLITE_API_KEY` | No (until Barbara adds it) |
 | 9 | Push keys for morning reminders (VAPID) | Made automatically | The `reminders` function creates the pair once and keeps it in table `push_keys` (server only; the private half never leaves the database) | Nothing to paste | Already done |
 | 9 | (optional) `PUSH_SUBJECT` | Setting | — | Supabase › Edge Functions › Secrets (default `https://scepter.mom`) | n/a |
 | 5 | (optional) `APP_URL` | Setting | — | Supabase › Edge Functions › Secrets (default `https://app.scepter.mom/`; if you set it earlier to the github.io address, change it or delete it) | n/a |
+
+Until the MailerLite key is added, the cancellation email still goes out; only the MailerLite groups wait. The groups "Members" and "Canceled members" are made automatically the first time they're needed.
 
 Until the Resend key is added, gift payments wait: Stripe retries the gift email for up to three days, and the buyer still sees her gift card right after paying.
 
