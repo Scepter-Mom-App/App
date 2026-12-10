@@ -23,7 +23,7 @@ describe('“Send me prayers and updates by email” at sign-in', () => {
     expect(box).not.toBeChecked();
     await user.type(screen.getByLabelText('Your email'), 'ruth@example.com');
     await user.click(screen.getByRole('checkbox', { name: 'I’m 18 or older' }));
-    await user.click(screen.getByRole('button', { name: 'Email me a sign-in link' }));
+    await user.click(screen.getByRole('button', { name: 'Email me a code' }));
     await waitFor(() => expect(fake.raw.auth.signInWithOtp).toHaveBeenCalled());
     expect(localStorage.getItem(EMAIL_UPDATES_KEY)).toBeNull();
   });
@@ -35,7 +35,7 @@ describe('“Send me prayers and updates by email” at sign-in', () => {
     await user.type(await screen.findByLabelText('Your email'), 'ruth@example.com');
     await user.click(screen.getByRole('checkbox', { name: 'I’m 18 or older' }));
     await user.click(screen.getByRole('checkbox', { name: 'Send me prayers and updates by email' }));
-    await user.click(screen.getByRole('button', { name: 'Email me a sign-in link' }));
+    await user.click(screen.getByRole('button', { name: 'Email me a code' }));
     await waitFor(() => expect(localStorage.getItem(EMAIL_UPDATES_KEY)).toBeTruthy());
     first.unmount();
 

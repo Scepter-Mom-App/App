@@ -11,6 +11,8 @@ import { REPLAY_PARAM, readWelcome, startReplay } from '../lib/welcome';
 import { readPendingCode } from '../lib/gifts';
 import { readPendingPlan } from '../lib/membership';
 import { recordPendingEmailUpdates } from '../lib/emailUpdates';
+import { needsPassword, wantsNewPassword } from '../lib/password';
+import { CreatePassword } from './CreatePassword';
 
 /** Decides what the front page shows: sign in, onboarding, or her day. */
 export function Gate() {
@@ -47,6 +49,10 @@ export function Gate() {
     );
   }
   if (!session) return <SignIn />;
+  // After a reset code: choose a new password. After the first code (or an account made before
+  // passwords, Barbara 2026-12-10): create one.
+  if (wantsNewPassword()) return <CreatePassword mode="reset" onDone={() => refresh((n) => n + 1)} />;
+  if (needsPassword(session)) return <CreatePassword mode="create" onDone={() => refresh((n) => n + 1)} />;
   if (error) {
     return (
       <div className="stack">

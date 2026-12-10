@@ -378,6 +378,9 @@ export function Settings() {
       ) : null}
 
       <section className="section">
+        <p>
+          <Link to="/settings/password">Change your password</Link>
+        </p>
         <Button variant="secondary" onClick={signOut}>
           Sign out
         </Button>
