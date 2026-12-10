@@ -236,7 +236,9 @@ export function SignIn() {
         <p className="marker">
           <i>Welcome</i>
         </p>
-        <h1 className="h1">Come boldly.</h1>
+        <h1 className="h1 come-boldly">
+          Come <em>boldly.</em>
+        </h1>
         <div className="bar" aria-hidden="true" />
         <p className="lede">Create your account. We’ll email you a 6-digit code, then you’ll choose a password.</p>
         <form className="stack" onSubmit={(e) => sendCode('create', e)} noValidate>
@@ -273,7 +275,9 @@ export function SignIn() {
       <p className="marker">
         <i>Welcome back</i>
       </p>
-      <h1 className="h1">Come boldly.</h1>
+      <h1 className="h1 come-boldly">
+        Come <em>boldly.</em>
+      </h1>
       <div className="bar" aria-hidden="true" />
       <form className="stack" onSubmit={signIn} noValidate>
         {emailField}
