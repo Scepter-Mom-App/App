@@ -6,7 +6,6 @@ import { Gate } from './pages/Gate';
 import { DesignPreview } from './pages/DesignPreview';
 import { NotFound } from './pages/NotFound';
 import { Goodbye } from './pages/DeleteAccount';
-import { ChangePassword } from './pages/CreatePassword';
 import { AdminOverview } from './pages/admin/AdminOverview';
 import { AdminPrayers } from './pages/admin/AdminPrayers';
 import { AdminVerses } from './pages/admin/AdminVerses';
@@ -96,7 +95,6 @@ export function App() {
         <Route path="/support" element={<CrisisSupport />} />
         <Route path="/consent" element={<Consent />} />
         <Route path="/settings" element={<Settings />} />
-        <Route path="/settings/password" element={<ChangePassword />} />
         <Route path="/goodbye" element={<Goodbye />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />

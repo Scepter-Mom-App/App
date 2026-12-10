@@ -129,8 +129,6 @@ export const USER_ID = '00000000-0000-4000-8000-0000000000aa';
 export function fakeSupabase(
   opts: {
     signedIn?: boolean;
-    /** false: an account with no password yet (default: she has one) */
-    passwordSet?: boolean;
     profile?: Partial<Profile> | null;
     prayers?: PrayerRowFake[];
     journal?: JournalRowFake[];
@@ -192,7 +190,7 @@ export function fakeSupabase(
           health_consent_version: 'health-2026-12-02',
           ...opts.profile,
         };
-  const session = opts.signedIn ? { user: { id: USER_ID, user_metadata: { password_set: opts.passwordSet ?? true } as Record<string, unknown> } } : null;
+  const session = opts.signedIn ? { user: { id: USER_ID } } : null;
 
   // Like the real database, an upsert is refused (it would rewrite the id).
   const upsert = vi.fn(() => ({
@@ -243,11 +241,6 @@ export function fakeSupabase(
       onAuthStateChange: vi.fn(() => ({ data: { subscription: { unsubscribe: () => {} } } })),
       signInWithOtp: vi.fn(async () => ({ error: null })),
       verifyOtp: vi.fn(async () => ({ error: null })),
-      signInWithPassword: vi.fn(async (_c: { email: string; password: string }) => ({ error: null as { status?: number } | null })),
-      updateUser: vi.fn(async (attrs: { password?: string; data?: Record<string, unknown> }) => {
-        if (session && attrs.data) Object.assign(session.user.user_metadata, attrs.data);
-        return { data: { user: session?.user ?? null }, error: null as { code?: string } | null };
-      }),
       signOut: vi.fn(async () => ({ error: null })),
     },
     from: vi.fn((table: string) =>
