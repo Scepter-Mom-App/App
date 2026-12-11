@@ -59,6 +59,30 @@ describe('the gift card after payment', () => {
     expect(fake.invoke).toHaveBeenCalledWith('gift', { body: { action: 'card', sessionId: 'cs_test_abc12345' } });
   });
 
+  it('shares a full message, with the link that shows a preview card', async () => {
+    const share = vi.fn(async () => {});
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+    const user = userEvent.setup();
+    renderAt('/gift/thanks?session_id=cs_test_abc12345', fakeSupabase({ giftResult: { code: 'K7QX2-MP4RW', recipientName: 'Naomi', message: 'You are loved.' } }).client);
+    await user.click(await screen.findByRole('button', { name: 'Share with her' }));
+    expect(share).toHaveBeenCalledWith({
+      title: 'A gift for you',
+      text: 'Naomi, I’m giving you a year of Scepter: a prayer written for you each morning, a private journal, and calm at night.\n\nYou are loved.\n\nYour gift code: K7QX2-MP4RW\n\nTap the link to begin. No card needed.',
+      url: expect.stringMatching(/\/g\/\?c=K7QX2-MP4RW$/),
+    });
+    delete (navigator as unknown as Record<string, unknown>).share;
+  });
+
+  it('the printed page holds the code, the steps and Hebrews 4:16 from the WEB', async () => {
+    renderAt('/gift/thanks?session_id=cs_test_abc12345', fakeSupabase({ giftResult: { code: 'K7QX2-MP4RW', recipientName: 'Naomi', message: null } }).client);
+    await screen.findByRole('heading', { name: 'Your gift is ready.' });
+    const sheet = document.querySelector('.gift-print')!;
+    expect(sheet).toHaveTextContent('A gift for');
+    expect(sheet).toHaveTextContent('Naomi');
+    expect(sheet).toHaveTextContent('K7QX2-MP4RW');
+    expect(sheet).toHaveTextContent('Let’s therefore draw near with boldness to the throne of grace');
+  });
+
   it('without a payment to look up, says where the code is', async () => {
     renderAt('/gift/thanks', fakeSupabase().client);
     expect(await screen.findByRole('heading', { name: 'We couldn’t find this gift.' })).toBeInTheDocument();

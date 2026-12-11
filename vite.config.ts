@@ -35,9 +35,11 @@ export default defineConfig({
         importScripts: ['push-sw.js'],
         // Deep links open the app even when offline.
         navigateFallback: 'index.html',
+        // A shared gift link (/g/) is its own small page with preview tags; let it load as it is.
+        navigateFallbackDenylist: [/^\/g\//],
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
         // Startup images are read by iOS itself, not by the app: no need to precache 84 of them.
-        globIgnores: ['**/splash/**'],
+        globIgnores: ['**/splash/**', '**/g/gift.png'],
       },
     }),
   ],

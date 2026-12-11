@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Button, Wordmark } from '../../components';
 import { useAuth } from '../../auth/AuthProvider';
 import { fetchGiftCard, type GiftCard } from '../../lib/gifts';
-import { redeemLink } from '../../../supabase/functions/_shared/gifts.ts';
+import { giftShareLink, redeemLink } from '../../../supabase/functions/_shared/gifts.ts';
 import { appUrl } from '../../lib/supabase';
 import versesFile from '../../data/verses.json';
 
@@ -12,6 +12,19 @@ const COME_BOLDLY = (versesFile.verses as Record<string, string>)['HEB 4:16'];
 
 const POLL_MS = 2000;
 const POLL_TRIES = 15;
+
+/** The message sent with a shared gift (Barbara, 2026-12-11); the link follows it as a preview card. */
+export function giftMessage(card: Pick<GiftCard, 'code' | 'recipientName' | 'message'>): string {
+  const name = card.recipientName?.trim();
+  return [
+    `${name ? `${name}, I` : 'I'}’m giving you a year of Scepter: a prayer written for you each morning, a private journal, and calm at night.`,
+    card.message?.trim() ?? '',
+    `Your gift code: ${card.code}`,
+    'Tap the link to begin. No card needed.',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}
 
 /** After paying: the gift card, ready to print or share. */
 export function GiftThanks() {
@@ -77,19 +90,20 @@ export function GiftThanks() {
 
   const link = redeemLink(appUrl(), card.code);
   const site = link.replace(/^https?:\/\//, '').replace(/\?.*$/, '');
-  const shareText = `${card.recipientName ? `${card.recipientName}, a` : 'A'} year of Scepter, for you. Your gift code: ${card.code}. Open ${link} and sign in to begin.`;
-
+  const shareLink = giftShareLink(appUrl(), card.code);
+  const shareText = giftMessage(card);
   async function share() {
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'A gift for you', text: shareText });
+        // Text plus the link: Messages and Mail show the link as a square preview card.
+        await navigator.share({ title: 'A gift for you', text: shareText, url: shareLink });
         return;
       }
     } catch {
       return; // she closed the share sheet
     }
     try {
-      await navigator.clipboard.writeText(shareText);
+      await navigator.clipboard.writeText(`${shareText}\n\n${shareLink}`);
       setCopied('Copied. Paste it into a message to her.');
     } catch {
       setCopied('Copy the code above by hand.');

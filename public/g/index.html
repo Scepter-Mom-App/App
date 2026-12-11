@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <!--
+      A shared gift link (Barbara, 2026-12-11): https://app.scepter.mom/g/?c=CODE
+      Messages and Mail read these tags to show a square preview card; the page then opens /redeem with the code.
+    -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>A gift for you · Scepter</title>
+    <meta name="description" content="A year of prayer: a prayer written for you each morning, a private journal, and calm at night." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Scepter" />
+    <meta property="og:title" content="A gift for you · Scepter" />
+    <meta property="og:description" content="A year of prayer: a prayer written for you each morning, a private journal, and calm at night." />
+    <meta property="og:image" content="https://app.scepter.mom/g/gift.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="1200" />
+    <meta property="og:image:alt" content="Scepter. A gift for you: a year of prayer." />
+    <meta property="og:url" content="https://app.scepter.mom/g/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#F5F4F2" />
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f5f4f2; color: #1b1320;
+        font: 18px/1.5 Georgia, 'EB Garamond', serif; text-align: center; }
+      a { color: #66023c; }
+    </style>
+    <script>
+      (function () {
+        var c = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 20);
+        location.replace('/redeem' + (c ? '?code=' + encodeURIComponent(c) : ''));
+      })();
+    </script>
+  </head>
+  <body>
+    <p>Opening your gift… <a href="/redeem">Continue</a></p>
+  </body>
+</html>

@@ -260,7 +260,9 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   `_shared/gifts.ts` (gift checkout $39.99 `GIFT` in plans.ts, `handleGift` checkout/card, `fulfilGift`,
   `giftEmail`, `resendSender`) + function `gift/` (no account). Webhook makes the code and emails the buyer
   once (needs `RESEND_API_KEY`; without it answers 500 so Stripe retries). App: `src/lib/gifts.ts`,
-  `src/pages/gift/` (`/gift`, `/gift/thanks` printable card, `/redeem` with pending code saved before
+  `src/pages/gift/` (`/gift`, `/gift/thanks` card on screen + full-page printed gift `GiftPrintPage` (print only; Hebrews 4:16 from
+  verses.json) + "Share with her" = `giftMessage` text + `giftShareLink` `/g/?c=CODE` (static `public/g/index.html` with og tags and
+  the square `public/g/gift.png` from `scripts/gift-preview-image.mjs`, then → /redeem; SW denylists /g/) (Barbara 2026-12-11), `/redeem` with pending code saved before
   sign-in → Gate sends her back, `/admin`). Paying member redeeming → code kept ('member'). DB tests in
   `supabase/tests/codes.rls.ts`, imported by `rls.test.ts` (database tests must never run in parallel files).
 - Ask for Wisdom (Milestone 7, Barbara 2026-12-06): migration `20261213000000_wisdom.sql` (`wisdom_saved`, only

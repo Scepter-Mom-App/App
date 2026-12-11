@@ -135,6 +135,14 @@ export async function handleGift(req: Request, deps: { stripe: StripeLike; gifts
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+/**
+ * The link she shares by text or email (Barbara, 2026-12-11): a short page with a square preview card
+ * (public/g/index.html), which opens /redeem with the code.
+ */
+export function giftShareLink(appUrl: string, code: string): string {
+  return `${appUrl}g/?c=${encodeURIComponent(code)}`;
+}
+
 export function redeemLink(appUrl: string, code: string): string {
   return `${appUrl}redeem?code=${encodeURIComponent(code)}`;
 }
