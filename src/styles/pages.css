@@ -555,6 +555,10 @@
 .gift-card__verse i {
   color: var(--ink);
 }
+/* The printed gift page (Barbara, 2026-12-11): only on paper. Sizes in pt/mm because it is made for a sheet of paper. */
+.gift-print {
+  display: none;
+}
 .admin__batches > li {
   border-top: 1px solid var(--rule);
   padding: var(--space-16) 0;
@@ -704,6 +708,137 @@
   .journal-doc__page {
     box-shadow: none;
     padding: 0;
+  }
+  #splash {
+    display: none !important;
+  }
+  #root {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .gift-print {
+    display: block;
+    color: var(--ink);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .gift-print__frame {
+    box-sizing: border-box;
+    height: 238mm;
+    border: 0.75pt solid var(--gilt);
+    outline: 0.75pt solid var(--gilt);
+    outline-offset: -5pt;
+    padding: 22mm 20mm 16mm;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+  }
+  .gift-print p {
+    margin: 0;
+  }
+  .gift-print__mark {
+    font-family: var(--serif);
+    font-size: 26pt;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+  .gift-print__dot {
+    color: var(--tyrian);
+  }
+  .gift-print__kicker,
+  .gift-print__label {
+    font-family: var(--sans);
+    font-size: 8.5pt;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--grey);
+  }
+  .gift-print__kicker {
+    margin-top: 13mm !important;
+  }
+  .gift-print__name {
+    font-family: var(--serif);
+    font-size: 46pt;
+    line-height: 1.05;
+    color: var(--ink);
+    margin-top: 3mm !important;
+  }
+  .gift-print__lede {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14pt;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    max-width: 120mm;
+    margin: 7mm auto 0 !important;
+  }
+  .gift-print__message {
+    font-family: var(--serif);
+    font-size: 13pt;
+    line-height: 1.5;
+    white-space: pre-line;
+    max-width: 115mm;
+    margin: 8mm auto 0 !important;
+    padding-top: 6mm;
+    border-top: 0.75pt solid var(--rule);
+  }
+  .gift-print__code {
+    margin: 10mm auto 0;
+    width: 120mm;
+    max-width: 100%;
+    border-top: 1.5pt solid var(--tyrian);
+    border-bottom: 1.5pt solid var(--tyrian);
+    padding: 6mm 0 7mm;
+  }
+  .gift-print__value {
+    font-family: var(--sans);
+    font-size: 30pt;
+    letter-spacing: 0.14em;
+    font-variant-numeric: tabular-nums;
+    color: var(--tyrian);
+    margin-top: 3mm !important;
+  }
+  .gift-print__label--how {
+    margin-top: 9mm !important;
+  }
+  .gift-print__steps {
+    list-style: none;
+    counter-reset: step;
+    margin: 4mm auto 0;
+    padding: 0;
+    font-family: var(--sans);
+    font-size: 11pt;
+    line-height: 1.9;
+    color: var(--ink);
+  }
+  .gift-print__steps li {
+    counter-increment: step;
+  }
+  .gift-print__steps li::before {
+    content: counter(step) '.  ';
+    font-family: var(--serif);
+    color: var(--tyrian);
+  }
+  .gift-print__steps strong {
+    font-weight: 500;
+  }
+  .gift-print__verse {
+    margin-top: auto;
+    padding-top: 8mm;
+  }
+  .gift-print__verse-text {
+    font-family: var(--serif);
+    font-size: 12pt;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+  .gift-print__verse-ref {
+    font-family: var(--serif);
+    font-size: 9.5pt;
+    color: var(--grey);
+    margin-top: 2mm !important;
   }
   .journal-doc__bar,
   .hl__mark {

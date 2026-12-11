@@ -5,6 +5,10 @@ import { useAuth } from '../../auth/AuthProvider';
 import { fetchGiftCard, type GiftCard } from '../../lib/gifts';
 import { redeemLink } from '../../../supabase/functions/_shared/gifts.ts';
 import { appUrl } from '../../lib/supabase';
+import versesFile from '../../data/verses.json';
+
+/** Hebrews 4:16 from the World English Bible file, word for word (the printed gift page's closing verse). */
+const COME_BOLDLY = (versesFile.verses as Record<string, string>)['HEB 4:16'];
 
 const POLL_MS = 2000;
 const POLL_TRIES = 15;
@@ -72,6 +76,7 @@ export function GiftThanks() {
   }
 
   const link = redeemLink(appUrl(), card.code);
+  const site = link.replace(/^https?:\/\//, '').replace(/\?.*$/, '');
   const shareText = `${card.recipientName ? `${card.recipientName}, a` : 'A'} year of Scepter, for you. Your gift code: ${card.code}. Open ${link} and sign in to begin.`;
 
   async function share() {
@@ -101,7 +106,7 @@ export function GiftThanks() {
         <p className="muted">We’ve also emailed you the code, so you can give it whenever you like.</p>
       </div>
 
-      <article className="gift-card" aria-label="Gift card">
+      <article className="gift-card no-print" aria-label="Gift card">
         <Wordmark />
         <p className="gift-card__title">{card.recipientName ? `For ${card.recipientName}` : 'For you'}</p>
         <p className="gift-card__lede">A year of Scepter: a prayer each morning, a private journal, and calm at night.</p>
@@ -118,6 +123,8 @@ export function GiftThanks() {
         </p>
       </article>
 
+      <GiftPrintPage card={card} site={site} />
+
       <div className="no-print stack">
         <Button block onClick={() => window.print()}>
           Print the card
@@ -132,5 +139,45 @@ export function GiftThanks() {
         ) : null}
       </div>
     </div>
+  );
+}
+
+/**
+ * The printed gift (Barbara, 2026-12-11): a whole page, made only for paper and "Save as PDF". Hidden on screen;
+ * when printing, it is the only thing on the page. Plain block layout so every browser (iPad Safari too) prints it.
+ */
+function GiftPrintPage({ card, site }: { card: GiftCard; site: string }) {
+  return (
+    <section className="gift-print" aria-hidden="true">
+      <div className="gift-print__frame">
+        <p className="gift-print__mark">
+          Scepter<span className="gift-print__dot">.</span>
+        </p>
+        <p className="gift-print__kicker">A gift for</p>
+        <p className="gift-print__name">{card.recipientName?.trim() || 'you'}</p>
+        <p className="gift-print__lede">
+          A year of Scepter: a prayer written for you each morning, a private journal, and calm at night.
+        </p>
+        {card.message ? <p className="gift-print__message">{card.message}</p> : null}
+        <div className="gift-print__code">
+          <p className="gift-print__label">Your gift code</p>
+          <p className="gift-print__value">{card.code}</p>
+        </div>
+        <p className="gift-print__label gift-print__label--how">To begin</p>
+        <ol className="gift-print__steps">
+          <li>
+            On your phone, open <strong>{site}</strong>
+          </li>
+          <li>Sign in with your email</li>
+          <li>Enter the code above. No card needed.</li>
+        </ol>
+        {COME_BOLDLY ? (
+          <div className="gift-print__verse">
+            <p className="gift-print__verse-text">{COME_BOLDLY}</p>
+            <p className="gift-print__verse-ref">Hebrews 4:16 · World English Bible</p>
+          </div>
+        ) : null}
+      </div>
+    </section>
   );
 }
