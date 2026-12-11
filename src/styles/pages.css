@@ -684,11 +684,16 @@
 /* When printing or saving as PDF: only the document, on white paper, with real page margins. */
 @media print {
   @page {
-    margin: 18mm 16mm;
+    margin: 14mm 14mm;
   }
   html,
   body {
     background: var(--print-bg) !important;
+  }
+  /* A screen-tall shell would push a blank second page. */
+  body,
+  .shell {
+    min-height: 0 !important;
   }
   .running,
   .colophon,
@@ -718,29 +723,37 @@
   }
   .gift-print {
     display: block;
+    max-width: 175mm;
+    margin: 0 auto;
+    container-type: inline-size;
     color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
     break-inside: avoid;
     page-break-inside: avoid;
   }
+  /* Sized from the page width (cqw, mm/pt fallback), so it keeps its shape and fits one Letter or A4 page
+     whatever margins or zoom the browser prints with (iPad Safari printed it larger). */
   .gift-print__frame {
     box-sizing: border-box;
-    height: 238mm;
     border: 0.75pt solid var(--gilt);
     outline: 0.75pt solid var(--gilt);
     outline-offset: -5pt;
-    padding: 22mm 20mm 16mm;
+    padding: 15mm 16mm 13mm;
+    padding: 8.57cqw 9.14cqw 7.43cqw;
     text-align: center;
-    display: flex;
-    flex-direction: column;
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   .gift-print p {
     margin: 0;
   }
   .gift-print__mark {
     font-family: var(--serif);
-    font-size: 26pt;
+    font-size: 22pt;
+    font-size: 4.43cqw;
     letter-spacing: -0.01em;
     color: var(--ink);
   }
@@ -750,67 +763,86 @@
   .gift-print__kicker,
   .gift-print__label {
     font-family: var(--sans);
-    font-size: 8.5pt;
+    font-size: 8pt;
+    font-size: 1.61cqw;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--grey);
   }
   .gift-print__kicker {
-    margin-top: 13mm !important;
+    margin-top: 9mm !important;
+    margin-top: 5.14cqw !important;
   }
   .gift-print__name {
     font-family: var(--serif);
-    font-size: 46pt;
+    font-size: 38pt;
+    font-size: 7.66cqw;
     line-height: 1.05;
     color: var(--ink);
-    margin-top: 3mm !important;
+    margin-top: 2mm !important;
+    margin-top: 1.14cqw !important;
   }
   .gift-print__lede {
     font-family: var(--serif);
     font-style: italic;
-    font-size: 14pt;
-    line-height: 1.45;
+    font-size: 12.5pt;
+    font-size: 2.52cqw;
+    line-height: 1.4;
     color: var(--ink-soft);
     max-width: 120mm;
-    margin: 7mm auto 0 !important;
+    max-width: 68.57cqw;
+    margin: 5mm auto 0 !important;
+    margin: 2.86cqw auto 0 !important;
   }
   .gift-print__message {
     font-family: var(--serif);
-    font-size: 13pt;
-    line-height: 1.5;
+    font-size: 12pt;
+    font-size: 2.42cqw;
+    line-height: 1.45;
     white-space: pre-line;
     max-width: 115mm;
-    margin: 8mm auto 0 !important;
-    padding-top: 6mm;
+    max-width: 65.71cqw;
+    margin: 6mm auto 0 !important;
+    margin: 3.43cqw auto 0 !important;
+    padding-top: 4mm;
+    padding-top: 2.29cqw;
     border-top: 0.75pt solid var(--rule);
   }
   .gift-print__code {
-    margin: 10mm auto 0;
-    width: 120mm;
+    margin: 7mm auto 0;
+    margin: 4.0cqw auto 0;
+    width: 110mm;
+    width: 62.86cqw;
     max-width: 100%;
     border-top: 1.5pt solid var(--tyrian);
     border-bottom: 1.5pt solid var(--tyrian);
-    padding: 6mm 0 7mm;
+    padding: 4mm 0 5mm;
+    padding: 2.29cqw 0 2.86cqw;
   }
   .gift-print__value {
     font-family: var(--sans);
-    font-size: 30pt;
+    font-size: 25pt;
+    font-size: 5.04cqw;
     letter-spacing: 0.14em;
     font-variant-numeric: tabular-nums;
     color: var(--tyrian);
-    margin-top: 3mm !important;
+    margin-top: 2mm !important;
+    margin-top: 1.14cqw !important;
   }
   .gift-print__label--how {
-    margin-top: 9mm !important;
+    margin-top: 7mm !important;
+    margin-top: 4.0cqw !important;
   }
   .gift-print__steps {
     list-style: none;
     counter-reset: step;
-    margin: 4mm auto 0;
+    margin: 3mm auto 0;
+    margin: 1.71cqw auto 0;
     padding: 0;
     font-family: var(--sans);
-    font-size: 11pt;
-    line-height: 1.9;
+    font-size: 10.5pt;
+    font-size: 2.12cqw;
+    line-height: 1.7;
     color: var(--ink);
   }
   .gift-print__steps li {
@@ -825,20 +857,25 @@
     font-weight: 500;
   }
   .gift-print__verse {
-    margin-top: auto;
-    padding-top: 8mm;
+    margin: 9mm auto 0;
+    margin: 5.14cqw auto 0;
+    max-width: 125mm;
+    max-width: 71.43cqw;
   }
   .gift-print__verse-text {
     font-family: var(--serif);
-    font-size: 12pt;
-    line-height: 1.45;
+    font-size: 11pt;
+    font-size: 2.22cqw;
+    line-height: 1.4;
     color: var(--ink);
   }
   .gift-print__verse-ref {
     font-family: var(--serif);
-    font-size: 9.5pt;
+    font-size: 9pt;
+    font-size: 1.81cqw;
     color: var(--grey);
     margin-top: 2mm !important;
+    margin-top: 1.14cqw !important;
   }
   .journal-doc__bar,
   .hl__mark {

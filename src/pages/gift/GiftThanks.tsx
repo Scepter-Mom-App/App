@@ -158,7 +158,7 @@ export function GiftThanks() {
 
 /**
  * The printed gift (Barbara, 2026-12-11): a whole page, made only for paper and "Save as PDF". Hidden on screen;
- * when printing, it is the only thing on the page. Plain block layout so every browser (iPad Safari too) prints it.
+ * when printing, it is the only thing on the page. Plain block layout, one page, so every browser (iPad Safari too) prints it.
  */
 function GiftPrintPage({ card, site }: { card: GiftCard; site: string }) {
   return (
