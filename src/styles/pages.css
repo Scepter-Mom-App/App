@@ -746,7 +746,7 @@
     text-align: center;
     /* Fills the page: tall as a Letter page allows beside Safari's own margins; extra room is shared out
        above the gift line, around the code and above the verse. */
-    aspect-ratio: 1 / 1.32;
+    aspect-ratio: 1 / 1.2;
     display: flex;
     flex-direction: column;
     break-inside: avoid;
