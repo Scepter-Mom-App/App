@@ -48,6 +48,7 @@ async function walkToHeart(user: ReturnType<typeof userEvent.setup>, agree = tru
   await user.type(screen.getByLabelText('Your first name'), 'Ruth');
   await user.click(screen.getByRole('button', { name: 'Continue' }));
   await user.click(await screen.findByRole('button', { name: /Hi, Ruth\./ }));
+  await user.click(await screen.findByRole('button', { name: 'Skip' })); // children's names
   await user.click(await screen.findByRole('button', { name: 'Continue' })); // the promise
   if (agree) await user.click(screen.getByRole('checkbox', { name: /^I agree to Scepter keeping/ }));
   await user.click(screen.getByRole('button', { name: 'Continue' })); // her words
@@ -76,6 +77,16 @@ describe('first-time welcome', () => {
     expect(hello).toHaveTextContent('Hi, Ruth.We’re so glad you’re here.');
     await user.click(hello);
 
+    // Her children's first names (optional), saved at once and used only inside her prayers.
+    expect(await screen.findByRole('heading', { name: 'Who are your children?' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled();
+    await user.type(screen.getByLabelText('Child’s first name'), ' Eli ');
+    await user.click(screen.getByRole('button', { name: 'Add another child' }));
+    await user.type(screen.getByLabelText('Child’s first name (2)'), 'Hannah');
+    await user.click(screen.getByRole('button', { name: 'Add another child' })); // left blank: dropped
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(fake.update).toHaveBeenCalledWith({ children_names: ['Eli', 'Hannah'] });
+
     expect(await screen.findByText(NOT_A_PERSON)).toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: 'Terms' })[0]).toHaveAttribute('href', '/terms');
     await user.click(screen.getByRole('button', { name: 'Continue' }));
@@ -98,7 +109,7 @@ describe('first-time welcome', () => {
     await user.click(screen.getByRole('button', { name: 'Pray' }));
 
     expect(fake.update).toHaveBeenCalledWith(
-      expect.objectContaining({ first_name: 'Ruth', heart_categories: ['exhaustion'], onboarded_at: expect.any(String) }),
+      expect.objectContaining({ first_name: 'Ruth', heart_categories: ['exhaustion'], children_names: ['Eli', 'Hannah'], onboarded_at: expect.any(String) }),
     );
     expect(fake.raw.functions.invoke).toHaveBeenCalledWith('daily-prayer', expect.anything());
     const label = await screen.findByText(/Your first prayer ·/);
@@ -158,8 +169,8 @@ describe('first-time welcome', () => {
   });
 
   it('shows progress as four lines', () => {
-    expect(['welcome', 'name', 'hello', 'promise', 'consent', 'journal', 'heart', 'prayer'].map((s) => progressIndex(s as never))).toEqual([
-      0, 1, 2, 2, 2, 2, 3, 3,
+    expect(['welcome', 'name', 'hello', 'children', 'promise', 'consent', 'journal', 'heart', 'prayer'].map((s) => progressIndex(s as never))).toEqual([
+      0, 1, 2, 2, 2, 2, 2, 3, 3,
     ]);
   });
 
@@ -171,6 +182,7 @@ describe('first-time welcome', () => {
     await user.type(screen.getByLabelText('Your first name'), 'Ruth');
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await user.click(await screen.findByRole('button', { name: /Hi, Ruth\./ }));
+  await user.click(await screen.findByRole('button', { name: 'Skip' })); // children's names
     await user.click(await screen.findByRole('button', { name: 'Continue' }));
     await user.click(screen.getByRole('checkbox', { name: /^I agree to Scepter keeping/ }));
     fake.update.mockImplementationOnce(() => ({
@@ -223,6 +235,7 @@ describe('replaying the welcome (?welcome=replay)', () => {
     expect(screen.getByLabelText('Your first name')).toHaveValue('Ruth');
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await user.click(await screen.findByRole('button', { name: /Hi, Ruth\./ }));
+  await user.click(await screen.findByRole('button', { name: 'Skip' })); // children's names
     await user.click(await screen.findByRole('button', { name: 'Continue' }));
     await user.click(screen.getByRole('button', { name: 'Continue' })); // already agreed
     await user.click(await screen.findByRole('button', { name: 'Not now' }));

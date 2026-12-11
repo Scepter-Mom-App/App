@@ -13,7 +13,17 @@ import { localDate } from '../../lib/dates';
 import { errorDetail } from '../../lib/errors';
 import { fetchPrayerFor, offlinePrayer, requestPrayer, type Prayer } from '../../lib/prayer';
 import { REVEAL, afterDelay, lineDelay, prayerLines } from '../../lib/prayerReveal';
-import { completeOnboarding, deviceTimeZone, giveHealthConsent, hasConsent, saveFirstName, setPersonalization } from '../../lib/profile';
+import {
+  MAX_CHILDREN,
+  cleanChildrenNames,
+  completeOnboarding,
+  deviceTimeZone,
+  giveHealthConsent,
+  hasConsent,
+  saveChildrenNames,
+  saveFirstName,
+  setPersonalization,
+} from '../../lib/profile';
 import {
   DEFAULT_MORNING,
   answerOffer,
@@ -43,7 +53,8 @@ const topicNames = (ids: string[]) => ids.map((id) => CATEGORIES.find((c) => c.i
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
- * The first-time welcome (Barbara, 2026-12-08; approved demo): Welcome → name → "Hi, Barbara." → our promise and
+ * The first-time welcome (Barbara, 2026-12-08; approved demo): Welcome → name → "Hi, Barbara." → her children's
+ * first names (optional; Barbara, 2026-12-11) → our promise and
  * the health data consent (required before any typed words, SAFETY AND LEGAL) → journal personalization →
  * what's on your heart → her first prayer → a gentle reminder. Plays once, after sign-in; resumes where she left off.
  */
@@ -62,6 +73,7 @@ export function Welcome({ onDone }: { onDone: () => void }) {
   const setPicked = (next: string[]) => setState((s) => ({ ...s, picked: next }));
 
   const [name, setName] = useState(profile?.first_name ?? '');
+  const [kids, setKids] = useState<string[]>(() => (profile?.children_names?.length ? profile.children_names : ['']));
   const shown = name.trim() || profile?.first_name || '';
   const [agreed, setAgreed] = useState(hasConsent(profile));
   const [note, setNote] = useState('');
@@ -88,7 +100,7 @@ export function Welcome({ onDone }: { onDone: () => void }) {
   // "Hi, Barbara." moves on by itself after about 4 seconds (or on a tap).
   useEffect(() => {
     if (step !== 'hello') return;
-    const t = setTimeout(() => go('promise'), WELCOME.helloMs);
+    const t = setTimeout(() => go('children'), WELCOME.helloMs);
     return () => clearTimeout(t);
   }, [step]);
 
@@ -175,6 +187,18 @@ export function Welcome({ onDone }: { onDone: () => void }) {
       .catch((err) => console.warn(errorDetail(err)));
   }
 
+  /** Her children's first names: saved now (optional), and again with her first prayer. */
+  function saveChildren(e: FormEvent, skip = false) {
+    e.preventDefault();
+    const names = skip ? [] : cleanChildrenNames(kids);
+    go('promise');
+    if (preview || !client) return;
+    if (!names.length && !profile?.children_names?.length) return;
+    saveChildrenNames(client, userId, names)
+      .then(setProfile)
+      .catch((err) => console.warn(errorDetail(err)));
+  }
+
   async function saveConsent() {
     if (!agreed) {
       go('heart'); // Without consent, personalization (which reads her journal) isn't offered.
@@ -236,7 +260,7 @@ export function Welcome({ onDone }: { onDone: () => void }) {
       current = await completeOnboarding(client, userId, {
         first_name: shown,
         heart_categories: categories,
-        children_names: profile?.children_names ?? [],
+        children_names: profile?.children_names?.length ? profile.children_names : cleanChildrenNames(kids),
         reminder_time: (profile?.reminder_time ?? DEFAULT_MORNING).slice(0, 5),
         timezone: deviceTimeZone(),
         personalization_enabled: Boolean(profile?.personalization_enabled),
@@ -362,8 +386,8 @@ export function Welcome({ onDone }: { onDone: () => void }) {
     body = (
       <div
         className="welcome__hello"
-        onClick={() => go('promise')}
-        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && go('promise')}
+        onClick={() => go('children')}
+        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && go('children')}
         role="button"
         tabIndex={0}
         aria-label={`Hi, ${shown}. We’re so glad you’re here. Tap to continue.`}
@@ -375,6 +399,43 @@ export function Welcome({ onDone }: { onDone: () => void }) {
         <div className="welcome__gilt" aria-hidden="true" />
         <p className="welcome__glad">We’re so glad you’re here.</p>
       </div>
+    );
+  } else if (step === 'children') {
+    const filled = cleanChildrenNames(kids).length > 0;
+    body = (
+      <form className="welcome__step welcome__step--center welcome__step--loose" onSubmit={(e) => saveChildren(e)} noValidate>
+        <h2 className="h-serif w-in" tabIndex={-1} ref={focusHere}>
+          Who are your <em>children?</em>
+        </h2>
+        <p className="body w-in w-in--2">We’ll pray for them by name in your morning prayers.</p>
+        <div className="welcome__kids w-in w-in--2">
+          {kids.map((k, i) => (
+            <TextField
+              key={i}
+              label={kids.length > 1 ? `Child’s first name (${i + 1})` : 'Child’s first name'}
+              autoComplete="off"
+              autoCapitalize="words"
+              maxLength={40}
+              value={k}
+              onChange={(e) => setKids((all) => all.map((x, j) => (j === i ? e.target.value : x)))}
+            />
+          ))}
+          {kids.length < MAX_CHILDREN ? (
+            <button type="button" className="btn btn--quiet" onClick={() => setKids((all) => [...all, ''])}>
+              Add another child
+            </button>
+          ) : null}
+        </div>
+        <div className="welcome__actions w-in w-in--3">
+          <Button type="submit" disabled={!filled}>
+            Continue
+          </Button>
+          <Button variant="secondary" onClick={(e) => saveChildren(e, true)}>
+            Skip
+          </Button>
+        </div>
+        <p className="fine w-in w-in--3">First names only. They’re used only inside your prayers and never shown anywhere else.</p>
+      </form>
     );
   } else if (step === 'promise') {
     body = (

@@ -6,7 +6,7 @@
  * Replay without a new account: open the app with ?welcome=replay. That plays the whole welcome as a preview:
  * nothing is saved to her account, no new prayer is written (today's prayer is shown, or a prepared one).
  */
-export type WelcomeStep = 'welcome' | 'name' | 'hello' | 'promise' | 'consent' | 'journal' | 'heart' | 'prayer';
+export type WelcomeStep = 'welcome' | 'name' | 'hello' | 'children' | 'promise' | 'consent' | 'journal' | 'heart' | 'prayer';
 
 export type WelcomeState = {
   user: string;

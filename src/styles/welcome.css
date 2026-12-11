@@ -114,6 +114,16 @@
 .welcome__lede {
   color: var(--ink-soft);
 }
+.welcome__kids {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-12);
+  width: 100%;
+}
+.welcome__kids .field {
+  width: 100%;
+}
 .welcome__actions {
   display: flex;
   flex-wrap: wrap;

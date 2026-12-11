@@ -98,6 +98,18 @@ export function saveFirstName(client: SupabaseClient, userId: string, firstName:
   return updateProfile(client, userId, { first_name: firstName.trim().slice(0, 60) });
 }
 
+/** Most children we keep names for (the database allows 10). */
+export const MAX_CHILDREN = 10;
+
+/** Her children's first names (Barbara, 2026-12-11), used only inside her prayers. Blank ones are dropped. */
+export function cleanChildrenNames(names: string[]): string[] {
+  return names.map((n) => n.trim().replace(/\s+/g, ' ').slice(0, 40)).filter(Boolean).slice(0, MAX_CHILDREN);
+}
+
+export function saveChildrenNames(client: SupabaseClient, userId: string, names: string[]): Promise<Profile> {
+  return updateProfile(client, userId, { children_names: cleanChildrenNames(names) });
+}
+
 /** "I'm 18 or older." */
 export function confirmAge(client: SupabaseClient, userId: string): Promise<Profile> {
   return updateProfile(client, userId, { age_confirmed_at: new Date().toISOString() });
