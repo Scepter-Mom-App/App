@@ -96,7 +96,8 @@ every screen must work one-handed and load fast.
 9. Morning reminders (Web Push + VAPID + scheduled job) and add-to-home-screen guide.
 10. Admin area, privacy and terms pages, account deletion, final polish.
 
-After Milestone 10: pre-launch checklist (Stripe live mode, Supabase Pro the week before launch, DNS for
+After Milestone 10: pre-launch checklist (designed night prayer voices + softer opening/closing sound, required before
+launch: Barbara 2026-12-11, "Have to have a complete app"; Stripe live mode, Supabase Pro the week before launch, DNS for
 `app.scepter.mom`, phone test script, and the safety gate: `ANTHROPIC_API_KEY=... node scripts/eval-safety.ts`
 must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`; lawyer review of legal text).
 

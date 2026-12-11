@@ -384,6 +384,8 @@ That's the whole section.
 ## Change log
 
 - 2026-12-01 — Spec saved from the founder's original brief.
+- 2026-12-11 — Barbara: the designed night prayer voices and a softer opening/closing sound are required before launch
+  ("Have to have a complete app"), no longer after launch. Any voice service with a monthly fee is decided with her first.
 - 2026-12-11 — Barbara: cancellation and rejoin with MailerLite, refined. Groups by id (Members 206410175007950434, Canceled
   members 206410416071377975); API key only as the server secret `MAILERLITE_API_KEY`. Becoming a paying member (or a trial)
   and rejoining: to Members and out of Canceled members if she opted in to email. Canceling: the app's own email right away
