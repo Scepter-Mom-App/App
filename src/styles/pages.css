@@ -744,6 +744,11 @@
     padding: 15mm 16mm 13mm;
     padding: 8.57cqw 9.14cqw 7.43cqw;
     text-align: center;
+    /* Fills the page: tall as a Letter page allows beside Safari's own margins; extra room is shared out
+       above the gift line, around the code and above the verse. */
+    aspect-ratio: 1 / 1.32;
+    display: flex;
+    flex-direction: column;
     break-inside: avoid;
     page-break-inside: avoid;
   }
@@ -753,7 +758,7 @@
   .gift-print__mark {
     font-family: var(--serif);
     font-size: 22pt;
-    font-size: 4.43cqw;
+    font-size: 4.96cqw;
     letter-spacing: -0.01em;
     color: var(--ink);
   }
@@ -764,19 +769,19 @@
   .gift-print__label {
     font-family: var(--sans);
     font-size: 8pt;
-    font-size: 1.61cqw;
+    font-size: 1.8cqw;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--grey);
   }
   .gift-print__kicker {
     margin-top: 9mm !important;
-    margin-top: 5.14cqw !important;
+    margin-top: auto !important;
   }
   .gift-print__name {
     font-family: var(--serif);
     font-size: 38pt;
-    font-size: 7.66cqw;
+    font-size: 8.58cqw;
     line-height: 1.05;
     color: var(--ink);
     margin-top: 2mm !important;
@@ -786,7 +791,7 @@
     font-family: var(--serif);
     font-style: italic;
     font-size: 12.5pt;
-    font-size: 2.52cqw;
+    font-size: 2.82cqw;
     line-height: 1.4;
     color: var(--ink-soft);
     max-width: 120mm;
@@ -797,7 +802,7 @@
   .gift-print__message {
     font-family: var(--serif);
     font-size: 12pt;
-    font-size: 2.42cqw;
+    font-size: 2.71cqw;
     line-height: 1.45;
     white-space: pre-line;
     max-width: 115mm;
@@ -810,7 +815,7 @@
   }
   .gift-print__code {
     margin: 7mm auto 0;
-    margin: 4.0cqw auto 0;
+    margin: auto auto 0;
     width: 110mm;
     width: 62.86cqw;
     max-width: 100%;
@@ -822,7 +827,7 @@
   .gift-print__value {
     font-family: var(--sans);
     font-size: 25pt;
-    font-size: 5.04cqw;
+    font-size: 5.64cqw;
     letter-spacing: 0.14em;
     font-variant-numeric: tabular-nums;
     color: var(--tyrian);
@@ -841,7 +846,7 @@
     padding: 0;
     font-family: var(--sans);
     font-size: 10.5pt;
-    font-size: 2.12cqw;
+    font-size: 2.37cqw;
     line-height: 1.7;
     color: var(--ink);
   }
@@ -858,21 +863,22 @@
   }
   .gift-print__verse {
     margin: 9mm auto 0;
-    margin: 5.14cqw auto 0;
+    margin: auto auto 0;
+    padding-top: 6cqw;
     max-width: 125mm;
     max-width: 71.43cqw;
   }
   .gift-print__verse-text {
     font-family: var(--serif);
     font-size: 11pt;
-    font-size: 2.22cqw;
+    font-size: 2.49cqw;
     line-height: 1.4;
     color: var(--ink);
   }
   .gift-print__verse-ref {
     font-family: var(--serif);
     font-size: 9pt;
-    font-size: 1.81cqw;
+    font-size: 2.03cqw;
     color: var(--grey);
     margin-top: 2mm !important;
     margin-top: 1.14cqw !important;
