@@ -15,28 +15,36 @@ afterEach(() => {
 });
 
 describe('“Send me prayers and updates by email” at sign-in', () => {
-  it('starts unticked, and nothing is remembered unless she ticks it', async () => {
+  it('starts ticked; if she unticks it, nothing is sent and this phone remembers her no', async () => {
     const user = userEvent.setup();
     const fake = fakeSupabase({ signedIn: false });
-    renderAt('/', fake.client);
+    const first = renderAt('/', fake.client);
     const box = await screen.findByRole('checkbox', { name: 'Send me prayers and updates by email' });
-    expect(box).not.toBeChecked();
+    expect(box).toBeChecked();
+    await user.click(box);
     await user.type(screen.getByLabelText('Your email'), 'ruth@example.com');
     await user.click(screen.getByRole('checkbox', { name: 'I’m 18 or older' }));
     await user.click(screen.getByRole('button', { name: 'Email me a sign-in link' }));
     await waitFor(() => expect(fake.raw.auth.signInWithOtp).toHaveBeenCalled());
-    expect(localStorage.getItem(EMAIL_UPDATES_KEY)).toBeNull();
+    expect(localStorage.getItem(EMAIL_UPDATES_KEY)).toBe('no');
+    first.unmount();
+    renderAt('/', fakeSupabase({ signedIn: false }).client);
+    expect(await screen.findByRole('checkbox', { name: 'Send me prayers and updates by email' })).not.toBeChecked();
+    const signedIn = fakeSupabase({ signedIn: true, profile: ONBOARDED });
+    renderAt('/', signedIn.client);
+    await screen.findAllByText('What’s on your heart today?');
+    expect(signedIn.invoke).not.toHaveBeenCalledWith('email', expect.anything());
   });
 
-  it('ticked: remembered on this phone, then recorded once she has signed in', async () => {
+  it('left ticked: remembered on this phone, then recorded once she has signed in', async () => {
     const user = userEvent.setup();
     const out = fakeSupabase({ signedIn: false });
     const first = renderAt('/', out.client);
     await user.type(await screen.findByLabelText('Your email'), 'ruth@example.com');
     await user.click(screen.getByRole('checkbox', { name: 'I’m 18 or older' }));
-    await user.click(screen.getByRole('checkbox', { name: 'Send me prayers and updates by email' }));
+    expect(screen.getByRole('checkbox', { name: 'Send me prayers and updates by email' })).toBeChecked();
     await user.click(screen.getByRole('button', { name: 'Email me a sign-in link' }));
-    await waitFor(() => expect(localStorage.getItem(EMAIL_UPDATES_KEY)).toBeTruthy());
+    await waitFor(() => expect(localStorage.getItem(EMAIL_UPDATES_KEY)).toMatch(/^\d{4}-/));
     first.unmount();
 
     const signedIn = fakeSupabase({ signedIn: true, profile: ONBOARDED, invokeResult: { listed: true } });

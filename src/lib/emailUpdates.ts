@@ -2,17 +2,19 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Level } from './safety';
 
 /**
- * "Send me prayers and updates by email" (Barbara, 2026-12-09): a box at sign-in, unticked until she ticks it.
+ * "Send me prayers and updates by email" (Barbara, 2026-12-09): a box at sign-in, ticked to start with
+ * (Barbara, 2026-12-11); if she unticks it, this phone remembers her no and shows it unticked next time.
  * Her yes is kept on this phone until she has signed in, then recorded by the server (function `email`), which adds
  * her to the MailerLite group "Members". Someone who unsubscribed is never added back.
  */
 export const EMAIL_UPDATES_KEY = 'scepter.emailUpdates';
 const SENT = 'sent';
+const NO = 'no';
 
 export function rememberEmailUpdates(yes: boolean) {
   try {
     if (yes) localStorage.setItem(EMAIL_UPDATES_KEY, new Date().toISOString());
-    else localStorage.removeItem(EMAIL_UPDATES_KEY);
+    else localStorage.setItem(EMAIL_UPDATES_KEY, NO);
   } catch {
     /* private browsing: nothing to remember */
   }
@@ -22,9 +24,18 @@ export function rememberEmailUpdates(yes: boolean) {
 export function readEmailUpdates(): boolean {
   try {
     const v = localStorage.getItem(EMAIL_UPDATES_KEY);
-    return Boolean(v) && v !== SENT;
+    return Boolean(v) && v !== SENT && v !== NO;
   } catch {
     return false;
+  }
+}
+
+/** How the box starts at sign-in: ticked, unless she unticked it on this phone before. */
+export function emailUpdatesBoxStart(): boolean {
+  try {
+    return localStorage.getItem(EMAIL_UPDATES_KEY) !== NO;
+  } catch {
+    return true;
   }
 }
 

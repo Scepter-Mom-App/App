@@ -237,7 +237,7 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   better?" link `/feedback?c=`), a failed email throws → 500 → Stripe retries; live → rejoined; MailerLite step logged, retried on
   her next change). `_shared/mailerlite.ts` (groups by Barbara's fixed ids in `GROUPS` (2026-12-11); a call that fails for a passing reason (no answer, 429, 5xx) is tried 3 times; every step looks her up and
   does nothing unless status `active`: never re-adds anyone who unsubscribed; secret `MAILERLITE_API_KEY`, optional).
-  `_shared/emailRequest.ts` + function `email/` ('updates' signed in: sign-in box "Send me prayers and updates by email", unticked,
+  `_shared/emailRequest.ts` + function `email/` ('updates' signed in: sign-in box "Send me prayers and updates by email", ticked to start (Barbara 2026-12-11; her no is remembered on the phone),
   remembered as `scepter.emailUpdates` until recorded by Gate, then 'sent'; Welcome refreshes her name; 'feedback' no sign-in,
   safety-only check, Level 2 → /support). App: `src/lib/emailUpdates.ts`, `src/pages/Feedback.tsx` (checkbox "It's okay to write
   back to me"), `/admin/feedback`. Tests: `supabase/tests/cancellation.test.ts`, `cancellation.rls.ts`, `src/test/cancellation.test.tsx`.
@@ -330,8 +330,8 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 - 2026-12-11 — Cancellation and rejoin brought to Barbara's new brief: email rewritten (access date, journal stays saved and
   becomes read-only, rejoin link /join, the one question, signed "With you, Barbara, Founder, Scepter"; no price talk),
   MailerLite group ids fixed, retries, and on becoming a member/rejoining she is added to the list first if she ticked the
-  box (migration `20261221000000_cancel_contact_updates.sql`: `cancel_contact` returns `email_updates`). Sign-in box stays
-  unticked (her 2026-12-09 choice). On branch, waiting for her "Publish".
+  box (migration `20261221000000_cancel_contact_updates.sql`: `cancel_contact` returns `email_updates`). Sign-in box now
+  starts ticked (Barbara, 2026-12-11). Published on her "Publish".
 
 - 2026-12-09 — Barbara's decisions: Supabase Free until the week before launch, then Pro; backups 7 days (Privacy
   wording hers); founding 500 = paid only (migration `20261220000000_founding_paid.sql`). On branch, waiting for "Publish".

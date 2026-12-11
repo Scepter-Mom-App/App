@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Button, Checkbox, TextField } from '../components';
 import { AGE_KEY, NotEighteen, UNDER18_KEY } from './AgeCheck';
-import { readEmailUpdates, rememberEmailUpdates } from '../lib/emailUpdates';
+import { emailUpdatesBoxStart, rememberEmailUpdates } from '../lib/emailUpdates';
 import { useAuth } from '../auth/AuthProvider';
 import { authRedirectUrl } from '../lib/supabase';
 
@@ -29,8 +29,8 @@ export function SignIn() {
   const [message, setMessage] = useState<string | null>(() => linkProblem(window.location.search));
   // SAFETY AND LEGAL 3: "Scepter is for adults 18 and older." Required before any account is created.
   const [adult, setAdult] = useState(false);
-  // Barbara, 2026-12-09: unticked until she ticks it, so everyone on the list said yes.
-  const [updates, setUpdates] = useState(readEmailUpdates);
+  // Barbara, 2026-12-11: ticked to start with; a no she gave on this phone is remembered.
+  const [updates, setUpdates] = useState(emailUpdatesBoxStart);
   const [under18, setUnder18] = useState(() => {
     try {
       return sessionStorage.getItem(UNDER18_KEY) === '1';
