@@ -66,7 +66,9 @@ run('cancellation flow', () => {
       await client.query('rollback to savepoint twice');
       await client.query("update public.cancellations set token_hash = 'abc', emailed_at = now(), list_synced_at = now() where id = $1", [id]);
       const contact = await client.query('select public.cancel_contact($1) as c', [A]);
-      expect(contact.rows[0].c).toEqual({ email: 'a@example.com', first_name: 'Ruth', timezone: expect.any(String) });
+      expect(contact.rows[0].c).toEqual({ email: 'a@example.com', first_name: 'Ruth', timezone: expect.any(String), email_updates: false });
+      await client.query('update public.profiles set email_updates_at = now() where id = $1', [A]);
+      expect((await client.query('select public.cancel_contact($1) as c', [A])).rows[0].c.email_updates).toBe(true);
       await client.query("insert into public.cancel_feedback (cancellation_id, answer, contact_ok) values ($1, 'Too pricey.', false)", [id]);
       await client.query(
         "insert into public.cancel_feedback (cancellation_id, answer, contact_ok) values ($1, 'Too pricey for me.', true) on conflict (cancellation_id) do update set answer = excluded.answer, contact_ok = excluded.contact_ok",

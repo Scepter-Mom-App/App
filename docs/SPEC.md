@@ -384,6 +384,15 @@ That's the whole section.
 ## Change log
 
 - 2026-12-01 — Spec saved from the founder's original brief.
+- 2026-12-11 — Barbara: cancellation and rejoin with MailerLite, refined. Groups by id (Members 206410175007950434, Canceled
+  members 206410416071377975); API key only as the server secret `MAILERLITE_API_KEY`. Becoming a paying member (or a trial)
+  and rejoining: to Members and out of Canceled members if she opted in to email. Canceling: the app's own email right away
+  (when access ends; journal stays saved and becomes read-only; rejoin anytime at app.scepter.mom/join; optional "What could
+  we have done better?" answered in the app and readable by Barbara on /admin/feedback; warm, short, no guilt; signed "With
+  you, Barbara, Founder, Scepter"); MailerLite moves her only if her status there is "active", never re-adding anyone who
+  unsubscribed. Stripe signature verified; MailerLite failures are logged, retried and never block the cancellation; the
+  same Stripe event twice does nothing twice. The sign-in email box stays unticked (her 2026-12-09 choice; "checked by
+  default is fine" was offered, not asked for).
 - 2026-12-09 — Barbara's launch decisions. (1) Supabase stays on Free while building and testing; she upgrades to
   Pro ($25/mo) the week before launch. (2) Pro keeps daily backups for 7 days; the Privacy Policy says "Deleted data is
   permanently removed from our backups within 7 days." (3) The founding 500 counts PAID members only, not trials. A mom

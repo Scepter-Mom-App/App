@@ -10,6 +10,7 @@ import {
   sha256Hex,
   type CancelStore,
   type Cancellation,
+  type Contact,
 } from '../functions/_shared/cancellation.ts';
 import { GROUPS, mailerLite, type MailingList } from '../functions/_shared/mailerlite.ts';
 import { handleEmail, type EmailStore } from '../functions/_shared/emailRequest.ts';
@@ -37,7 +38,7 @@ const row = (over: Partial<SubscriptionRow> = {}): SubscriptionRow => ({
 const sub = (over: Partial<Stripe.Subscription> = {}) =>
   ({ id: 'sub_1', status: 'active', cancel_at_period_end: false, cancel_at: null, ended_at: null, ...over }) as Stripe.Subscription;
 
-function memoryCancels(contact = { email: EMAIL as string | null, first_name: 'Ruth' as string | null, timezone: 'America/Chicago' as string | null }) {
+function memoryCancels(contact: Contact = { email: EMAIL, first_name: 'Ruth', timezone: 'America/Chicago' }) {
   const rows: (Cancellation & { token_hash?: string })[] = [];
   const store: CancelStore = {
     open: async (u) => rows.find((r) => r.user_id === u && !r.rejoined_at) ?? null,
@@ -97,12 +98,16 @@ describe('the cancellation email', () => {
   const mail = (over: Partial<Parameters<typeof cancelEmail>[0]> = {}) =>
     cancelEmail({ firstName: 'Ruth', accessUntil: PERIOD_END, timezone: 'America/Chicago', plan: 'yearly', appUrl: APP, token: 'abc123', now: NOW, ...over });
 
-  it('says when her access ends, how to rejoin, and asks the one optional question', () => {
+  it('says when her access ends, that her journal stays, how to rejoin, and asks the one optional question', () => {
     const m = mail();
     expect(m.subject).toBe('Your Scepter membership is canceled');
     expect(m.text).toContain('Hi Ruth,');
-    expect(m.text).toContain('You keep everything until January 4, 2027');
-    expect(m.text).toContain(`${APP}membership`);
+    expect(m.text).toContain('You have full access until January 4, 2027.');
+    expect(m.text).toContain('Your journal stays saved. After that day it becomes read-only');
+    expect(m.text).toContain(`${APP}join`);
+    expect(m.html).toContain(`href="${APP}join"`);
+    expect(m.text.trim().endsWith('With you,\nBarbara\nFounder, Scepter')).toBe(true);
+    expect(m.html).toContain('With you,<br>Barbara<br>Founder, Scepter');
     expect(m.text).toContain('what could we have done better?');
     expect(m.text).toContain(`${APP}feedback?c=abc123`);
     expect(m.html).toContain('What could we have done better?');
@@ -110,14 +115,17 @@ describe('the cancellation email', () => {
     expect(m.text).not.toMatch(/founding/i);
   });
 
-  it('founding members hear that rejoining is at the current price', () => {
-    expect(mail({ plan: 'founding' }).text).toContain('Your founding price of $29.99/year ends with this membership; rejoining is at the current price.');
+  it('is short and warm, with no guilt and no price talk', () => {
+    const t = mail({ plan: 'founding' }).text;
+    expect(t.split(/\s+/).length).toBeLessThan(110);
+    expect(t).not.toMatch(/sorry to see|miss you|lose|\$|founding/i);
   });
 
   it('when it has already ended, says so', () => {
     const m = mail({ accessUntil: NOW.toISOString() });
     expect(m.subject).toBe('Your Scepter membership has ended');
     expect(m.text).not.toContain('until');
+    expect(m.text).toContain('It is now read-only');
   });
 
   it('never uses words we keep out of her messages', () => {
@@ -251,6 +259,30 @@ describe('after a membership change', () => {
     expect(d.sendEmail).not.toHaveBeenCalled();
   });
 
+  it('she ticked the email box: added to the list first (if she is not on it), then to "Members"', async () => {
+    const d = deps(memoryCancels({ email: EMAIL, first_name: 'Ruth', timezone: null, email_updates: true }));
+    await afterMembershipChange(d, { sub: sub({ status: 'trialing' }), row: row(), existing: null, fromCheckout: true });
+    expect(d.list!.subscribe).toHaveBeenCalledWith(EMAIL, 'Ruth');
+    expect(d.list!.toMembers).toHaveBeenCalledWith(EMAIL);
+    // Without the box ticked she is not added; only someone already getting our emails moves.
+    const n = deps();
+    await afterMembershipChange(n, { sub: sub({ status: 'trialing' }), row: row(), existing: null, fromCheckout: true });
+    expect(n.list!.subscribe).not.toHaveBeenCalled();
+  });
+
+  it('a MailerLite failure never stops the cancellation email, and is tried again on her next change', async () => {
+    const m = memoryCancels();
+    const d = deps(m);
+    (d.list!.toCanceled as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error('MailerLite add to group failed (500)'));
+    await afterMembershipChange(d, { sub: sub({ cancel_at_period_end: true }), row: row(), existing: row(), fromCheckout: false });
+    expect(d.sendEmail).toHaveBeenCalledTimes(1);
+    expect(m.rows[0].list_synced_at).toBeNull();
+    await afterMembershipChange(d, { sub: sub({ status: 'canceled' }), row: row({ status: 'canceled' }), existing: row(), fromCheckout: false });
+    expect(d.list!.toCanceled).toHaveBeenCalledTimes(2);
+    expect(m.rows[0].list_synced_at).not.toBeNull();
+    expect(d.sendEmail).toHaveBeenCalledTimes(1);
+  });
+
   it('without the MailerLite key the email still goes; without an email address nothing is sent', async () => {
     const d = deps(memoryCancels(), undefined);
     await afterMembershipChange(d, { sub: sub({ cancel_at_period_end: true }), row: row(), existing: row(), fromCheckout: false });
@@ -263,26 +295,24 @@ describe('after a membership change', () => {
 
 describe('MailerLite: never re-add anyone who unsubscribed', () => {
   type Call = { method: string; path: string; body?: unknown };
-  function fakeMailerLite(subscriber: { id: string; status: string } | null, groups: { id: string; name: string }[] = [
-    { id: 'g1', name: 'Members' },
-    { id: 'g2', name: 'Canceled members' },
-  ]) {
+  const M = GROUPS.members;
+  const C = GROUPS.canceled;
+  function fakeMailerLite(subscriber: { id: string; status: string } | null, fail: number[] = []) {
     const calls: Call[] = [];
     const fetchFn = vi.fn(async (url: string, init: RequestInit) => {
       const path = url.replace('https://connect.mailerlite.com/api', '');
       const method = init.method ?? 'GET';
       calls.push({ method, path, body: init.body ? JSON.parse(String(init.body)) : undefined });
+      const status = fail.shift();
+      if (status === 0) throw new TypeError('network down');
+      if (status) return new Response('{}', { status });
       const reply = (status: number, body?: unknown) => new Response(body === undefined ? null : JSON.stringify(body), { status });
       if (method === 'GET' && path.startsWith('/subscribers/')) return subscriber ? reply(200, { data: subscriber }) : reply(404, { message: 'not found' });
-      if (method === 'GET' && path.startsWith('/groups')) {
-        const name = decodeURIComponent(path.split('filter%5Bname%5D=')[1] ?? '');
-        return reply(200, { data: groups.filter((g) => g.name.toLowerCase().includes(name.toLowerCase())) });
-      }
-      if (method === 'POST' && path === '/groups') return reply(201, { data: { id: 'g-new', name: (JSON.parse(String(init.body)) as { name: string }).name } });
       if (method === 'DELETE') return reply(204);
       return reply(200, { data: { id: 's1' } });
     });
-    return { list: mailerLite('ml_key', fetchFn as unknown as typeof fetch), calls, fetchFn };
+    const waits: number[] = [];
+    return { list: mailerLite('ml_key', fetchFn as unknown as typeof fetch, async (ms) => void waits.push(ms)), calls, fetchFn, waits };
   }
   const writes = (calls: Call[]) => calls.filter((c) => c.method !== 'GET');
 
@@ -290,8 +320,8 @@ describe('MailerLite: never re-add anyone who unsubscribed', () => {
     const f = fakeMailerLite({ id: 's1', status: 'active' });
     expect(await f.list.toCanceled(EMAIL)).toBe(true);
     expect(writes(f.calls)).toEqual([
-      { method: 'POST', path: '/subscribers/s1/groups/g2', body: undefined },
-      { method: 'DELETE', path: '/subscribers/s1/groups/g1', body: undefined },
+      { method: 'POST', path: `/subscribers/s1/groups/${C}`, body: undefined },
+      { method: 'DELETE', path: `/subscribers/s1/groups/${M}`, body: undefined },
     ]);
     expect(f.fetchFn.mock.calls[0][1].headers).toMatchObject({ Authorization: 'Bearer ml_key' });
   });
@@ -308,8 +338,8 @@ describe('MailerLite: never re-add anyone who unsubscribed', () => {
     const f = fakeMailerLite({ id: 's1', status: 'active' });
     expect(await f.list.toMembers(EMAIL)).toBe(true);
     expect(writes(f.calls)).toEqual([
-      { method: 'POST', path: '/subscribers/s1/groups/g1', body: undefined },
-      { method: 'DELETE', path: '/subscribers/s1/groups/g2', body: undefined },
+      { method: 'POST', path: `/subscribers/s1/groups/${M}`, body: undefined },
+      { method: 'DELETE', path: `/subscribers/s1/groups/${C}`, body: undefined },
     ]);
     const u = fakeMailerLite({ id: 's1', status: 'unsubscribed' });
     expect(await u.list.toMembers(EMAIL)).toBe(false);
@@ -320,27 +350,37 @@ describe('MailerLite: never re-add anyone who unsubscribed', () => {
     const n = fakeMailerLite(null);
     expect(await n.list.subscribe(EMAIL, 'Ruth')).toBe('added');
     expect(writes(n.calls)).toEqual([
-      { method: 'POST', path: '/subscribers', body: { email: EMAIL, fields: { name: 'Ruth' }, groups: ['g1'], status: 'active' } },
+      { method: 'POST', path: '/subscribers', body: { email: EMAIL, fields: { name: 'Ruth' }, groups: [M], status: 'active' } },
     ]);
     const a = fakeMailerLite({ id: 's1', status: 'active' });
     expect(await a.list.subscribe(EMAIL, null)).toBe('updated');
-    expect(writes(a.calls)).toEqual([{ method: 'POST', path: '/subscribers/s1/groups/g1', body: undefined }]);
+    expect(writes(a.calls)).toEqual([{ method: 'POST', path: `/subscribers/s1/groups/${M}`, body: undefined }]);
     const u = fakeMailerLite({ id: 's1', status: 'unsubscribed' });
     expect(await u.list.subscribe(EMAIL, 'Ruth')).toBe('unsubscribed');
     expect(writes(u.calls)).toEqual([]);
   });
 
-  it('makes a group that does not exist yet (once), and keeps her email out of error messages', async () => {
-    const f = fakeMailerLite({ id: 's1', status: 'active' }, []);
-    await f.list.toCanceled(EMAIL);
-    await f.list.toMembers(EMAIL);
-    expect(f.calls.filter((c) => c.method === 'POST' && c.path === '/groups').map((c) => (c.body as { name: string }).name)).toEqual([
-      GROUPS.canceled,
-      GROUPS.members,
-    ]);
-    const broken = mailerLite('k', (async () => new Response('{}', { status: 500 })) as unknown as typeof fetch);
-    await expect(broken.toCanceled(EMAIL)).rejects.toThrow(/MailerLite find subscriber failed \(500\)/);
-    await broken.toCanceled(EMAIL).catch((e: Error) => expect(e.message).not.toContain(EMAIL));
+  it('uses Barbara\'s two group ids', () => {
+    expect(GROUPS).toEqual({ members: '206410175007950434', canceled: '206410416071377975' });
+  });
+
+  it('tries a failed call again (no answer, too many requests, server error), a moment apart', async () => {
+    const f = fakeMailerLite({ id: 's1', status: 'active' }, [0, 429]);
+    expect(await f.list.toCanceled(EMAIL)).toBe(true);
+    expect(f.calls.filter((c) => c.method === 'GET')).toHaveLength(3);
+    expect(f.waits).toEqual([500, 1000]);
+    // A refusal that won't change (401) is not tried again.
+    const r = fakeMailerLite({ id: 's1', status: 'active' }, [401]);
+    await expect(r.list.toCanceled(EMAIL)).rejects.toThrow(/\(401\)/);
+    expect(r.calls).toHaveLength(1);
+  });
+
+  it('gives up after three tries, and keeps her email out of error messages', async () => {
+    const f = fakeMailerLite({ id: 's1', status: 'active' }, [500, 500, 500]);
+    const e = await f.list.toCanceled(EMAIL).catch((x: Error) => x);
+    expect(String(e)).toMatch(/MailerLite find subscriber failed \(500\)/);
+    expect(String(e)).not.toContain(EMAIL);
+    expect(f.calls).toHaveLength(3);
   });
 });
 
