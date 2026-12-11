@@ -166,7 +166,7 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   heart (Today's topics + sentence) → first prayer (orb + ink reveal, "Your first prayer · …") → reminder card
   (~5 s after; replaces Today's ReminderOffer for that day, "Not now" = 7 days). Progress = 4 thin lines. Resumes from
   `scepter.welcome` (per account) if she quits partway. Replay without a new account: `/?welcome=replay` (preview:
-  saves nothing, no new prayer, shows today's prayer or an offline one). Children's names asked again (Barbara, 2026-12-11).
+  saves nothing, no new prayer, shows today's prayer or an offline one). Children's names asked again (Barbara, 2026-12-11); Settings "Your children" shows and changes them (`ChildrenSection` in Settings.tsx).
   Tests: `src/test/welcome.test.tsx`.
 - Consent: `src/data/consent.ts` (words + `CONSENT_VERSION`; change the version when the words change),
   `ConsentDetails`, `/consent` page + `ConsentInvite` (shown instead of the journal editor and the prayer
@@ -329,6 +329,8 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 ## Progress
 
+- 2026-12-11 — Children's first names back in the welcome ("Who are your children?", optional) + Settings "Your children".
+  Approved by Barbara from screenshots; published.
 - 2026-12-11 — Cancellation and rejoin brought to Barbara's new brief: email rewritten (access date, journal stays saved and
   becomes read-only, rejoin link /join, the one question, signed "With you, Barbara, Founder, Scepter"; no price talk),
   MailerLite group ids fixed, retries, and on becoming a member/rejoining she is added to the list first if she ticked the

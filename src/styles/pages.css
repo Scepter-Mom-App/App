@@ -1085,3 +1085,10 @@
     opacity: 0;
   }
 }
+
+/* Settings: two buttons side by side (Your children). */
+.settings__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-12);
+}

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { Button, Choice, TextField } from '../components';
 import { useAuth } from '../auth/AuthProvider';
-import { deleteTypedContent, hasConsent, setPersonalization, withdrawHealthConsent } from '../lib/profile';
+import { MAX_CHILDREN, deleteTypedContent, hasConsent, saveChildrenNames, setPersonalization, withdrawHealthConsent } from '../lib/profile';
 import { errorDetail } from '../lib/errors';
 import { describeMembership, fetchMembership, isMember, openPortal, type Membership } from '../lib/membership';
 import { isAdmin } from '../lib/gifts';
@@ -180,6 +180,7 @@ export function Settings() {
           </>
         ) : null}
       </section>
+      <ChildrenSection />
       <section className="stack section" aria-labelledby="set-words">
         <h2 id="set-words" className="choice-group__title">
           Your words
@@ -393,5 +394,92 @@ export function Settings() {
         </Link>
       </p>
     </div>
+  );
+}
+
+/** Her children's first names (Barbara, 2026-12-11): shown here only to her, used only inside her prayers. */
+function ChildrenSection() {
+  const { client, session, profile, setProfile } = useAuth();
+  const saved = profile?.children_names ?? [];
+  const [editing, setEditing] = useState(false);
+  const [kids, setKids] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+  if (!client || !session || !profile) return null;
+
+  function start() {
+    setKids(saved.length ? [...saved] : ['']);
+    setNote('');
+    setEditing(true);
+  }
+
+  async function save() {
+    if (!client || !session) return;
+    setBusy(true);
+    setNote('');
+    try {
+      setProfile(await saveChildrenNames(client, session.user.id, kids));
+      setEditing(false);
+      setNote('Saved.');
+    } catch (e) {
+      console.warn(errorDetail(e));
+      setNote('We couldn’t save that just now. Please check your connection and try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="stack section" aria-labelledby="set-children">
+      <h2 id="set-children" className="choice-group__title">
+        Your children
+      </h2>
+      {editing ? (
+        <>
+          {kids.map((k, i) => (
+            <TextField
+              key={i}
+              label={kids.length > 1 ? `Child’s first name (${i + 1})` : 'Child’s first name'}
+              autoComplete="off"
+              autoCapitalize="words"
+              maxLength={40}
+              value={k}
+              onChange={(e) => setKids((all) => all.map((x, j) => (j === i ? e.target.value : x)))}
+            />
+          ))}
+          {kids.length < MAX_CHILDREN ? (
+            <div>
+              <button type="button" className="btn btn--quiet" onClick={() => setKids((all) => [...all, ''])}>
+                Add another child
+              </button>
+            </div>
+          ) : null}
+          <div className="settings__actions">
+            <Button onClick={() => void save()} disabled={busy}>
+              Save
+            </Button>
+            <Button variant="secondary" onClick={() => setEditing(false)} disabled={busy}>
+              Cancel
+            </Button>
+          </div>
+          <p className="fine">To remove a name, clear its box and save.</p>
+        </>
+      ) : (
+        <>
+          <p className="body">{saved.length ? saved.join(', ') : 'None added.'}</p>
+          <div>
+            <Button variant="quiet" onClick={start}>
+              {saved.length ? 'Change' : 'Add their names'}
+            </Button>
+          </div>
+        </>
+      )}
+      {note ? (
+        <p className={note === 'Saved.' ? 'fine' : 'notice'} role="status">
+          {note}
+        </p>
+      ) : null}
+      <p className="fine">First names only, used only inside your prayers.</p>
+    </section>
   );
 }

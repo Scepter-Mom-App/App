@@ -246,3 +246,25 @@ describe('replaying the welcome (?welcome=replay)', () => {
     expect(fake.raw.functions.invoke).not.toHaveBeenCalledWith('daily-prayer', expect.anything());
   });
 });
+
+describe('Settings: Your children', () => {
+  it('shows her children’s names and lets her change them', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ signedIn: true, profile: { ...ONBOARDED, children_names: ['Eli'] } });
+    renderAt('/settings', fake.client);
+    expect(await screen.findByRole('heading', { name: 'Your children' })).toBeInTheDocument();
+    expect(screen.getByText('Eli')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Change' }));
+    expect(screen.getByLabelText('Child’s first name')).toHaveValue('Eli');
+    await user.click(screen.getByRole('button', { name: 'Add another child' }));
+    await user.type(screen.getByLabelText('Child’s first name (2)'), 'Hannah');
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(fake.update).toHaveBeenCalledWith({ children_names: ['Eli', 'Hannah'] });
+  });
+
+  it('with none added, offers to add them', async () => {
+    renderAt('/settings', fakeSupabase({ signedIn: true, profile: { ...ONBOARDED, children_names: [] } }).client);
+    expect(await screen.findByText('None added.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add their names' })).toBeInTheDocument();
+  });
+});
