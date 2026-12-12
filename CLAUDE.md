@@ -331,6 +331,9 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 ## Progress
 
+- 2026-12-12 — Gift test passed end to end (Barbara): purchase, full-page printed gift on one sheet (sized from the page
+  width, `aspect-ratio` 1/1.2 for iPad Safari), text message with the square /g/ preview card, code redeemed on a second
+  account. Published.
 - 2026-12-11 — Children's first names back in the welcome ("Who are your children?", optional) + Settings "Your children".
   Approved by Barbara from screenshots; published.
 - 2026-12-11 — Cancellation and rejoin brought to Barbara's new brief: email rewritten (access date, journal stays saved and
