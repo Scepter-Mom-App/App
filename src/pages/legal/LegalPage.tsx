@@ -9,7 +9,7 @@ export const LEGAL_DRAFT = true;
 export const LEGAL_UPDATED = 'December 7, 2026';
 /** The party she agrees with. Barbara, 2026-12-07: "Scepter" for now; the lawyer fills in the legal name. */
 export const COMPANY = 'Scepter';
-export const CONTACT_EMAIL = 'scepter.mom.app@gmail.com';
+export const CONTACT_EMAIL = 'hello@scepter.mom';
 
 export function LegalPage({ title, intro, children }: { title: string; intro: ReactNode; children: ReactNode }) {
   return (

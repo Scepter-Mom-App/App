@@ -1,4 +1,4 @@
-import { Placeholder } from './Placeholder';
+import { Email } from '../legal/LegalPage';
 
 /** "How your prayers are written" (Barbara, 2026-12-13), her words exactly. Public; linked from Settings and the landing page. */
 export function HowPrayersAreWritten() {
@@ -41,7 +41,7 @@ export function HowPrayersAreWritten() {
         If you’re ever in crisis, please reach out to someone right away. Call or text 988, or call 911 in an emergency.
       </p>
       <p>
-        Questions? Write to me anytime at <Placeholder>[your email]</Placeholder>.
+        Questions? Write to me anytime at <Email />.
       </p>
     </article>
   );

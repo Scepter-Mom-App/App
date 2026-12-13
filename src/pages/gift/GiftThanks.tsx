@@ -67,7 +67,7 @@ export function GiftThanks() {
       <div className="stack">
         <h1 className="h2">We couldn’t find this gift.</h1>
         <p className="muted">
-          If you paid, your gift code is in your email. If it hasn’t arrived within an hour, please write to scepter.mom.app@gmail.com and we’ll help.
+          If you paid, your gift code is in your email. If it hasn’t arrived within an hour, please write to hello@scepter.mom and we’ll help.
         </p>
         <Link to="/gift" className="btn btn--secondary btn--block">
           Back to gifts

@@ -502,7 +502,7 @@ That's the whole section.
     section is absent.
 - 2026-12-06 — Milestone 6, Barbara's choices: gift codes are emailed to the buyer through Resend (free
   plan, key `RESEND_API_KEY` in Supabase secrets), from no-reply@scepter.mom with replies to
-  scepter.mom.app@gmail.com. If a mom who already has a membership enters a code, the code is kept unused
+  hello@scepter.mom (was the Gmail address until 2026-12-13). If a mom who already has a membership enters a code, the code is kept unused
   and she's told kindly she can pass it on or use it after her membership ends; billing is unchanged.
   Church codes are made on a small admin page (`/admin`) that only admin accounts can open: church name,
   number of codes (1–500), last day the codes can be used; the page shows each church's codes and how

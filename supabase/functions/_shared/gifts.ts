@@ -18,7 +18,7 @@ export { cleanText };
 export const NAME_MAX = 60;
 export const MESSAGE_MAX = 300;
 export const FROM = 'Scepter <no-reply@scepter.mom>';
-export const REPLY_TO = 'scepter.mom.app@gmail.com';
+export const REPLY_TO = 'hello@scepter.mom';
 
 export type Gift = { code: string; recipientName: string | null; message: string | null };
 

@@ -339,6 +339,9 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 ## Progress
 
+- 2026-12-13 — Contact email is now hello@scepter.mom (Porkbun forward to the Gmail inbox): legal pages, gift thanks page,
+  "How your prayers are written", and reply-to on every Resend email (`REPLY_TO` in `_shared/gifts.ts`; sender stays
+  no-reply@scepter.mom). On branch, waiting for her "Publish" and her Porkbun DNS steps.
 - 2026-12-13 — Wording and flow: prayer header, closing line + one line to her journal, "generated" banned by test. On branch,
   waiting for her "Publish". "A note from me" + "How your prayers are written" built (app + landing page branch), placeholders hers.
 - 2026-12-12 — Gift test passed end to end (Barbara): purchase, full-page printed gift on one sheet (sized from the page

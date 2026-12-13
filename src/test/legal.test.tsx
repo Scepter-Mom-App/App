@@ -24,7 +24,7 @@ describe('Terms, Privacy Policy and How Scepter keeps you safe', () => {
     expect(screen.getByText(/Cancel anytime/)).toBeInTheDocument();
     expect(screen.getByText(/\$9\.99 a month/)).toBeInTheDocument();
     expect(screen.getByText(/Your founding price stays \$29\.99\/year as long as your membership stays active\. If you cancel, rejoining is at the current\s+price\./)).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'scepter.mom.app@gmail.com' })[0]).toHaveAttribute('href', 'mailto:scepter.mom.app@gmail.com');
+    expect(screen.getAllByRole('link', { name: 'hello@scepter.mom' })[0]).toHaveAttribute('href', 'mailto:hello@scepter.mom');
   });
 
   it('the Privacy Policy has its own Consumer Health Data section and says we never sell', async () => {
@@ -70,10 +70,10 @@ describe('Barbara’s pages (2026-12-13)', () => {
     expect(screen.getByText(/One or two sentences only you can write/).closest('.placeholder')).toHaveTextContent(/^Placeholder/);
   });
 
-  it('"How your prayers are written" is public, with the email left as a marked placeholder', async () => {
+  it('"How your prayers are written" is public, with the contact email', async () => {
     renderAt('/how-prayers-are-written');
     expect(await screen.findByRole('heading', { name: 'How your prayers are written' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Scripture is always real Scripture.' })).toBeInTheDocument();
-    expect(screen.getByText('[your email]').closest('.placeholder')).not.toBeNull();
+    expect(screen.getByRole('link', { name: 'hello@scepter.mom' })).toHaveAttribute('href', 'mailto:hello@scepter.mom');
   });
 });
