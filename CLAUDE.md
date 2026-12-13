@@ -331,13 +331,16 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   (EB Garamond italic) + optional one-line field "Add a line of your own (optional)" shown only with membership + consent
   (same rule as RLS); saved as a journal entry (mode free, prompt = the closing line, the prayer's date/verse/topics), then the
   safety check (Level 2 → /support, return to the entry). Never "generated"/"AI-generated" in her text (wording.test.ts).
+- Barbara's pages (2026-12-13), her words exactly, public: `/note` "A note from me" (`src/pages/about/FounderNote.tsx`) and
+  `/how-prayers-are-written` (`HowPrayersAreWritten.tsx`), linked from Settings "About Scepter"; her unwritten lines stay as
+  marked `Placeholder`s until she sends them. Landing page: section IX "From Barbara" above the signup, footer link.
 - Running head: Journal and Settings links once onboarded.
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
 
 - 2026-12-13 — Wording and flow: prayer header, closing line + one line to her journal, "generated" banned by test. On branch,
-  waiting for her "Publish". "How your prayers are written" page: waiting for her text.
+  waiting for her "Publish". "A note from me" + "How your prayers are written" built (app + landing page branch), placeholders hers.
 - 2026-12-12 — Gift test passed end to end (Barbara): purchase, full-page printed gift on one sheet (sized from the page
   width, `aspect-ratio` 1/1.2 for iPad Safari), text message with the square /g/ preview card, code redeemed on a second
   account. Published.

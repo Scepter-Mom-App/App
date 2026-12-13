@@ -87,11 +87,9 @@ export function OwnWords({ prayer }: { prayer: Prayer }) {
             save();
           }}
         >
-          <label className="own-words__label" htmlFor={`own-${prayer.id}`}>
-            {OWN_WORDS_FIELD}
-          </label>
           <input
-            id={`own-${prayer.id}`}
+            aria-label={OWN_WORDS_FIELD}
+            placeholder={OWN_WORDS_FIELD}
             className="field__input"
             type="text"
             maxLength={MAX}

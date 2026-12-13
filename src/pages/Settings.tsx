@@ -366,6 +366,9 @@ export function Settings() {
           About Scepter
         </h2>
         <p>
+          <Link to="/note">A note from Barbara</Link> · <Link to="/how-prayers-are-written">How your prayers are written</Link>
+        </p>
+        <p>
           <Link to="/safety">How Scepter keeps you safe</Link> · <Link to="/privacy">Privacy Policy</Link> · <Link to="/terms">Terms</Link>
         </p>
       </section>

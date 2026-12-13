@@ -14,6 +14,8 @@ import { Feedback } from './pages/Feedback';
 import { Terms } from './pages/legal/Terms';
 import { Privacy } from './pages/legal/Privacy';
 import { Safety } from './pages/legal/Safety';
+import { FounderNote } from './pages/about/FounderNote';
+import { HowPrayersAreWritten } from './pages/about/HowPrayersAreWritten';
 import { Settings } from './pages/Settings';
 import { CrisisSupport } from './pages/CrisisSupport';
 import { SavedPrayers } from './pages/SavedPrayers';
@@ -99,6 +101,8 @@ export function App() {
         <Route path="/terms" element={<Terms />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/safety" element={<Safety />} />
+        <Route path="/note" element={<FounderNote />} />
+        <Route path="/how-prayers-are-written" element={<HowPrayersAreWritten />} />
         <Route path="/design" element={<DesignPreview />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

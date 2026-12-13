@@ -55,7 +55,25 @@ describe('Terms, Privacy Policy and How Scepter keeps you safe', () => {
     expect(within(about).getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');
     expect(within(about).getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute('href', '/privacy');
     expect(within(about).getByRole('link', { name: 'How Scepter keeps you safe' })).toHaveAttribute('href', '/safety');
+    expect(within(about).getByRole('link', { name: 'A note from Barbara' })).toHaveAttribute('href', '/note');
+    expect(within(about).getByRole('link', { name: 'How your prayers are written' })).toHaveAttribute('href', '/how-prayers-are-written');
     const footer = document.querySelectorAll('.colophon__links')[1] as HTMLElement;
     expect(within(footer).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual(['/terms', '/privacy', '/safety']);
+  });
+});
+
+describe('Barbara’s pages (2026-12-13)', () => {
+  it('"A note from Barbara" is public, with her placeholder line clearly marked', async () => {
+    renderAt('/note');
+    expect(await screen.findByRole('heading', { name: 'A note from me' })).toBeInTheDocument();
+    expect(screen.getByText('You are seen. You are not carrying this alone.')).toBeInTheDocument();
+    expect(screen.getByText(/One or two sentences only you can write/).closest('.placeholder')).toHaveTextContent(/^Placeholder/);
+  });
+
+  it('"How your prayers are written" is public, with the email left as a marked placeholder', async () => {
+    renderAt('/how-prayers-are-written');
+    expect(await screen.findByRole('heading', { name: 'How your prayers are written' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Scripture is always real Scripture.' })).toBeInTheDocument();
+    expect(screen.getByText('[your email]').closest('.placeholder')).not.toBeNull();
   });
 });
