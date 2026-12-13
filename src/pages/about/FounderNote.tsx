@@ -8,7 +8,7 @@ export function FounderNote() {
         <p>I’m Barbara, and I’m a single mom.</p>
         <p>
           I know the mornings when there’s no time to pray, and the nights when you can’t stop thinking long enough to sleep. I know what
-          it’s like to carry everything and have no one ask how you’re doing.
+          it’s like to carry everything.
         </p>
         <p>
           I built Scepter for those moments. Each morning, it gives you a verse and a prayer for what you’re actually carrying that day. At
