@@ -15,7 +15,7 @@
 import { hasAccess } from './plans.ts';
 import { withTimeout } from './generate.ts';
 import type { AiKind } from './dailyPrayer.ts';
-import { pickVerse, type Library } from './picker.ts';
+import { pickVerse, usableCategories, type Library } from './picker.ts';
 import {
   CATEGORY_THEMES,
   CATEGORY_WORDS,
@@ -135,6 +135,8 @@ export async function handleWeeklyRecap(req: Request, deps: RecapDeps, cors: Rec
   const win = prayers.some((p) => p.celebration) || cats.includes('win');
   const categoryPhrases = cats.map((c) => CATEGORY_THEMES[c]).filter((t): t is string => Boolean(t) && t !== 'a win');
 
+  // No approved verse yet (Barbara approves them on Admin > Verses): no look-back rather than an unreviewed verse.
+  if (!usableCategories([top], deps.library).length) return json(200, { recap: null, reason: 'quiet' }, cors);
   const verse = pickVerse([top], deps.library, await store.pastRecapVerses(userId), deps.random);
   const seed = `${userId}:${weekStart}`;
   const fallbackWin = pickStable(FALLBACK_WINS, seed);

@@ -1,20 +1,34 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
 import { Button } from '../../components';
 import { withSmallCaps } from '../../components/Scripture';
-import { fetchVerseReview, setCategoryApproved, setVerseRemoved, verseKey, type VerseReview } from '../../lib/admin';
+import { approveVerses, fetchVerseReview, setVerseRemoved, unapproveVerse, verseKey, type VerseReview } from '../../lib/admin';
+import { loadVerseRemovals } from '../../lib/verseRemovals';
 import library from '../../data/verse-library.json';
+import notesFile from '../../data/verse-notes.json';
 import versesFile from '../../data/verses.json';
 import { lookup } from '../../../supabase/functions/_shared/scripture.ts';
 import { AdminFrame } from './AdminFrame';
 
 type Cat = { label: string; group: string; refs: string[] };
-const CATEGORIES = Object.entries(library.categories as Record<string, Cat>);
+const LIBRARY = library.categories as Record<string, Cat>;
+const CATEGORIES = Object.entries(LIBRARY);
 const VERSES = versesFile.verses as Record<string, string>;
+const NOTES: Record<string, string> = notesFile.notes;
+
+/** Other topics a passage is in ("Also in Rest, Gratitude"). Approving it once approves it everywhere. */
+const alsoIn = (category: string, ref: string) =>
+  CATEGORIES.filter(([id, c]) => id !== category && c.refs.includes(ref)).map(([, c]) => c.label);
+
+type Status = 'new' | 'approved' | 'changed';
+const statusOf = (review: VerseReview, ref: string): Status =>
+  !review.approved.has(ref) ? 'new' : review.approved.get(ref) === NOTES[ref] ? 'approved' : 'changed';
+const STATUS_WORDS: Record<Status, string> = { new: 'Not reviewed', approved: 'Approved', changed: 'Line changed, please approve again' };
 
 /**
- * /admin/verses: Barbara reads each category's verses (World English Bible text, exactly as published),
- * removes any she doesn't want used, and approves the category. Changes apply at once, everywhere.
+ * /admin/verses: Barbara reads each verse (World English Bible text, exactly as published) with its
+ * "About this verse" line and approves both together (Barbara, 2026-12-13). Only approved verses are shown to
+ * moms; a topic with none is hidden from "What's on your heart today?". She can still remove a verse from one topic.
  */
 export function AdminVerses() {
   return (
@@ -35,9 +49,6 @@ function Review() {
     if (client) fetchVerseReview(client).then(setReview, () => setError('We couldn’t load the verses. Please reload.'));
   }, [client]);
 
-  const cat = (library.categories as Record<string, Cat>)[category];
-  const removedHere = useMemo(() => (review ? cat.refs.filter((r) => review.removed.has(verseKey(category, r))).length : 0), [review, cat, category]);
-
   async function run(key: string, action: () => Promise<unknown>) {
     if (!client) return;
     setBusy(key);
@@ -45,6 +56,7 @@ function Review() {
     try {
       await action();
       setReview(await fetchVerseReview(client));
+      void loadVerseRemovals(client); // this phone sees the change at once too
     } catch {
       setError('That didn’t save. Please try again.');
     }
@@ -52,23 +64,25 @@ function Review() {
   }
 
   if (!review) return error ? <p className="notice" role="alert">{error}</p> : <p className="muted">One moment…</p>;
-  const approved = review.approved.get(category);
-  const kept = cat.refs.length - removedHere;
+  const cat = LIBRARY[category];
+  const count = (id: string) => LIBRARY[id].refs.filter((r) => statusOf(review, r) === 'approved').length;
+  const waiting = cat.refs.filter((r) => statusOf(review, r) !== 'approved' && !review.removed.has(verseKey(category, r)));
+  const removedHere = cat.refs.filter((r) => review.removed.has(verseKey(category, r))).length;
 
   return (
     <>
       <p className="muted">
-        Remove any verse you don’t want used. It stops being chosen right away, everywhere. When a category reads well, approve it.
+        Read each verse with its “About this verse” line. Approving puts both into use at once. Moms only ever see approved verses, and a
+        topic appears in “What’s on your heart today?” once it has at least one.
       </p>
       <div className="field">
         <label className="field__label" htmlFor="admin-cat">
-          Category
+          Topic
         </label>
         <select id="admin-cat" className="field__input" value={category} onChange={(e) => setCategory(e.target.value)}>
           {CATEGORIES.map(([id, c]) => (
             <option key={id} value={id}>
-              {c.label}
-              {review.approved.has(id) ? ' (approved)' : ''}
+              {c.label} ({count(id)} of {c.refs.length} approved)
             </option>
           ))}
         </select>
@@ -76,17 +90,19 @@ function Review() {
 
       <section className="stack section" aria-label={cat.label}>
         <p>
-          {kept} verses in use{removedHere ? `, ${removedHere} removed` : ''}.{' '}
-          {approved ? `Approved ${new Date(approved).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}.` : 'Not approved yet.'}
+          {count(category)} of {cat.refs.length} approved{removedHere ? `, ${removedHere} removed` : ''}.
+          {waiting.length ? ` ${waiting.length} waiting for you.` : ''}
         </p>
-        <Button
-          variant={approved ? 'quiet' : 'primary'}
-          block={!approved}
-          disabled={busy === 'approve'}
-          onClick={() => run('approve', () => setCategoryApproved(client!, category, !approved))}
-        >
-          {approved ? 'Undo approval' : `Approve “${cat.label}”`}
-        </Button>
+        {waiting.length ? (
+          <Button
+            variant="primary"
+            block
+            disabled={busy === 'all'}
+            onClick={() => run('all', () => approveVerses(client!, waiting.map((ref) => ({ ref, note: NOTES[ref] ?? '' }))))}
+          >
+            {`Approve all ${waiting.length} in “${cat.label}”`}
+          </Button>
+        ) : null}
         {error ? (
           <p className="notice" role="alert">
             {error}
@@ -95,23 +111,52 @@ function Review() {
         <ol className="plain-list admin-verses">
           {cat.refs.map((ref) => {
             const removed = review.removed.has(verseKey(category, ref));
+            const status = statusOf(review, ref);
+            const others = alsoIn(category, ref);
             return (
               <li key={ref} className={removed ? 'admin-verse admin-verse--removed' : 'admin-verse'}>
                 <p className="admin-verse__text">{withSmallCaps(lookup(ref, VERSES))}</p>
+                <p className="fine admin-verse__ref">{ref}</p>
+                <p className="admin-verse__about">
+                  <span className="admin-verse__label">About this verse</span> {NOTES[ref]}
+                </p>
                 <div className="admin-verse__foot">
-                  <span className="fine">
-                    {ref}
-                    {removed ? ' · removed' : ''}
+                  <span className={`fine admin-verse__status admin-verse__status--${status}`}>
+                    {removed ? 'Removed from this topic' : STATUS_WORDS[status]}
+                    {others.length ? ` · Also in ${others.join(', ')}` : ''}
                   </span>
-                  <button
-                    type="button"
-                    className="btn btn--quiet"
-                    disabled={busy === ref}
-                    aria-label={`${removed ? 'Put back' : 'Remove'} ${ref}`}
-                    onClick={() => run(ref, () => setVerseRemoved(client!, category, ref, !removed))}
-                  >
-                    {removed ? 'Put back' : 'Remove'}
-                  </button>
+                  <span className="admin-verse__actions">
+                    {removed ? null : status === 'approved' ? (
+                      <button
+                        type="button"
+                        className="btn btn--quiet"
+                        disabled={busy === `a${ref}`}
+                        aria-label={`Undo approval of ${ref}`}
+                        onClick={() => run(`a${ref}`, () => unapproveVerse(client!, ref))}
+                      >
+                        Undo
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn--primary"
+                        disabled={busy === `a${ref}`}
+                        aria-label={`Approve ${ref}`}
+                        onClick={() => run(`a${ref}`, () => approveVerses(client!, [{ ref, note: NOTES[ref] ?? '' }]))}
+                      >
+                        Approve
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="btn btn--quiet"
+                      disabled={busy === ref}
+                      aria-label={`${removed ? 'Put back' : 'Remove'} ${ref}`}
+                      onClick={() => run(ref, () => setVerseRemoved(client!, category, ref, !removed))}
+                    >
+                      {removed ? 'Put back' : 'Remove'}
+                    </button>
+                  </span>
                 </div>
               </li>
             );

@@ -6,11 +6,16 @@ import { lookup } from '../../supabase/functions/_shared/scripture.ts';
 import { fetchPrayerFor } from './prayer';
 import { keptRefs } from './verseRemovals';
 
-/** A steady verse for days without a prayer yet (skipping any Barbara removed). */
+/**
+ * A steady verse for days without a prayer yet: approved by Barbara and not removed ("Something else", else any
+ * topic). Empty if she hasn't approved any yet: the journal then shows no verse.
+ */
 export function verseForDay(date: string): string {
-  const somethingElse = keptRefs('something-else', library.categories['something-else'].refs);
+  let refs = keptRefs('something-else');
+  if (!refs.length) refs = [...new Set(Object.keys(library.categories).flatMap((c) => keptRefs(c)))];
+  if (!refs.length) return '';
   const n = date.split('-').reduce((a, b) => a * 31 + Number(b), 7);
-  return somethingElse[n % somethingElse.length];
+  return refs[n % refs.length];
 }
 
 export type JournalDay = { verseRef: string; verseText: string; category: string; categories: string[] };
@@ -26,7 +31,7 @@ export function useJournalDay(client: SupabaseClient | null, userId: string | un
     let cancelled = false;
     const fallback = (): JournalDay => {
       const ref = verseForDay(date);
-      return { verseRef: ref, verseText: lookup(ref, versesFile.verses as Record<string, string>), category: heart[0] ?? 'something-else', categories: heart };
+      return { verseRef: ref, verseText: ref ? lookup(ref, versesFile.verses as Record<string, string>) : '', category: heart[0] ?? 'something-else', categories: heart };
     };
     fetchPrayerFor(client, userId, date)
       .then((p) => (p ? { verseRef: p.verse_ref, verseText: p.verse_text, category: p.verse_category, categories: p.categories } : fallback()))

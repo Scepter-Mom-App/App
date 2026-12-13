@@ -72,7 +72,7 @@ export function Journal() {
         <i>Journal</i>
         <span>{longDate(date)}</span>
       </p>
-      {readOnly || !day ? null : <Scripture text={day.verseText} reference={day.verseRef} />}
+      {readOnly || !day?.verseRef ? null : <Scripture text={day.verseText} reference={day.verseRef} />}
       {readOnly ? (
         <div className="stack">
           <p className="notice">Your membership has ended. You can still read and delete your entries. To write again, renew your membership.</p>

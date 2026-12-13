@@ -53,9 +53,23 @@ every screen must work one-handed and load fast.
   separates Psalm titles using the published USFM (exact match only), and writes `src/data/verses.json`
   with the text of every library verse. **Never write verse text from memory. Never alter the text.**
 - "LORD"/"GOD" render in small capitals; speech reads them as "Lord"/"God". Credit: "World English Bible".
-- `src/data/verse-library.json` maps categories to references only; 40–60 per category;
-  `reviewed: false` until Barbara approves each category. Review export: `docs/verse-library-review.md`.
-- No verse repeats for a user until every verse in that category has been used.
+- `src/data/verse-library.json` maps categories to references only (Barbara, 2026-12-13): deep topics 80–120
+  (kids 76, nothing stretched), narrow topics 40–60; a passage may be in several topics; new passages at most 3
+  verses. `src/data/verse-notes.json`: one "About this verse" line per passage (<25 words, accurate, warm).
+  Review export: `docs/verse-library-review.md`.
+- **Only verses Barbara approved are ever shown** (Barbara, 2026-12-13, switched on at once). Migration
+  `20261222000000_verse_approvals.sql` (`verse_approvals` ref + the note as approved; `admin_approve_verses(jsonb)`,
+  `admin_unapprove_verse`). She approves verse + line together on Admin › Verses (one, or "Approve all" per topic).
+  Server: `servedLibrary` (picker.ts: approved, minus removed; a topic with none is left out; `chooseFallback` never
+  pairs a pre-written prayer with another verse; daily-prayer answers `unavailable` if nothing is approved; wisdom
+  lists only approved refs, `fallbackWisdom` drops unapproved). App: `src/lib/verseRemovals.ts` (`keptRefs` may be
+  empty, `topicHasVerses` hides topics on Today/welcome, `aboutLine` only if the approved note equals today's line,
+  cached in `scepter.verseReview`). Journal/night show no verse if none approved. Tests: `supabase/tests/
+  verseApprovals.test.ts`, `src/test/verseReview.test.tsx`, DB test in `admin.rls.ts`.
+- "About this verse" (`src/components/AboutVerse.tsx`): daily prayer only (never night), closed to start, hidden
+  unless the line is approved.
+- No verse repeats for a user until every verse in that category has been used; her history counts per verse,
+  across all topics (Barbara, 2026-12-13).
 
 ## Non-negotiables
 
@@ -337,6 +351,10 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
+
+- 2026-12-13 — Verse library expanded (530 → 965 entries, 602 passages, every one checked in context) with an
+  "About this verse" line each; approved-only rotation switched on; Admin › Verses approves verse + line. On branch,
+  waiting for Barbara's "Publish" (needs the migration), then her approvals.
 
 - 2026-12-13 — Barbara approved all 65 backup prayers (`src/data/fallback-prayers.json`) as written, so "How your prayers are
   written" can say "a prayer I wrote instead". Her choices on that page: keep the verse line (she approves the verses before

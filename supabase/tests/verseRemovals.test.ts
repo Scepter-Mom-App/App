@@ -37,10 +37,10 @@ describe('removed verses', () => {
 
   it('in the app: tonight’s rest verse skips removed ones', () => {
     const rest = library.categories.rest.refs;
-    const tonight = nightPlan(new Date(2026, 11, 7, 21)).verse.ref;
+    const tonight = nightPlan(new Date(2026, 11, 7, 21)).verse!.ref;
     setVerseRemovals([{ category: 'rest', ref: tonight }]);
     expect(keptRefs('rest', rest)).not.toContain(tonight);
-    expect(nightPlan(new Date(2026, 11, 7, 21)).verse.ref).not.toBe(tonight);
+    expect(nightPlan(new Date(2026, 11, 7, 21)).verse!.ref).not.toBe(tonight);
     setVerseRemovals([]);
   });
 });

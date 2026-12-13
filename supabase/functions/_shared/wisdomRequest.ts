@@ -15,7 +15,8 @@ import type { AiKind } from './dailyPrayer.ts';
 import { FALLBACK_WISDOM, WISDOM_DAILY, cleanQuestion, libraryRefs, toAnswer, wisdomProblems, type WisdomAnswer, type WisdomDraft } from './wisdom.ts';
 
 export type WisdomAi = SafetyAi & {
-  wisdom(question: string): Promise<WisdomDraft>;
+  /** `refs`: the approved verses it may choose from (only verses Barbara approved are ever shown). */
+  wisdom(question: string, refs: string[]): Promise<WisdomDraft>;
   reviewWisdom(question: string, verses: { ref: string; text: string }[], d: WisdomDraft): Promise<Review>;
 };
 
@@ -49,6 +50,18 @@ export type WisdomResponse =
 const json = (status: number, body: unknown, headers: Record<string, string>) =>
   new Response(JSON.stringify(body), { status, headers: { ...headers, 'Content-Type': 'application/json' } });
 
+/**
+ * A pre-written answer. Its verses are shown only if Barbara approved them: one whose verses are all approved
+ * if there is one, otherwise any, without the verses that aren't approved yet.
+ */
+export function fallbackWisdom(library: Library, verses: Record<string, string>, random: () => number = Math.random): WisdomAnswer {
+  const allowed = new Set(libraryRefs(library));
+  const full = FALLBACK_WISDOM.filter((f) => f.verse_refs.every((r) => allowed.has(r)));
+  const pool = full.length ? full : FALLBACK_WISDOM;
+  const f = pool[Math.floor(random() * pool.length)];
+  return toAnswer({ ...f, verse_refs: f.verse_refs.filter((r) => allowed.has(r)) }, verses, 'fallback');
+}
+
 /** Write → rule checks → review → one more try. null if no good answer. */
 export async function writeWisdom(
   question: string,
@@ -57,10 +70,12 @@ export async function writeWisdom(
   used: AiKind[],
   attempts = 2,
 ): Promise<WisdomAnswer | null> {
-  const allowed = new Set(libraryRefs(deps.library));
+  const refs = libraryRefs(deps.library);
+  if (refs.length < 2) return null; // not enough approved verses yet: a pre-written answer instead
+  const allowed = new Set(refs);
   for (let n = 0; n < attempts; n++) {
     try {
-      const d = await ai.wisdom(question);
+      const d = await ai.wisdom(question, refs);
       if (wisdomProblems(d, allowed).length) continue;
       const answer = toAnswer(d, deps.verses, 'ai');
       used.push('check');
@@ -114,7 +129,7 @@ export async function handleWisdom(req: Request, deps: WisdomDeps, cors: Record<
   if (aiAllowed && deps.ai) {
     answer = await withTimeout(writeWisdom(question, deps.ai, deps, used), deps.aiBudgetMs ?? 30000, 'wisdom').catch(() => null);
   }
-  if (!answer) answer = toAnswer(FALLBACK_WISDOM[Math.floor(random() * FALLBACK_WISDOM.length)], deps.verses, 'fallback');
+  if (!answer) answer = fallbackWisdom(deps.library, deps.verses, random);
   await deps.store.logAiCalls(userId, used);
   return json(200, { status: 'ok', answer, level } satisfies WisdomResponse, cors);
 }

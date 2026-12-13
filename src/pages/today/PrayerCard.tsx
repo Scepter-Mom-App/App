@@ -10,6 +10,7 @@ import { sharePrayerImage } from '../../lib/shareCard';
 import { forSpeech } from '../../../supabase/functions/_shared/scripture.ts';
 import { SupportLine } from '../../components/SupportLine';
 import { OwnWords } from '../../components/OwnWords';
+import { AboutVerse } from '../../components/AboutVerse';
 import { afterDelay, lineDelay, prayerLines } from '../../lib/prayerReveal';
 
 const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? 'Today';
@@ -70,10 +71,13 @@ export function PrayerCard({ prayer, onChange, compact = false, reveal = false, 
 
   const meta: [string, string] = [longDate(prayer.prayer_date), prayer.categories.map(label).join(' · ') || label(prayer.verse_category)];
 
+  // The daily prayer only (not saved-prayer lists): the quiet "About this verse" tap.
+  const about = compact ? null : <AboutVerse reference={prayer.verse_ref} />;
+
   return (
     <Leaf meta={meta} className={`prayer-card${prayer.celebration ? ' prayer-card--celebrate' : ''}${reveal ? ' prayer-card--reveal' : ''}`}>
       {prayer.celebration ? <p className="prayer-card__celebrate">A day to give thanks</p> : null}
-      {reveal ? null : <Scripture text={prayer.verse_text} reference={prayer.verse_ref} />}
+      {reveal ? null : <Scripture text={prayer.verse_text} reference={prayer.verse_ref} after={about} />}
       {reveal && !(prayer.saved && stored) ? (
         <InkLines text={prayer.prayer} />
       ) : prayer.saved && stored ? (
@@ -87,7 +91,7 @@ export function PrayerCard({ prayer, onChange, compact = false, reveal = false, 
         <p className="prayer prayer-card__text">{prayer.prayer}</p>
       )}
       <div className="prayer-card__after" style={reveal ? { animationDelay: `${afterDelay(prayerLines(prayer.prayer).length)}s` } : undefined}>
-      {reveal ? <Scripture text={prayer.verse_text} reference={prayer.verse_ref} /> : null}
+      {reveal ? <Scripture text={prayer.verse_text} reference={prayer.verse_ref} after={about} /> : null}
       <div className="prayer-card__step">
         <b>Step for today.</b> {prayer.step}
       </div>

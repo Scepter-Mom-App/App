@@ -246,7 +246,7 @@ export function NightPrayer() {
           </div>
         ) : null}
 
-        {stage === 2 ? (
+        {stage === 2 && plan.verse ? (
           <figure className="night__stage night__text">
             <blockquote className={`night__verse${plan.verse.text.length > 170 ? ' night__verse--long' : ''}`}>
               <p>{withSmallCaps(plan.verse.text)}</p>

@@ -5,9 +5,8 @@ import { createClient } from '@supabase/supabase-js';
 import { DEFAULT_MODELS, makeAi } from '../_shared/ai.ts';
 import { safely } from '../_shared/dailyPrayer.ts';
 import { handleWisdom, supabaseWisdomStore } from '../_shared/wisdomRequest.ts';
-import { libraryRefs } from '../_shared/wisdom.ts';
 import verses from '../_shared/data/verses.json' with { type: 'json' };
-import { removedVerses, withoutRemoved } from '../_shared/picker.ts';
+import { servedLibrary } from '../_shared/picker.ts';
 import library from '../_shared/data/verse-library.json' with { type: 'json' };
 
 const env = (k: string) => Deno.env.get(k) ?? '';
@@ -21,7 +20,6 @@ const ai = apiKey
   ? makeAi(
       new Anthropic({ apiKey, timeout: 25_000, maxRetries: 1 }),
       { prayer: env('AI_MODEL_PRAYER') || DEFAULT_MODELS.prayer, check: env('AI_MODEL_CHECK') || DEFAULT_MODELS.check },
-      libraryRefs(library),
     )
   : null; // No key: pre-written answers only.
 
@@ -41,7 +39,7 @@ Deno.serve((req) => {
   return safely(cors, async () =>
     handleWisdom(
       req,
-      { store: supabaseWisdomStore(admin), ai, library: withoutRemoved(library, await removedVerses(admin)), verses: verses.verses, dailyAiLimit: Number(env('AI_DAILY_LIMIT')) || 20 },
+      { store: supabaseWisdomStore(admin), ai, library: await servedLibrary(library, admin), verses: verses.verses, dailyAiLimit: Number(env('AI_DAILY_LIMIT')) || 20 },
       cors,
     ),
   );

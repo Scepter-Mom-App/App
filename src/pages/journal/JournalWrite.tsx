@@ -115,11 +115,11 @@ export function JournalWrite() {
           <i>Free write</i>
           <span>{longDate(date)}</span>
         </p>
-        <Scripture text={day.verseText} reference={day.verseRef} />
+        {day.verseRef ? <Scripture text={day.verseText} reference={day.verseRef} /> : null}
         <EntryEditor
           date={date}
           prompt={freePrompt}
-          verseRef={day.verseRef}
+          verseRef={day.verseRef || null}
           entry={null}
           categories={day.categories}
           onSaved={() => {}}
@@ -167,7 +167,7 @@ export function JournalWrite() {
       const entry = await createEntry(client, session.user.id, {
         entry_date: date,
         prompt: null,
-        verse_ref: today.verseRef,
+        verse_ref: today.verseRef || null,
         body,
         locked,
         mode,
@@ -178,7 +178,7 @@ export function JournalWrite() {
         // THANK: her answer is logged as an answered prayer.
         ...(thank && answers.third.trim() ? { answered_at: new Date().toISOString() } : {}),
       });
-      if (phrase) await saveWord(client, session.user.id, { word: phrase, verse_ref: today.verseRef, entry_id: entry.id }).catch(() => {});
+      if (phrase && today.verseRef) await saveWord(client, session.user.id, { word: phrase, verse_ref: today.verseRef, entry_id: entry.id }).catch(() => {});
       if (!thank && request && answers.third.trim()) {
         await addPrayerRequest(client, session.user.id, { body: answers.third.trim(), entry_id: entry.id }).catch(() => {});
       }
@@ -219,7 +219,7 @@ export function JournalWrite() {
         )}
       </div>
 
-      {step === 1 ? (
+      {step === 1 && day.verseRef ? (
         <>
           <VerseWords text={day.verseText} reference={day.verseRef} selected={word} onSelect={setWord} />
           <p className="fine">{phrase ? `Your word: ${phrase}` : 'Tap the word or phrase that stays with you.'}</p>

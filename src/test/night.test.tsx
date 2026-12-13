@@ -56,8 +56,8 @@ describe('the night prayers', () => {
     const verses = versesFile.verses as Record<string, string>;
     for (const ref of REST) expect(lookup(ref, verses).length).toBeGreaterThan(20);
     const plan = nightPlan(new Date(2026, 11, 6, 22));
-    expect(REST).toContain(plan.verse.ref);
-    expect(plan.verse.text).toBe(lookup(plan.verse.ref, verses));
+    expect(REST).toContain(plan.verse!.ref);
+    expect(plan.verse!.text).toBe(lookup(plan.verse!.ref, verses));
   });
 
   it('reads references and the divine name naturally', () => {
@@ -136,7 +136,7 @@ describe('the night prayer screen', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Begin' }));
     expect(screen.getByText('Three slow breaths.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /tap anywhere to move on/i }));
-    expect(screen.getByText(`${plan.verse.ref} · World English Bible`)).toBeInTheDocument();
+    expect(screen.getByText(`${plan.verse!.ref} · World English Bible`)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /tap anywhere to move on/i }));
     expect(screen.getByText(plan.prayer[0])).toBeInTheDocument();
     expect(screen.getByText(plan.prayer[1])).toBeInTheDocument();

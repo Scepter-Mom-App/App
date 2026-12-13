@@ -67,23 +67,22 @@ export const fetchNotQuite = (client: SupabaseClient) => rpc<SamplePrayer[]>(cli
 export type CancelFeedback = { answered_on: string; plan: string | null; answer: string; email: string | null };
 export const fetchCancelFeedback = (client: SupabaseClient) => rpc<CancelFeedback[]>(client, 'admin_cancel_feedback');
 
+/** Barbara's verse review: verses removed from a topic, and approved passages with the line she approved. */
 export type VerseReview = { removed: Set<string>; approved: Map<string, string> };
 export const verseKey = (category: string, ref: string) => `${category}|${ref}`;
 
 export async function fetchVerseReview(client: SupabaseClient): Promise<VerseReview> {
-  const [r, a] = await Promise.all([
-    client.from('verse_removals').select('category, ref'),
-    client.from('verse_category_approvals').select('category, approved_at'),
-  ]);
+  const [r, a] = await Promise.all([client.from('verse_removals').select('category, ref'), client.from('verse_approvals').select('ref, note')]);
   if (r.error) throw new Error(r.error.message);
   if (a.error) throw new Error(a.error.message);
   return {
     removed: new Set((r.data ?? []).map((x: { category: string; ref: string }) => verseKey(x.category, x.ref))),
-    approved: new Map((a.data ?? []).map((x: { category: string; approved_at: string }) => [x.category, x.approved_at])),
+    approved: new Map((a.data ?? []).map((x: { ref: string; note: string }) => [x.ref, x.note])),
   };
 }
 
 export const setVerseRemoved = (client: SupabaseClient, category: string, ref: string, removed: boolean) =>
   rpc<null>(client, 'admin_set_verse', { p_category: category, p_ref: ref, p_removed: removed });
-export const setCategoryApproved = (client: SupabaseClient, category: string, approved: boolean) =>
-  rpc<null>(client, 'admin_approve_category', { p_category: category, p_approved: approved });
+/** Approves passages together with their "About this verse" line, as she read it. */
+export const approveVerses = (client: SupabaseClient, items: { ref: string; note: string }[]) => rpc<null>(client, 'admin_approve_verses', { p_items: items });
+export const unapproveVerse = (client: SupabaseClient, ref: string) => rpc<null>(client, 'admin_unapprove_verse', { p_ref: ref });

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { renderAt } from './renderApp';
 import { fakeSupabase } from './fakeSupabase';
+import notesFile from '../data/verse-notes.json';
 import library from '../data/verse-library.json';
 
 const ONBOARDED = { first_name: 'Barbara', onboarded_at: '2026-12-01T00:00:00Z', heart_categories: ['rest'] };
@@ -68,15 +69,30 @@ describe('admin area', () => {
     expect(fake.client.rpc).toHaveBeenCalledWith('admin_ai_sample', { p_days: 7, p_limit: 30 });
   });
 
-  it('Verses: shows the WEB text, removes a verse and approves a category', async () => {
+  it('Verses: shows the WEB text with its line; removes a verse; approves one or the whole topic with their lines', async () => {
+    const first = Object.keys(library.categories)[0];
+    const refs = (library.categories as Record<string, { refs: string[] }>)[first].refs;
+    const ref = refs[0];
+    const fake = admin({ admin_set_verse: null, admin_approve_verses: null }, { verseApprovals: [] });
+    renderAt('/admin/verses', fake.client);
+    expect(await screen.findByText(notesFile.notes[ref as keyof typeof notesFile.notes])).toBeInTheDocument();
+    expect(screen.getAllByText(/Not reviewed/).length).toBe(refs.length);
+    fireEvent.click(screen.getByRole('button', { name: `Remove ${ref}` }));
+    await waitFor(() => expect(fake.client.rpc).toHaveBeenCalledWith('admin_set_verse', { p_category: first, p_ref: ref, p_removed: true }));
+    fireEvent.click(screen.getByRole('button', { name: `Approve ${refs[1]}` }));
+    await waitFor(() =>
+      expect(fake.client.rpc).toHaveBeenCalledWith('admin_approve_verses', { p_items: [{ ref: refs[1], note: notesFile.notes[refs[1] as keyof typeof notesFile.notes] }] }),
+    );
+    fireEvent.click(screen.getByRole('button', { name: `Approve all ${refs.length} in “${library.categories[first as keyof typeof library.categories].label}”` }));
+    await waitFor(() => expect(fake.client.rpc).toHaveBeenCalledWith('admin_approve_verses', { p_items: refs.map((r) => ({ ref: r, note: notesFile.notes[r as keyof typeof notesFile.notes] })) }));
+  });
+
+  it('Verses: a line changed since she approved it asks for her OK again', async () => {
     const first = Object.keys(library.categories)[0];
     const ref = (library.categories as Record<string, { refs: string[] }>)[first].refs[0];
-    const fake = admin({ admin_set_verse: null, admin_approve_category: null });
-    renderAt('/admin/verses', fake.client);
-    fireEvent.click(await screen.findByRole('button', { name: `Remove ${ref}` }));
-    await waitFor(() => expect(fake.client.rpc).toHaveBeenCalledWith('admin_set_verse', { p_category: first, p_ref: ref, p_removed: true }));
-    fireEvent.click(screen.getByRole('button', { name: /^Approve “/ }));
-    await waitFor(() => expect(fake.client.rpc).toHaveBeenCalledWith('admin_approve_category', { p_category: first, p_approved: true }));
+    renderAt('/admin/verses', admin({}, { verseApprovals: [{ ref, note: 'An older line.' }] }).client);
+    expect(await screen.findByText(/Line changed, please approve again/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `Approve ${ref}` })).toBeInTheDocument();
   });
 
   it('Verses: a removed verse can be put back', async () => {

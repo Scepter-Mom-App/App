@@ -198,6 +198,47 @@
   letter-spacing: 0.02em;
 }
 
+/* "About this verse" (Barbara, 2026-12-13): a quiet tap beneath the reference, closed to start. */
+.about-verse {
+  margin-top: var(--space-4);
+}
+.about-verse__tap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-xs);
+  letter-spacing: 0.02em;
+  color: var(--grey);
+  cursor: pointer;
+}
+.about-verse__words {
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 0.25em;
+}
+@media (hover: hover) {
+  .about-verse__tap:hover {
+    color: var(--tyrian);
+  }
+}
+.about-verse__mark {
+  font-size: var(--text-sm);
+}
+.about-verse__line {
+  margin: 0 0 var(--space-8);
+  max-width: 30em;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--grey);
+}
+
 /* ---------- Buttons ---------- */
 .btn {
   display: inline-flex;

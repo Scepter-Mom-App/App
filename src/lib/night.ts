@@ -51,7 +51,8 @@ export function pickVoice(voices: SpeechSynthesisVoice[], pref: VoicePref | null
   return [...pool].sort((a, b) => quality(b) + us(b) - (quality(a) + us(a)))[0] ?? null;
 }
 
-export type NightPlan = { verse: { ref: string; text: string }; prayer: readonly [string, string] };
+/** `verse` is null until Barbara has approved a Rest verse: the night prayer then goes from the breaths to the prayer. */
+export type NightPlan = { verse: { ref: string; text: string } | null; prayer: readonly [string, string] };
 
 const verses = versesFile.verses as Record<string, string>;
 const REST_REFS: string[] = (library as { categories: Record<string, { refs: string[] }> }).categories.rest.refs;
@@ -59,8 +60,8 @@ const REST_REFS: string[] = (library as { categories: Record<string, { refs: str
 /** Tonight's rest verse (WEB text from the file) and prayer. */
 export function nightPlan(now: Date = new Date()): NightPlan {
   const rest = keptRefs('rest', REST_REFS);
-  const ref = rest[nightIndex(now, rest.length)];
-  return { verse: { ref, text: lookup(ref, verses) }, prayer: NIGHT_PRAYERS[nightIndex(now, NIGHT_PRAYERS.length)] };
+  const ref = rest.length ? rest[nightIndex(now, rest.length)] : null;
+  return { verse: ref ? { ref, text: lookup(ref, verses) } : null, prayer: NIGHT_PRAYERS[nightIndex(now, NIGHT_PRAYERS.length)] };
 }
 
 /** "Psalm 4:8" → "Psalm 4, verse 8." so the reference is read naturally. */
@@ -88,7 +89,7 @@ export function nightScript(plan: NightPlan, ending: string): NightLine[] {
     { stage: 1, text: 'And let it go.', pause: 4000, breath: 'out' },
     { stage: 1, text: 'One more. Breathe in.', pause: 3000, breath: 'in' },
     { stage: 1, text: 'And let it go.', pause: 3000, breath: 'out' },
-    { stage: 2, text: `${spokenRef(plan.verse.ref)} ${forSpeech(plan.verse.text)}`, pause: 3000 },
+    ...(plan.verse ? [{ stage: 2 as const, text: `${spokenRef(plan.verse.ref)} ${forSpeech(plan.verse.text)}`, pause: 3000 }] : []),
     { stage: 3, text: plan.prayer[0], pause: 1500 },
     { stage: 3, text: plan.prayer[1], pause: 3000 },
     { stage: 4, text: ending, pause: 0 },

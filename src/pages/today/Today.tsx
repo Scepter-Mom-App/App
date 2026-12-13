@@ -6,6 +6,7 @@ import { CATEGORIES, GROUP_TITLES, type CategoryGroup } from '../../data/categor
 import { greetingFor } from '../../lib/greeting';
 import { localDate } from '../../lib/dates';
 import { fetchPrayerFor, requestPrayer, type Prayer } from '../../lib/prayer';
+import { topicHasVerses, useVerseReview } from '../../lib/verseRemovals';
 import { PrayerCard } from './PrayerCard';
 import { OrbRelease, PrayerWait } from './PrayerWait';
 import { REVEAL } from '../../lib/prayerReveal';
@@ -25,6 +26,7 @@ type Phase = 'loading' | 'ask' | 'praying' | 'done' | 'failed';
 /** Signed-in home: today's prayer, or the question that leads to it. */
 export function Today() {
   const { client, session, profile } = useAuth();
+  useVerseReview(); // topics appear as Barbara approves their verses
   const navigate = useNavigate();
   const safeReturn = Boolean((useLocation().state as Partial<ReturnState> | null)?.safeReturn);
   const date = useMemo(() => localDate(), []);
@@ -107,6 +109,10 @@ export function Today() {
     }
     if (result.status === 'paywall') {
       navigate('/membership');
+      return;
+    }
+    if (result.status === 'unavailable') {
+      setPhase('failed'); // no approved verse yet: never an unreviewed one
       return;
     }
     const orb = orbRef.current?.getBoundingClientRect();
@@ -207,25 +213,38 @@ export function Today() {
   }
 
   const groups: CategoryGroup[] = ['carrying', 'celebrating'];
+  // Only topics with verses Barbara approved (Barbara, 2026-12-13).
+  const topics = CATEGORIES.filter((c) => topicHasVerses(c.id));
+  if (!topics.length && !topicHasVerses('something-else')) {
+    return (
+      <div className="today stack">
+        {greeting}
+        <p className="muted">Today’s prayers are still being prepared. Please come back a little later.</p>
+      </div>
+    );
+  }
   const left = membership && !isMember(membership) ? freeLeft(membership) : null;
   return (
     <form
       className="today stack"
       onSubmit={(e) => {
         e.preventDefault();
-        pray();
+        pray(picked.filter(topicHasVerses));
       }}
     >
       {greeting}
       <h2 className="today__ask">What’s on your heart today?</h2>
       <div>
-        {groups.map((g) => (
-          <ChoiceGroup key={g} title={GROUP_TITLES[g]}>
-            {CATEGORIES.filter((c) => c.group === g).map((c) => (
-              <Choice key={c.id} label={c.label} selected={picked.includes(c.id)} onToggle={() => toggle(c.id)} />
-            ))}
-          </ChoiceGroup>
-        ))}
+        {groups.map((g) => {
+          const items = topics.filter((c) => c.group === g);
+          return items.length ? (
+            <ChoiceGroup key={g} title={GROUP_TITLES[g]}>
+              {items.map((c) => (
+                <Choice key={c.id} label={c.label} selected={picked.includes(c.id)} onToggle={() => toggle(c.id)} />
+              ))}
+            </ChoiceGroup>
+          ) : null;
+        })}
       </div>
       {hasConsent(profile) ? (
         <TextField

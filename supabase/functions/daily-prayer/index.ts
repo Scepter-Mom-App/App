@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { DEFAULT_MODELS, makeAi } from '../_shared/ai.ts';
 import { handleDailyPrayer, safely, supabaseStore } from '../_shared/dailyPrayer.ts';
 import verses from '../_shared/data/verses.json' with { type: 'json' };
-import { removedVerses, withoutRemoved } from '../_shared/picker.ts';
+import { servedLibrary } from '../_shared/picker.ts';
 import library from '../_shared/data/verse-library.json' with { type: 'json' };
 import fallbacks from '../_shared/data/fallback-prayers.json' with { type: 'json' };
 
@@ -41,7 +41,7 @@ Deno.serve((req) => {
     {
       store: supabaseStore(admin),
       ai,
-      library: withoutRemoved(library, await removedVerses(admin)),
+      library: await servedLibrary(library, admin),
       verses: verses.verses,
       fallbacks,
       dailyAiLimit: Number(env('AI_DAILY_LIMIT')) || 20,

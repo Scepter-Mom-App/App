@@ -3,6 +3,9 @@ import versesFile from '../data/verses.json';
 import fallbacks from '../data/fallback-prayers.json';
 import { lookup } from '../../supabase/functions/_shared/scripture.ts';
 import { fallbackLevel } from '../../supabase/functions/_shared/safety.ts';
+import { chooseFallback, type Library } from '../../supabase/functions/_shared/picker.ts';
+import library from '../data/verse-library.json';
+import { keptRefs } from './verseRemovals';
 
 export type Prayer = {
   /** null for a prayer shown offline (not stored, so it can't be saved or rated) */
@@ -29,7 +32,7 @@ export type Prayer = {
   offlineReason?: string;
 };
 
-export type PrayerResult = { status: 'ok'; prayer: Prayer } | { status: 'crisis' } | { status: 'paywall' };
+export type PrayerResult = { status: 'ok'; prayer: Prayer } | { status: 'crisis' } | { status: 'paywall' } | { status: 'unavailable' };
 
 const COLUMNS = 'id, prayer_date, categories, verse_category, verse_ref, prayer, step, source, celebration, saved, rating, rating_note, highlights, answered_at, answered_note, safety_level';
 const verses = versesFile.verses as Record<string, string>;
@@ -74,11 +77,23 @@ export async function updatePrayer(
   if (error) throw error;
 }
 
-/** A pre-written prayer, used when the server can't be reached. Not stored. */
-export function offlinePrayer(categories: string[], date: string, celebration: boolean, random = Math.random, reason?: string): Prayer {
-  const cat = categories.length ? categories[Math.floor(random() * categories.length)] : 'something-else';
-  const options = fallbacks.filter((f) => f.category === cat);
-  const f = (options.length ? options : fallbacks.filter((x) => x.category === 'something-else'))[Math.floor(random() * 5)];
+/** The verse library as this phone sees it: approved verses only, none removed (Barbara's review). */
+export function approvedLibrary(): Library {
+  const categories: Library['categories'] = {};
+  for (const [id, c] of Object.entries((library as Library).categories)) {
+    const refs = keptRefs(id, c.refs);
+    if (refs.length) categories[id] = { ...c, refs };
+  }
+  return { categories };
+}
+
+/** A pre-written prayer, used when the server can't be reached. Not stored. Null if none has an approved verse. */
+export function offlinePrayer(categories: string[], date: string, celebration: boolean, random = Math.random, reason?: string): Prayer | null {
+  const lib = approvedLibrary();
+  const cats = categories.filter((c) => lib.categories[c]);
+  const prefer = cats.length ? cats[Math.floor(random() * cats.length)] : 'something-else';
+  const f = chooseFallback(fallbacks, lib, prefer, categories, random);
+  if (!f) return null;
   return withText({
     id: null,
     prayer_date: date,
@@ -141,6 +156,7 @@ export async function requestPrayer(
     if (res && !res.error && res.data) {
       if (res.data.status === 'crisis') return { status: 'crisis' };
       if (res.data.status === 'paywall') return { status: 'paywall' };
+      if (res.data.status === 'unavailable') return { status: 'unavailable' };
       if (res.data.status === 'ok') return { status: 'ok', prayer: res.data.prayer };
     }
     if (res?.error) reason = await describe(res.error);
@@ -161,5 +177,6 @@ export async function requestPrayer(
     }
     if (i < RECHECKS - 1) await sleep(opts.recheckEveryMs ?? RECHECK_EVERY_MS);
   }
-  return { status: 'ok', prayer: offlinePrayer(args.categories, args.date, args.celebration, Math.random, reason) };
+  const offline = offlinePrayer(args.categories, args.date, args.celebration, Math.random, reason);
+  return offline ? { status: 'ok', prayer: offline } : { status: 'unavailable' };
 }

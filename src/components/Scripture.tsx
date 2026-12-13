@@ -7,6 +7,8 @@ type Props = {
   /** e.g. "Hebrews 4:16" */
   reference: string;
   size?: 'md' | 'lg';
+  /** Shown beneath the reference (the daily prayer's "About this verse"). */
+  after?: ReactNode;
 };
 
 /**
@@ -32,13 +34,14 @@ export function withSmallCaps(text: string): ReactNode[] {
 }
 
 /** Scripture, always in EB Garamond with its reference beneath it. */
-export function Scripture({ text, reference, size = 'md' }: Props) {
+export function Scripture({ text, reference, size = 'md', after }: Props) {
   return (
     <figure className={`scripture scripture--${size}`}>
       <blockquote className="scripture__text">
         <p>{withSmallCaps(text)}</p>
       </blockquote>
       <figcaption className="scripture__ref">{reference}</figcaption>
+      {after}
     </figure>
   );
 }

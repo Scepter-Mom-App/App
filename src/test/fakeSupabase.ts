@@ -1,6 +1,7 @@
 import { vi } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Profile } from '../lib/profile';
+import notesFile from '../data/verse-notes.json';
 
 export type JournalRowFake = {
   id: string;
@@ -162,7 +163,8 @@ export function fakeSupabase(
     remindersResult?: unknown;
     /** Verses Barbara removed / categories she approved (Milestone 10). */
     verseRemovals?: { category: string; ref: string }[];
-    verseApprovals?: { category: string; approved_at: string }[];
+    /** Approved verses with their line; default: every verse approved with its current line. */
+    verseApprovals?: { ref: string; note: string }[];
     /** Results for other database functions by name (redeem_code, is_admin, church_batches…), or an Error. */
     rpcResults?: Record<string, unknown>;
   } = {},
@@ -264,8 +266,13 @@ export function fakeSupabase(
                     ? pushTable
                     : table === 'verse_removals'
                     ? { select: async () => ({ data: opts.verseRemovals ?? [], error: null }) }
-                    : table === 'verse_category_approvals'
-                    ? { select: async () => ({ data: opts.verseApprovals ?? [], error: null }) }
+                    : table === 'verse_approvals'
+                    ? {
+                        select: async () => ({
+                          data: opts.verseApprovals ?? Object.entries(notesFile.notes).map(([ref, note]) => ({ ref, note })),
+                          error: null,
+                        }),
+                      }
                     : profilesTable,
     ),
     functions: { invoke },

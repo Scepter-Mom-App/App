@@ -1112,6 +1112,35 @@
   align-items: center;
   gap: var(--space-12);
 }
+.admin-verse__ref {
+  margin: var(--space-4) 0 var(--space-12);
+}
+.admin-verse__about {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--grey);
+  margin: 0 0 var(--space-12);
+}
+.admin-verse__label {
+  font-family: var(--sans);
+  font-style: normal;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-right: var(--space-4);
+}
+.admin-verse__status--approved {
+  color: var(--tyrian);
+}
+.admin-verse__status--changed {
+  color: var(--tyrian);
+  font-weight: 600;
+}
+.admin-verse__actions {
+  display: flex;
+  gap: var(--space-8);
+  flex-shrink: 0;
+}
 .admin-verse--removed .admin-verse__text {
   color: var(--grey);
   text-decoration: line-through;

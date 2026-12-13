@@ -13,6 +13,7 @@ import { NOT_A_PERSON } from '../../data/disclosures';
 import { localDate } from '../../lib/dates';
 import { errorDetail } from '../../lib/errors';
 import { fetchPrayerFor, offlinePrayer, requestPrayer, type Prayer } from '../../lib/prayer';
+import { topicHasVerses, useVerseReview } from '../../lib/verseRemovals';
 import { REVEAL, afterDelay, lineDelay, prayerLines } from '../../lib/prayerReveal';
 import {
   MAX_CHILDREN,
@@ -60,6 +61,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * what's on your heart → her first prayer → a gentle reminder. Plays once, after sign-in; resumes where she left off.
  */
 export function Welcome({ onDone }: { onDone: () => void }) {
+  useVerseReview(); // topics appear as Barbara approves their verses
   const { client, session, profile, setProfile } = useAuth();
   const navigate = useNavigate();
   const safeReturn = Boolean((useLocation().state as Partial<ReturnState> | null)?.safeReturn);
@@ -304,6 +306,10 @@ export function Welcome({ onDone }: { onDone: () => void }) {
       navigate('/membership');
       return;
     }
+    if (result.status === 'unavailable') {
+      setPhase('failed'); // no approved verse yet: never an unreviewed one
+      return;
+    }
     show(result.prayer, true);
   }
 
@@ -522,7 +528,7 @@ export function Welcome({ onDone }: { onDone: () => void }) {
         className="welcome__step"
         onSubmit={(e) => {
           e.preventDefault();
-          pray();
+          pray(picked.filter(topicHasVerses));
         }}
       >
         <StepMarker n={3} label="Today" />
@@ -530,8 +536,11 @@ export function Welcome({ onDone }: { onDone: () => void }) {
           {shown}, what’s on your heart <em>today?</em>
         </h2>
         <div className="w-in w-in--2">
+          {CATEGORIES.some((c) => topicHasVerses(c.id)) ? null : (
+            <p className="muted">Today’s prayers are still being prepared. Please come back a little later.</p>
+          )}
           {groups.map((g) => {
-            const items = CATEGORIES.filter((c) => c.group === g);
+            const items = CATEGORIES.filter((c) => c.group === g && topicHasVerses(c.id)); // approved verses only
             return items.length ? (
               <ChoiceGroup key={g} title={GROUP_TITLES[g]}>
                 {items.map((c) => (

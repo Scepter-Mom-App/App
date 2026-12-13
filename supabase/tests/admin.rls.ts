@@ -51,6 +51,32 @@ run('admin area and account deletion', () => {
     await expect(asUser(client, null, () => client.query('select * from public.verse_removals'))).rejects.toThrow(/permission denied/);
   });
 
+  it('only Barbara approves verses with their line; every mom and the server read the approvals', async () => {
+    const items = JSON.stringify([
+      { ref: 'Psalm 23:1', note: 'David, once a shepherd himself, calls God his shepherd.' },
+      { ref: 'Psalm 4:8', note: 'An evening prayer.' },
+    ]);
+    await expect(asUser(client, A, () => client.query('select public.admin_approve_verses($1)', [items]))).rejects.toThrow(/not allowed/);
+    await expect(asUser(client, A, () => client.query("insert into public.verse_approvals (ref) values ('Psalm 4:8')"))).rejects.toThrow(
+      /permission denied/,
+    );
+    await expect(asUser(client, null, () => client.query('select public.admin_approve_verses($1)', [items]))).rejects.toThrow(/permission denied/);
+    await client.query('begin');
+    await client.query('set local role authenticated');
+    await client.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: ADMIN, role: 'authenticated' })]);
+    await client.query('select public.admin_approve_verses($1)', [items]);
+    await client.query('select public.admin_approve_verses($1)', [JSON.stringify([{ ref: 'Psalm 4:8', note: 'A new line.' }])]);
+    await client.query("select public.admin_unapprove_verse('Psalm 23:1')");
+    await client.query('commit');
+    expect((await asUser(client, A, () => client.query('select ref, note from public.verse_approvals'))).rows).toEqual([
+      { ref: 'Psalm 4:8', note: 'A new line.' },
+    ]);
+    expect((await asServer(client, () => client.query('select ref from public.verse_approvals'))).rows).toEqual([{ ref: 'Psalm 4:8' }]);
+    await expect(asServer(client, () => client.query("delete from public.verse_approvals where ref = 'Psalm 4:8'"))).rejects.toThrow(/permission denied/);
+    await expect(asUser(client, A, () => client.query("update public.verse_approvals set note = 'x'"))).rejects.toThrow(/permission denied/);
+    await expect(asUser(client, null, () => client.query('select * from public.verse_approvals'))).rejects.toThrow(/permission denied/);
+  });
+
   it('the AI sample hides her name and her children’s names, and never says whose it is', async () => {
     await prayer(A, '2026-12-05', 'Lord, help me with Sam and Ruthie today. Thank You for the truth of Your word, Lord. Amen.', 1, null);
     await prayer(A, '2026-12-04', 'Lord, a pre-written prayer for Ruth, steady and kind, every day of this week. Amen.', null, null, 'fallback');

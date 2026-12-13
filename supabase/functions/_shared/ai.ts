@@ -63,11 +63,16 @@ export type Ai = AiDeps & JournalPromptsAi & RecapAiDeps & Pick<WisdomAi, 'wisdo
   themes: (entries: string[]) => Promise<string[]>;
 };
 
-/** Pass the verse library's references to enable Ask for Wisdom (its system prompt lists them). */
-export function makeAi(client: Anthropic, models: Models, wisdomRefs: string[] = []): Ai {
-  const WISDOM_SYSTEM = wisdomSystem(wisdomRefs);
+/** Ask for Wisdom's system prompt lists the approved verses it may choose from (the same for everyone: cached). */
+export function makeAi(client: Anthropic, models: Models): Ai {
+  let lastRefs = '';
+  let WISDOM_SYSTEM = '';
   return {
-    async wisdom(question): Promise<WisdomDraft> {
+    async wisdom(question, refs): Promise<WisdomDraft> {
+      if (refs.join('|') !== lastRefs) {
+        lastRefs = refs.join('|');
+        WISDOM_SYSTEM = wisdomSystem(refs);
+      }
       const res = await client.beta.messages.create({
         model: models.prayer,
         max_tokens: 3000,

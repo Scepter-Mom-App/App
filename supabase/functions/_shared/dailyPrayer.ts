@@ -4,12 +4,12 @@
  *
  * POST { categories: string[], note?: string, date: "YYYY-MM-DD" }  (Authorization: Bearer <her session>)
  * ->   { status: "ok", prayer: {...} }   or   { status: "crisis" } (Level 2: show the support screen)
- *      or { status: "paywall" }. A prayer whose sentence was Level 1 carries safety_level 1 (quiet line).
+ *      or { status: "paywall" } or { status: "unavailable" } (no approved verse yet). A prayer whose sentence was Level 1 carries safety_level 1 (quiet line).
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { checkSafety, type SafetyAi } from './safety.ts';
 import { generatePrayer, withTimeout, type AiDeps } from './generate.ts';
-import { pickVerse, usableCategories, type Library, type Used } from './picker.ts';
+import { chooseFallback, pickVerse, usableCategories, type Library, type Used } from './picker.ts';
 import { lookup, type VerseMap } from './scripture.ts';
 import { mayReceivePrayer } from './plans.ts';
 
@@ -128,6 +128,8 @@ export async function handleDailyPrayer(req: Request, deps: Deps, cors: Record<s
   const aiAllowed = deps.ai !== null && (await deps.store.aiCallsSince(userId, since)) < (deps.dailyAiLimit ?? 20);
 
   const categories = usableCategories(requested, deps.library);
+  // No approved verse yet (Barbara approves them on Admin > Verses): no prayer rather than an unreviewed verse.
+  if (!categories.length) return json(200, { status: 'unavailable' }, cors);
   await deps.store.rememberCategories(userId, requested.filter((c) => deps.library.categories[c]));
 
   // Personalization (only if she turned it on): broad themes from her recent UNLOCKED entries.
@@ -180,12 +182,9 @@ export async function handleDailyPrayer(req: Request, deps: Deps, cors: Record<s
   if (used.length) await deps.store.logAiCalls(userId, used);
 
   if (!row) {
-    // Pre-written prayer for the chosen category; prefer one whose verse she hasn't had lately.
-    // Skip any whose verse Barbara removed from the library.
-    const inCategory = deps.fallbacks.filter((f) => f.category === pick.category);
-    const kept = inCategory.filter((f) => deps.library.categories[f.category]?.refs.includes(f.ref));
-    const options = kept.length ? kept : inCategory;
-    const f = options[Math.floor(random() * options.length)] ?? deps.fallbacks[0];
+    // Pre-written prayer for the chosen topic, with its own approved verse (never an unreviewed one).
+    const f = chooseFallback(deps.fallbacks, deps.library, pick.category, categories, random);
+    if (!f) return json(200, { status: 'unavailable' }, cors);
     row = {
       user_id: userId,
       prayer_date: date,
