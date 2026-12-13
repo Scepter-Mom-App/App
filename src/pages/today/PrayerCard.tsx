@@ -9,6 +9,7 @@ import { updatePrayer, type Prayer } from '../../lib/prayer';
 import { sharePrayerImage } from '../../lib/shareCard';
 import { forSpeech } from '../../../supabase/functions/_shared/scripture.ts';
 import { SupportLine } from '../../components/SupportLine';
+import { OwnWords } from '../../components/OwnWords';
 import { afterDelay, lineDelay, prayerLines } from '../../lib/prayerReveal';
 
 const label = (id: string) => CATEGORIES.find((c) => c.id === id)?.label ?? 'Today';
@@ -92,6 +93,7 @@ export function PrayerCard({ prayer, onChange, compact = false, reveal = false, 
       </div>
       {prayer.source === 'ai' ? <p className="fine ai-note">Written with AI, grounded in Scripture.</p> : null}
       {!compact && prayer.safety_level === 1 && prayer.id ? <SupportLine itemId={`prayer:${prayer.id}`} /> : null}
+      {compact ? null : <OwnWords prayer={prayer} />}
 
       {compact ? null : (
         <>

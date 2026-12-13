@@ -166,6 +166,7 @@ export function Today() {
       <div className="today stack">
         {greeting}
         {release ? <OrbRelease at={release} /> : null}
+        <h2 className="h-serif today__prayer-head">A prayer for today, written for you.</h2>
         <PrayerCard
           prayer={prayer}
           onChange={setPrayer}

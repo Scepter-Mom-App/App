@@ -326,11 +326,18 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   evening 6 = "Let tonight's prayer wash over you."; all 7 before a repeat). Morning opens Today, evening opens `/night`.
   Offer after her first prayer ("Not now" = 7 days, phone "no" = never again + reminders off). Settings "Reminders" with
   "Send me a test reminder" (`reminders` action 'test', signed-in, not marked as sent).
+- After the daily prayer (Barbara, 2026-12-13): Today heads it "A prayer for today, written for you."; `src/components/OwnWords.tsx`
+  (in PrayerCard non-compact + the welcome's first prayer, never night): closing line "Now tell Him the rest, in your own words."
+  (EB Garamond italic) + optional one-line field "Add a line of your own (optional)" shown only with membership + consent
+  (same rule as RLS); saved as a journal entry (mode free, prompt = the closing line, the prayer's date/verse/topics), then the
+  safety check (Level 2 → /support, return to the entry). Never "generated"/"AI-generated" in her text (wording.test.ts).
 - Running head: Journal and Settings links once onboarded.
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
 
+- 2026-12-13 — Wording and flow: prayer header, closing line + one line to her journal, "generated" banned by test. On branch,
+  waiting for her "Publish". "How your prayers are written" page: waiting for her text.
 - 2026-12-12 — Gift test passed end to end (Barbara): purchase, full-page printed gift on one sheet (sized from the page
   width, `aspect-ratio` 1/1.2 for iPad Safari), text message with the square /g/ preview card, code redeemed on a second
   account. Published.

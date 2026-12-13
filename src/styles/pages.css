@@ -1270,3 +1270,35 @@
   flex-wrap: wrap;
   gap: var(--space-12);
 }
+
+/* After every daily prayer (Barbara, 2026-12-13): a quiet closing line, then one optional line for her journal. */
+.today__prayer-head {
+  font-size: var(--text-lg);
+  margin-top: var(--space-24);
+  margin-bottom: 0;
+}
+.own-words {
+  margin-top: var(--space-24);
+}
+.own-words__line {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: var(--text-lg);
+  line-height: 1.45;
+  margin: 0;
+}
+.own-words__form {
+  margin-top: var(--space-12);
+}
+.own-words__label {
+  display: block;
+  font-size: var(--text-sm);
+  color: var(--grey);
+}
+.own-words__save {
+  margin-top: var(--space-8);
+}
+.own-words__saved,
+.own-words__error {
+  margin-top: var(--space-8);
+}

@@ -59,3 +59,21 @@ describe('never "therapy" in user-facing text', () => {
     expect('wise counsel').not.toMatch(NEVER); // a Bible word, not a service
   });
 });
+
+// NEVER "generated" (Barbara, 2026-12-13): prayers are "written for you", never "generated" or "AI-generated".
+// Checked everywhere she reads, with no exceptions (comments are for developers and are not checked).
+export const NO_GENERATED = /\b(ai[- ])?generated\b/i;
+const everything = [...files, ...ALLOWED];
+
+describe('never "generated" in user-facing text', () => {
+  it.each(everything)('%s', (file) => {
+    const text = stripComments(readFileSync(join(ROOT, file), 'utf8'));
+    const m = text.match(NO_GENERATED);
+    expect(m?.[0] ?? null, m ? `"${m[0]}" in ${file}` : '').toBeNull();
+  });
+
+  it('catches the words it should', () => {
+    for (const w of ['generated', 'AI-generated', 'AI generated']) expect(w).toMatch(NO_GENERATED);
+    expect('written for you').not.toMatch(NO_GENERATED);
+  });
+});

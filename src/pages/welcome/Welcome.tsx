@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Button, Checkbox, Choice, ChoiceGroup, Scripture, TextField } from '../../components';
 import { ConsentDetails } from '../../components/ConsentDetails';
 import { CrisisLine } from '../../components/CrisisLine';
+import { OwnWords } from '../../components/OwnWords';
 import { SupportLine } from '../../components/SupportLine';
 import { Wordmark } from '../../components/Wordmark';
 import { useAuth } from '../../auth/AuthProvider';
@@ -574,6 +575,7 @@ export function Welcome({ onDone }: { onDone: () => void }) {
           <Scripture text={prayer.verse_text} reference={prayer.verse_ref} />
           {prayer.source === 'ai' ? <p className="fine ai-note">Written with AI, grounded in Scripture.</p> : null}
           {prayer.safety_level === 1 && prayer.id ? <SupportLine itemId={`prayer:${prayer.id}`} /> : null}
+          {preview ? null : <OwnWords prayer={prayer} />}
         </div>
       </div>
     );

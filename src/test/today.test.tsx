@@ -181,3 +181,57 @@ describe('daily prayer', () => {
     expect(screen.getByText(/From your prayer of/)).toBeInTheDocument();
   });
 });
+
+describe('after the daily prayer (Barbara, 2026-12-13)', () => {
+  const MEMBER = { status: 'active', plan: 'yearly', current_period_end: '2027-12-01T00:00:00Z', cancel_at_period_end: false };
+
+  it('heads it "A prayer for today, written for you." and closes with her own words', async () => {
+    renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED, prayers: [row()] }).client);
+    expect(await screen.findByRole('heading', { name: 'A prayer for today, written for you.' })).toBeInTheDocument();
+    expect(screen.getByText('Now tell Him the rest, in your own words.')).toBeInTheDocument();
+  });
+
+  it('without a membership: the closing line only, no field', async () => {
+    renderAt('/', fakeSupabase({ signedIn: true, profile: ONBOARDED, prayers: [row()] }).client);
+    await screen.findByText('Now tell Him the rest, in your own words.');
+    expect(screen.queryByLabelText('Add a line of your own (optional)')).toBeNull();
+  });
+
+  it('without health consent: no field, even for a member', async () => {
+    renderAt('/', fakeSupabase({ subscription: MEMBER, signedIn: true, profile: { ...ONBOARDED, health_consent_at: null }, prayers: [row()] }).client);
+    await screen.findByText('Now tell Him the rest, in your own words.');
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.queryByLabelText('Add a line of your own (optional)')).toBeNull();
+  });
+
+  it('a member’s line is saved to her journal with today’s prayer, then safety-checked', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ subscription: MEMBER, signedIn: true, profile: ONBOARDED, prayers: [row()] });
+    renderAt('/', fake.client);
+    const field = await screen.findByLabelText('Add a line of your own (optional)');
+    expect(screen.queryByRole('button', { name: 'Save to my journal' })).toBeNull();
+    await user.type(field, 'Thank you for my girls.');
+    await user.click(screen.getByRole('button', { name: 'Save to my journal' }));
+    expect(await screen.findByText(/Saved to your journal\./)).toBeInTheDocument();
+    expect(fake.journal).toHaveLength(1);
+    expect(fake.journal[0]).toMatchObject({
+      body: 'Thank you for my girls.',
+      prompt: 'Now tell Him the rest, in your own words.',
+      entry_date: localDate(),
+      verse_ref: 'Psalm 4:8',
+      categories: ['exhaustion'],
+      locked: false,
+      mode: 'free',
+    });
+    await waitFor(() => expect(fake.invoke).toHaveBeenCalledWith('safety-check', expect.anything()));
+  });
+
+  it('Level 2 in her line shows the support screen', async () => {
+    const user = userEvent.setup();
+    const fake = fakeSupabase({ subscription: MEMBER, signedIn: true, profile: ONBOARDED, prayers: [row()], safetyResult: 2 });
+    renderAt('/', fake.client);
+    await user.type(await screen.findByLabelText('Add a line of your own (optional)'), 'I want to die');
+    await user.click(screen.getByRole('button', { name: 'Save to my journal' }));
+    expect(await screen.findByRole('link', { name: 'Call 911' })).toBeInTheDocument();
+  });
+});
