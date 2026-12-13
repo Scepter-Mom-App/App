@@ -754,3 +754,6 @@ import './admin.rls';
 
 // Cancellation flow: cancellations, answers, email updates.
 import './cancellation.rls';
+
+// Church sponsorship: paid batches, private links, sponsor-a-mom counters, year-ending emails.
+import './church.rls';

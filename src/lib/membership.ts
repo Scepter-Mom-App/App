@@ -99,6 +99,12 @@ export async function fetchFoundingSpotsLeft(client: SupabaseClient): Promise<nu
   return error ? null : Number(data ?? 0);
 }
 
+/** Was one of her years sponsored by a church? Then she continues at the regular price, never founding (Barbara, 2026-12-13). */
+export async function fetchHadChurchYear(client: SupabaseClient, userId: string): Promise<boolean> {
+  const { data, error } = await client.from('code_memberships').select('kind').eq('user_id', userId).maybeSingle();
+  return !error && (data as { kind?: string } | null)?.kind === 'church';
+}
+
 /** "She saw the membership screen": one anonymous count (no user id). Never stops the screen. */
 export async function countPaywallView(client: SupabaseClient): Promise<void> {
   try {

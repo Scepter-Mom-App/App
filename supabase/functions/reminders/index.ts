@@ -3,6 +3,8 @@
 import { createClient } from '@supabase/supabase-js';
 import { safely } from '../_shared/dailyPrayer.ts';
 import { handleReminders, supabaseRemindersStore } from '../_shared/remindersRequest.ts';
+import { supabaseYearEndingStore } from '../_shared/church.ts';
+import { resendSender } from '../_shared/gifts.ts';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
 
@@ -18,6 +20,11 @@ const ALLOWED = (env('ALLOWED_ORIGINS') || 'https://scepter-mom-app.github.io,ht
   .split(',')
   .map((s) => s.trim());
 
+// 14 days before a church-sponsored year ends: one email (only once the email key is set).
+const yearEndings = env('RESEND_API_KEY')
+  ? { ...supabaseYearEndingStore(admin), sendEmail: resendSender(env('RESEND_API_KEY')), appUrl: APP_URL }
+  : undefined;
+
 Deno.serve((req) => {
   const origin = req.headers.get('Origin') ?? '';
   const cors: Record<string, string> = {
@@ -27,5 +34,5 @@ Deno.serve((req) => {
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
-  return safely(cors, () => handleReminders(req, { store: supabaseRemindersStore(admin), appUrl: APP_URL, subject: SUBJECT }, cors));
+  return safely(cors, () => handleReminders(req, { store: supabaseRemindersStore(admin), appUrl: APP_URL, subject: SUBJECT, yearEndings }, cors));
 });

@@ -4,6 +4,7 @@ import Stripe from 'stripe';
 import { createClient } from '@supabase/supabase-js';
 import { handleStripeWebhook, supabaseBillingStore } from '../_shared/billing.ts';
 import { resendSender, supabaseGiftStore } from '../_shared/gifts.ts';
+import { supabaseChurchStore } from '../_shared/church.ts';
 import { supabaseAlertStore } from '../_shared/foundingAlerts.ts';
 import { supabaseCancelStore } from '../_shared/cancellation.ts';
 import { mailerLite } from '../_shared/mailerlite.ts';
@@ -21,6 +22,10 @@ const APP_URL = env('APP_URL') || 'https://app.scepter.mom/';
 // for up to three days, so nothing is lost while the key is being set.
 const gifts = env('RESEND_API_KEY')
   ? { store: supabaseGiftStore(admin), sendEmail: resendSender(env('RESEND_API_KEY')), appUrl: APP_URL }
+  : undefined;
+// Church sponsorships: the same rule (no key → 500 → Stripe retries).
+const churches = env('RESEND_API_KEY')
+  ? { store: supabaseChurchStore(admin), sendEmail: resendSender(env('RESEND_API_KEY')), appUrl: APP_URL }
   : undefined;
 // Founding alerts (450 and 500) to the admins' sign-in emails, through the same sender.
 const alerts = env('RESEND_API_KEY') ? { store: supabaseAlertStore(admin), sendEmail: resendSender(env('RESEND_API_KEY')) } : undefined;
@@ -42,6 +47,7 @@ Deno.serve(async (req) => {
       webhookSecret: env('STRIPE_WEBHOOK_SECRET'),
       cryptoProvider,
       gifts,
+      churches,
       alerts,
       cancels,
     });

@@ -8,6 +8,7 @@
  */
 import { generateVapidKeys, sendPush, type PushTarget, type VapidKeys } from './webpush.ts';
 import { reminderPayload, type ReminderKind } from './reminderMessages.ts';
+import { sendYearEndings, type YearEndingDeps } from './church.ts';
 
 export type DueReminder = PushTarget & { id: string; kind: ReminderKind; localDate: string };
 export type Phone = PushTarget & { id: string };
@@ -31,6 +32,8 @@ export type RemindersDeps = {
   subject: string;
   now?: () => Date;
   send?: typeof sendPush;
+  /** Church-sponsored years ending in 14 days: one email each, on the same 5-minute job (needs RESEND_API_KEY). */
+  yearEndings?: YearEndingDeps;
 };
 
 export async function ensureKeys(store: RemindersStore): Promise<VapidKeys> {
@@ -98,7 +101,12 @@ export async function handleReminders(req: Request, deps: RemindersDeps, cors: R
     return json(400, { error: 'body' }, cors);
   }
   if (body.action === 'key') return json(200, { publicKey: (await ensureKeys(deps.store)).publicKey }, cors);
-  if (body.action === 'send') return json(200, await sendDue(deps), cors);
+  if (body.action === 'send') {
+    const result = await sendDue(deps);
+    // An email problem never stops a reminder.
+    const emailed = deps.yearEndings ? await sendYearEndings(deps.yearEndings).catch(() => 0) : 0;
+    return json(200, { ...result, emailed }, cors);
+  }
   if (body.action === 'test') {
     const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
     const userId = token ? await deps.store.userFromToken(token) : null;

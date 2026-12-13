@@ -32,6 +32,8 @@ import { Recap } from './pages/recap/Recap';
 import { Gift } from './pages/gift/Gift';
 import { GiftThanks } from './pages/gift/GiftThanks';
 import { Redeem } from './pages/gift/Redeem';
+import { ChurchCards } from './pages/church/ChurchCards';
+import { ChurchReport } from './pages/church/ChurchReport';
 import { Join } from './pages/Join';
 import { Admin } from './pages/gift/Admin';
 import { Wisdom } from './pages/wisdom/Wisdom';
@@ -83,6 +85,8 @@ export function App() {
         <Route path="/gift" element={<Gift />} />
         <Route path="/gift/thanks" element={<GiftThanks />} />
         <Route path="/redeem" element={<Redeem />} />
+        <Route path="/church/cards" element={<ChurchCards />} />
+        <Route path="/church/report" element={<ChurchReport />} />
         <Route path="/admin" element={<AdminOverview />} />
         <Route path="/admin/prayers" element={<AdminPrayers />} />
         <Route path="/admin/verses" element={<AdminVerses />} />

@@ -20,6 +20,7 @@ Every key Scepter needs, where to create it, and exactly where it goes.
 | 9 | Push keys for morning reminders (VAPID) | Made automatically | The `reminders` function creates the pair once and keeps it in table `push_keys` (server only; the private half never leaves the database) | Nothing to paste | Already done |
 | 9 | (optional) `PUSH_SUBJECT` | Setting | — | Supabase › Edge Functions › Secrets (default `https://scepter.mom`) | n/a |
 | 5 | (optional) `APP_URL` | Setting | — | Supabase › Edge Functions › Secrets (default `https://app.scepter.mom/`; if you set it earlier to the github.io address, change it or delete it) | n/a |
+| 5b | (optional) `SITE_URL` | Setting | — | Supabase › Edge Functions › Secrets (default `https://scepter.mom/`: where Stripe sends a church back after paying on /churches) | n/a |
 
 Until the MailerLite key is added, the cancellation email still goes out; only the MailerLite groups wait. The groups "Members" and "Canceled members" are made automatically the first time they're needed.
 

@@ -72,6 +72,12 @@ export function isPlanId(x: unknown): x is PlanId {
 /** A gift membership: one free year, paid once (Barbara, 2026-12-08: $39.99). */
 export const GIFT = { amountCents: 3999, name: 'A year of Scepter, as a gift' } as const;
 
+/**
+ * Church sponsorship (Barbara, 2026-12-13): a church buys one-year memberships for moms, at the gift price, 5 to 200
+ * at a time, paid once. Each becomes a code (one free year, no card). Not founding: never counts toward the 500.
+ */
+export const CHURCH = { amountCents: GIFT.amountCents, min: 5, max: 200, name: 'A year of Scepter, sponsored by your church' } as const;
+
 /** "$9.99" / "$39" */
 export function formatPrice(cents: number): string {
   return cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`;

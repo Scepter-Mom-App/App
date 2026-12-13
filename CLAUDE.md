@@ -279,6 +279,17 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   the square `public/g/gift.png` from `scripts/gift-preview-image.mjs`, then → /redeem; SW denylists /g/) (Barbara 2026-12-11), `/redeem` with pending code saved before
   sign-in → Gate sends her back, `/admin`). Paying member redeeming → code kept ('member'). DB tests in
   `supabase/tests/codes.rls.ts`, imported by `rls.test.ts` (database tests must never run in parallel files).
+- Church sponsorship (Barbara, 2026-12-13): page `scepter.mom/churches` (Website repo, `churches/index.html`; footer "For
+  churches") → function `church/` (`_shared/church.ts`: 'price' from `CHURCH` in plans.ts = gift price, 5–200; 'checkout'
+  one payment, receipt to the contact, "not a tax-deductible donation" everywhere). stripe-webhook → `fulfilChurch`: migration
+  `20261223000000_church_sponsorship.sql` (`church_batch_for_session`: a `code_batches` row + church codes, 12 months; link
+  tokens kept as hashes only, returned until `mark_church_emailed`), then one Resend email (codes, print link, report link,
+  announcement). Moms redeem on the existing `/redeem` (Barbara: no new screen). Private links, no sign-in:
+  `/church/cards#t=` (`ChurchCards.tsx`, unused codes, 4 per printed page) and `/church/report#t=` (`ChurchReport.tsx`, counts
+  only). `church_years_ending()` → reminders job emails her 14 days before (email updates on, not paying). Church moms never
+  get founding (`had_church_year`, billing.ts + /membership). Sponsor a mom: line + mailto on landing pricing and /churches;
+  `/admin/codes` counters (`admin_sponsorship`: paid, earned = paid/10, given) + "Sponsored" checkbox. Lawyer items 10–15 in
+  `docs/legal-review.md`. Tests: `supabase/tests/church.test.ts`, `church.rls.ts`, `src/test/church.test.tsx`.
 - Ask for Wisdom (Milestone 7, Barbara 2026-12-06): migration `20261213000000_wisdom.sql` (`wisdom_saved`, only
   when she taps Save; insert needs membership + consent; service_role nothing; ai_calls kind 'wisdom').
   `_shared/wisdom.ts` (rules `wisdomProblems`, 6 `FALLBACK_WISDOM`, `WISDOM_DAILY`=3), `_shared/text.ts` (`cleanText`),
@@ -351,6 +362,9 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
+
+- 2026-12-13 — Church sponsorship checkout + "sponsor a mom" built (app + landing page branches). Waiting for Barbara's
+  "Publish", then the Stripe test-mode church purchase.
 
 - 2026-12-13 — Verse library expanded (530 → 965 entries, 602 passages, every one checked in context) with an
   "About this verse" line each; approved-only rotation switched on; Admin › Verses approves verse + line. On branch,

@@ -25,3 +25,26 @@ Please confirm or fill in:
    `supabase/migrations/20261215000000_admin_and_deletion.sql`).
 8. **Promise wording in onboarding** ("No one at Scepter can read it. Not even us.") and the consent screen.
 9. **Crisis numbers** on `/support` and `/safety`: re-verify before launch.
+
+## Church sponsorship and "sponsor a mom" (added 2026-12-13)
+
+10. **Not a donation.** Scepter is an LLC, not a nonprofit. scepter.mom/churches, Stripe Checkout (product description,
+    receipt description, text by the Pay button) and the church's email all say: "This is a purchase from Scepter, a
+    company. It is not a tax-deductible donation." Confirm the wording, and whether the Terms need a section for
+    organizations buying memberships (who the customer is, refunds for unused codes, what happens to codes after 12
+    months: they stop working; years already started continue).
+11. **Church codes.** Usable for 12 months from purchase; each gives one mom one free year, no card. Add to the Terms
+    alongside gifts.
+12. **Church contact's details** (Privacy). We keep the church name, the contact's name and email with the batch, to
+    send the codes and answer questions. Stripe keeps the payment and sends the receipt. Add to the Privacy Policy.
+13. **What the church can see** (Privacy). Only how many codes are used and how many remain, through a private link.
+    Never which moms redeemed, never any details. The announcement promises moms "no one at church will see what you
+    write or pray". Confirm the Privacy Policy says this.
+14. **Year-ending email to church moms.** 14 days before a church-sponsored year ends, one email inviting her to
+    continue at the regular price, only if she said yes to email updates. No auto-charge, no card on file.
+15. **"For every 10 memberships, we sponsor one for a mom who can't afford it right now."** On the landing page (near
+    pricing) and scepter.mom/churches. Check that this promise is described accurately (what counts as a membership:
+    members who have paid, gifts, and memberships churches bought; sponsored = a free one-year code Barbara gives on
+    request), and any rules on charitable-sounding claims by a for-profit company (some states regulate
+    "commercial co-venture" or cause-marketing language). "Need one? Request a sponsored membership" opens an email to
+    hello@scepter.mom; requests are handled by hand.

@@ -84,7 +84,20 @@ export async function fetchGiftCard(client: SupabaseClient, sessionId: string): 
 
 // ---------- Barbara's admin page ----------
 
-export type ChurchBatch = { id: string; church_name: string; expires_on: string; created_at: string; total: number; used: number };
+export type ChurchBatch = {
+  id: string;
+  church_name: string;
+  expires_on: string;
+  created_at: string;
+  total: number;
+  used: number;
+  /** Bought by a church on /churches (null: made by hand on /admin/codes). */
+  paid_cents: number | null;
+  contact_name: string | null;
+  contact_email: string | null;
+  /** Barbara's "sponsor a mom" codes. */
+  sponsored: boolean;
+};
 
 export async function isAdmin(client: SupabaseClient): Promise<boolean> {
   const { data, error } = await client.rpc('is_admin');
@@ -97,8 +110,8 @@ export async function listChurchBatches(client: SupabaseClient): Promise<ChurchB
   return (data ?? []) as ChurchBatch[];
 }
 
-export async function createChurchCodes(client: SupabaseClient, church: string, count: number, expiresOn: string): Promise<string> {
-  const { data, error } = await client.rpc('create_church_codes', { p_church: church, p_count: count, p_expires: expiresOn });
+export async function createChurchCodes(client: SupabaseClient, church: string, count: number, expiresOn: string, sponsored = false): Promise<string> {
+  const { data, error } = await client.rpc('create_church_codes', { p_church: church, p_count: count, p_expires: expiresOn, p_sponsored: sponsored });
   if (error) throw error;
   return data as string;
 }

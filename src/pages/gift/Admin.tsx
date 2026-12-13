@@ -1,9 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button, TextField } from '../../components';
+import { Checkbox } from '../../components/Checkbox';
 import { useAuth } from '../../auth/AuthProvider';
 import { batchCodes, createChurchCodes, giftCounts, listChurchBatches, type ChurchBatch } from '../../lib/gifts';
 import { redeemLink } from '../../../supabase/functions/_shared/gifts.ts';
 import { appUrl } from '../../lib/supabase';
+import { fetchSponsorship, type Sponsorship } from '../../lib/church';
+import { formatPrice } from '../../../supabase/functions/_shared/plans.ts';
 import { AdminFrame } from '../admin/AdminFrame';
 
 const shortDate = (d: string) => new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -27,6 +30,8 @@ function Codes() {
   const { client } = useAuth();
   const [batches, setBatches] = useState<ChurchBatch[]>([]);
   const [gifts, setGifts] = useState<{ sold: number; redeemed: number } | null>(null);
+  const [sponsorship, setSponsorship] = useState<Sponsorship | null>(null);
+  const [sponsored, setSponsored] = useState(false);
   const [church, setChurch] = useState('');
   const [count, setCount] = useState('25');
   const [until, setUntil] = useState(inAYear);
@@ -37,6 +42,8 @@ function Codes() {
 
   async function refresh() {
     if (!client) return;
+    // The counters never stop the rest of the page.
+    fetchSponsorship(client).then(setSponsorship, () => setSponsorship(null));
     const [b, g] = await Promise.all([listChurchBatches(client), giftCounts(client)]);
     setBatches(b);
     setGifts(g);
@@ -53,8 +60,9 @@ function Codes() {
     setBusy(true);
     setError(null);
     try {
-      const id = await createChurchCodes(client, church.trim(), Number(count), until);
+      const id = await createChurchCodes(client, church.trim(), Number(count), until, sponsored);
       setChurch('');
+      setSponsored(false);
       await refresh();
       await show(id);
     } catch (err) {
@@ -97,14 +105,43 @@ function Codes() {
         <p>{gifts ? `${gifts.sold} given · ${gifts.redeemed} used` : 'One moment…'}</p>
       </section>
 
+      <section className="stack section" aria-labelledby="admin-sponsor">
+        <h2 id="admin-sponsor" className="choice-group__title">
+          Sponsored memberships
+        </h2>
+        {sponsorship ? (
+          <dl className="admin__counts">
+            <div>
+              <dt>Paid memberships</dt>
+              <dd>{sponsorship.paid}</dd>
+            </div>
+            <div>
+              <dt>Sponsored, earned</dt>
+              <dd>{sponsorship.earned}</dd>
+            </div>
+            <div>
+              <dt>Sponsored, given</dt>
+              <dd>{sponsorship.given}</dd>
+            </div>
+          </dl>
+        ) : (
+          <p>One moment…</p>
+        )}
+        <p className="fine">
+          One sponsored membership for every 10 paid (members who have paid, gifts, and memberships churches bought). Given = codes you made
+          with “Sponsored” ticked.
+        </p>
+      </section>
+
       <section className="stack section" aria-labelledby="admin-new">
         <h2 id="admin-new" className="choice-group__title">
           New church codes
         </h2>
         <form className="stack" onSubmit={make} noValidate>
-          <TextField label="Church name" maxLength={120} value={church} onChange={(e) => setChurch(e.target.value)} />
+          <TextField label="Church name" hint="For a sponsored code, any name you’ll recognize, like “Sponsored, December”." maxLength={120} value={church} onChange={(e) => setChurch(e.target.value)} />
           <TextField label="Number of codes" hint="Between 1 and 500. Each code gives one mom one free year." type="number" inputMode="numeric" min={1} max={500} value={count} onChange={(e) => setCount(e.target.value)} />
           <TextField label="Codes can be used until" hint="After this date, unused codes stop working. Years already started continue." type="date" value={until} onChange={(e) => setUntil(e.target.value)} />
+          <Checkbox label="Sponsored: for a mom who asked for a sponsored membership" checked={sponsored} onChange={setSponsored} />
           {error ? (
             <p className="notice" role="alert">
               {error}
@@ -127,9 +164,18 @@ function Codes() {
               <div>
                 <p className="admin__church">{b.church_name}</p>
                 <p className="fine">
+                  {b.paid_cents !== null ? `Bought ${shortDate(b.created_at)} · ${b.total} memberships · ${formatPrice(b.paid_cents)} paid` : `Made ${shortDate(b.created_at)}`}
+                  {b.sponsored ? ' · Sponsored' : ''}
+                </p>
+                <p className="fine">
                   {b.used} of {b.total} used · until {shortDate(b.expires_on)}
                   {b.expires_on < new Date().toISOString().slice(0, 10) ? ' (ended)' : ''}
                 </p>
+                {b.contact_name || b.contact_email ? (
+                  <p className="fine">
+                    Contact: {[b.contact_name, b.contact_email].filter(Boolean).join(', ')}
+                  </p>
+                ) : null}
               </div>
               <Button variant="quiet" onClick={() => show(b.id)} aria-expanded={open?.id === b.id}>
                 {open?.id === b.id ? 'Hide codes' : 'Show codes'}

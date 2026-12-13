@@ -7,6 +7,7 @@ import {
   countPaywallView,
   describeMembership,
   fetchFoundingSpotsLeft,
+  fetchHadChurchYear,
   fetchMembership,
   isMember,
   openPortal,
@@ -29,6 +30,8 @@ export function Membership() {
   const checkout = params.get('checkout'); // "success" | "cancelled" | null
   const [m, setM] = useState<M | null>(null);
   const [foundingLeft, setFoundingLeft] = useState<number | null>(null);
+  // A church sponsored her year: the regular price, never founding (no "founding spots are gone" line either).
+  const [churchYear, setChurchYear] = useState(false);
   // ?plan=founding (from /join or an email link) chooses that plan, if it's offered.
   const asked = params.get('plan');
   const askedPlan = asked && isPlanId(asked) ? asked : null;
@@ -57,8 +60,10 @@ export function Membership() {
       }
     };
     load();
-    fetchFoundingSpotsLeft(client).then((n) => {
+    Promise.all([fetchFoundingSpotsLeft(client), fetchHadChurchYear(client, session.user.id)]).then(([spots, church]) => {
       if (cancelled) return;
+      setChurchYear(church);
+      const n = church ? 0 : spots;
       setFoundingLeft(n);
       // Founding places all taken: the public yearly price takes its place.
       if (n !== null && n <= 0) setChoice((c) => (c === 'founding' ? 'yearly' : c));
@@ -139,7 +144,7 @@ export function Membership() {
   const plans = offeredPlans(foundingLeft);
   const founding = plans.some((p) => p.id === 'founding');
   // She came from a founding link (/join, an email), but the founding spots are gone (Barbara, 2026-12-09).
-  const foundingClosed = askedPlan === 'founding' && foundingLeft !== null && !founding;
+  const foundingClosed = askedPlan === 'founding' && foundingLeft !== null && !founding && !churchYear;
   const trial = !m.hadTrial ? plans.find((p) => p.id === choice)?.trialDays ?? 0 : 0;
 
   return (

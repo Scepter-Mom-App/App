@@ -10,6 +10,7 @@
 import type Stripe from 'stripe';
 import { PLANS, hasAccess, isPlanId, lookupKey, priceLine, type Plan, type PlanId } from './plans.ts';
 import { fulfilGift, isGiftSession, type GiftDeps } from './gifts.ts';
+import { fulfilChurch, isChurchSession, type ChurchDeps } from './church.ts';
 import { sendFoundingAlerts, type AlertDeps } from './foundingAlerts.ts';
 import { afterMembershipChange, type CancelDeps } from './cancellation.ts';
 
@@ -32,6 +33,8 @@ export type BillingStore = {
   saveSubscription(row: Partial<SubscriptionRow> & { user_id: string }): Promise<void>;
   /** Founding places left (founding_spots_left() in the database). */
   foundingSpotsLeft(): Promise<number>;
+  /** Did a church ever sponsor a year for her? (No founding price then.) */
+  hadChurchYear?(userId: string): Promise<boolean>;
   /** Is she in a free year from a gift or church code? */
   codeYearActive?(userId: string): Promise<boolean>;
   /** Anonymous paywall count (no user id): a checkout opened, or a membership paid for (Barbara, 2026-12-08). */
@@ -168,6 +171,11 @@ export function supabaseBillingStore(admin: {
       if (error) throw error;
       return data === 'gift';
     },
+    async hadChurchYear(userId) {
+      const { data, error } = await admin.rpc('had_church_year', { p_user: userId });
+      if (error) throw error;
+      return data === true;
+    },
     async countPaywall(event, plan) {
       const { error } = await admin.rpc('count_paywall_server', { p_event: event, p_plan: plan });
       if (error) throw error;
@@ -209,6 +217,8 @@ export async function handleBilling(
   if (body.action === 'checkout') {
     if (!isPlanId(body.plan) || !PLANS[body.plan].available) return json(400, { error: 'plan' }, cors);
     if (body.plan === 'founding' && (await deps.store.foundingSpotsLeft()) <= 0) return json(410, { error: 'founding closed' }, cors);
+    // A mom whose year was sponsored by a church continues at the regular price (Barbara, 2026-12-13).
+    if (body.plan === 'founding' && (await deps.store.hadChurchYear?.(user.id))) return json(410, { error: 'founding closed' }, cors);
     if (existing && hasAccess(existing.status)) return json(409, { error: 'already a member' }, cors);
     // A gift or church year is a membership too: no second one on top of it.
     if (await deps.store.codeYearActive?.(user.id)) return json(409, { error: 'already a member' }, cors);
@@ -255,6 +265,8 @@ export async function handleStripeWebhook(
     cryptoProvider?: Stripe.CryptoProvider;
     /** Gift purchases (one-time payments): make the code and email it to the buyer. */
     gifts?: GiftDeps;
+    /** Church sponsorships (one-time payments): make the batch of codes and email the contact. */
+    churches?: ChurchDeps;
     /** Founding alerts to Barbara at 450 and 500 founding members. */
     alerts?: AlertDeps;
     /** Cancellation email + MailerLite groups (Barbara, 2026-12-09). */
@@ -281,6 +293,11 @@ export async function handleStripeWebhook(
     if (isGiftSession(s)) {
       if (!deps.gifts) return new Response('gifts not set up', { status: 500 }); // Stripe retries later
       await fulfilGift(s, deps.gifts, { email: true });
+      return new Response('ok', { status: 200 });
+    }
+    if (isChurchSession(s)) {
+      if (!deps.churches) return new Response('churches not set up', { status: 500 }); // Stripe retries later
+      await fulfilChurch(s, deps.churches);
       return new Response('ok', { status: 200 });
     }
     subscriptionId = typeof s.subscription === 'string' ? s.subscription : s.subscription?.id ?? null;
