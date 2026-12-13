@@ -338,6 +338,10 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 ## Progress
 
+- 2026-12-13 — Barbara approved all 65 backup prayers (`src/data/fallback-prayers.json`) as written, so "How your prayers are
+  written" can say "a prayer I wrote instead". Her choices on that page: keep the verse line (she approves the verses before
+  launch), keep the night prayer lines. hello@scepter.mom live (Porkbun forward + MailerLite domain authenticated; all MailerLite
+  emails use it). Stripe support email waits for live mode.
 - 2026-12-13 — Contact email is now hello@scepter.mom (Porkbun forward to the Gmail inbox): legal pages, gift thanks page,
   "How your prayers are written", and reply-to on every Resend email (`REPLY_TO` in `_shared/gifts.ts`; sender stays
   no-reply@scepter.mom). On branch, waiting for her "Publish" and her Porkbun DNS steps.
