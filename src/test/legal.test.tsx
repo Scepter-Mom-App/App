@@ -63,11 +63,12 @@ describe('Terms, Privacy Policy and How Scepter keeps you safe', () => {
 });
 
 describe('Barbara’s pages (2026-12-13)', () => {
-  it('"A note from Barbara" is public, with her placeholder line clearly marked', async () => {
+  it('"A note from Barbara" is public', async () => {
     renderAt('/note');
     expect(await screen.findByRole('heading', { name: 'A note from me' })).toBeInTheDocument();
     expect(screen.getByText('You are seen. You are not carrying this alone.')).toBeInTheDocument();
-    expect(screen.getByText(/One or two sentences only you can write/).closest('.placeholder')).toHaveTextContent(/^Placeholder/);
+    expect(screen.getByText(/So much competes for our attention/)).toBeInTheDocument();
+    expect(document.querySelector('.placeholder')).toBeNull();
   });
 
   it('"How your prayers are written" is public, with the contact email', async () => {

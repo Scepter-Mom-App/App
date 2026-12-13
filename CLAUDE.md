@@ -332,8 +332,7 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   (same rule as RLS); saved as a journal entry (mode free, prompt = the closing line, the prayer's date/verse/topics), then the
   safety check (Level 2 → /support, return to the entry). Never "generated"/"AI-generated" in her text (wording.test.ts).
 - Barbara's pages (2026-12-13), her words exactly, public: `/note` "A note from me" (`src/pages/about/FounderNote.tsx`) and
-  `/how-prayers-are-written` (`HowPrayersAreWritten.tsx`), linked from Settings "About Scepter"; her unwritten lines stay as
-  marked `Placeholder`s until she sends them. Landing page: section IX "From Barbara" above the signup, footer link.
+  `/how-prayers-are-written` (`HowPrayersAreWritten.tsx`), linked from Settings "About Scepter". Her own line in the note added 2026-12-13 (she chose it). Landing page: section IX "From Barbara" above the signup, footer link.
 - Running head: Journal and Settings links once onboarded.
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 

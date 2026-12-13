@@ -1299,8 +1299,7 @@
 }
 
 /* "A note from Barbara" and "How your prayers are written" (Barbara, 2026-12-13). */
-.about__letter p,
-.about__part p {
+:where(.about__letter, .about__part) p {
   font-family: var(--serif);
   font-size: var(--text-lg);
   line-height: 1.55;
@@ -1323,23 +1322,6 @@
 .about__help {
   padding-top: var(--space-24);
   border-top: 1px solid var(--rule);
-}
-.placeholder {
-  display: inline;
-  font-family: var(--sans);
-  font-size: var(--text-sm);
-  font-style: normal;
-  color: var(--ink);
-  background: var(--paper);
-  outline: 1px dashed var(--gilt);
-  outline-offset: 2px;
-  padding: 0 var(--space-4);
-}
-.placeholder__tag {
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--tyrian);
 }
 .own-words .field__input::placeholder {
   color: var(--grey);

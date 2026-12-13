@@ -1,4 +1,3 @@
-import { Placeholder } from './Placeholder';
 
 /** "A note from Barbara" (2026-12-13), her words exactly. Public; linked from Settings. Same text on the landing page. */
 export function FounderNote() {
@@ -21,7 +20,7 @@ export function FounderNote() {
           beginning feels hard.
         </p>
         <p>
-          <Placeholder>[One or two sentences only you can write: why this matters to you, or what you hope a mom feels when she opens it.]</Placeholder>
+          So much competes for our attention. I hope opening Scepter feels like a gentle invitation to pray, one that grounds you and brings you back to the present moment.
         </p>
         <p className="about__close">You are seen. You are not carrying this alone.</p>
         <p className="about__sig">
