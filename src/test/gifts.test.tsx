@@ -94,7 +94,7 @@ describe('redeeming a code', () => {
     renderAt('/redeem?code=k7qx2mp4rw', fakeSupabase({ signedIn: false }).client);
     expect(await screen.findByRole('heading', { name: 'A year of Scepter is waiting.' })).toBeInTheDocument();
     expect(screen.getByText('K7QX2-MP4RW')).toBeInTheDocument();
-    expect(localStorage.getItem(PENDING_CODE_KEY)).toBe('K7QX2-MP4RW');
+    await waitFor(() => expect(localStorage.getItem(PENDING_CODE_KEY)).toBe('K7QX2-MP4RW'));
     expect(screen.getByRole('button', { name: 'Sign in to begin' })).toBeInTheDocument();
   });
 
