@@ -139,6 +139,8 @@ export function fakeSupabase(
     journalPromptsResult?: unknown;
     /** What the daily-prayer function returns: a body, or an Error to simulate failure. */
     invokeResult?: unknown;
+    /** Admin › Safety test report (safety-check, action 'eval'). */
+    safetyEvalResult?: unknown;
     /** Her subscriptions row, if any. */
     subscription?: Record<string, unknown> | null;
     /** What the billing function returns (default: a Stripe URL), or an Error with a status. */
@@ -224,6 +226,8 @@ export function fakeSupabase(
             : (opts.remindersResult ?? { publicKey: 'B' + 'A'.repeat(86) })
         : name === 'gift'
           ? (opts.giftResult ?? { url: 'https://checkout.stripe.com/gift' })
+        : name === 'safety-check' && action === 'eval'
+          ? (opts.safetyEvalResult ?? new Error('unavailable'))
         : name === 'safety-check'
           ? opts.safetyResult instanceof Error
             ? opts.safetyResult

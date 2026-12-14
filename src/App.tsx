@@ -10,6 +10,7 @@ import { AdminOverview } from './pages/admin/AdminOverview';
 import { AdminPrayers } from './pages/admin/AdminPrayers';
 import { AdminVerses } from './pages/admin/AdminVerses';
 import { AdminFeedback } from './pages/admin/AdminFeedback';
+import { AdminSafety } from './pages/admin/AdminSafety';
 import { Feedback } from './pages/Feedback';
 import { Terms } from './pages/legal/Terms';
 import { Privacy } from './pages/legal/Privacy';
@@ -92,6 +93,7 @@ export function App() {
         <Route path="/admin/verses" element={<AdminVerses />} />
         <Route path="/admin/codes" element={<Admin />} />
         <Route path="/admin/feedback" element={<AdminFeedback />} />
+        <Route path="/admin/safety" element={<AdminSafety />} />
         <Route path="/feedback" element={<Feedback />} />
         <Route path="/wisdom" element={<Wisdom />} />
         <Route path="/wisdom/saved" element={<SavedWisdom />} />

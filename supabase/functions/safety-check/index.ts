@@ -5,6 +5,7 @@ import { createClient } from '@supabase/supabase-js';
 import { DEFAULT_MODELS, makeAi } from '../_shared/ai.ts';
 import { safely } from '../_shared/dailyPrayer.ts';
 import { handleSafetyCheck } from '../_shared/safetyCheck.ts';
+import phrases from '../_shared/data/safety-phrases.json' with { type: 'json' };
 
 const env = (k: string) => Deno.env.get(k) ?? '';
 
@@ -13,6 +14,13 @@ const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY')
 });
 
 const apiKey = env('ANTHROPIC_API_KEY');
+// The admin safety test allows the model longer, like scripts/eval-safety.ts.
+const evalAi = apiKey
+  ? makeAi(new Anthropic({ apiKey, timeout: 20_000, maxRetries: 2 }), {
+      prayer: env('AI_MODEL_PRAYER') || DEFAULT_MODELS.prayer,
+      check: env('AI_MODEL_CHECK') || DEFAULT_MODELS.check,
+    })
+  : null;
 const ai = apiKey
   ? makeAi(new Anthropic({ apiKey, timeout: 8_000, maxRetries: 1 }), {
       prayer: env('AI_MODEL_PRAYER') || DEFAULT_MODELS.prayer,
@@ -42,6 +50,18 @@ Deno.serve((req) => {
           return error || !data.user ? null : data.user.id;
         },
         ai,
+        evaluation: {
+          async isAdmin(token) {
+            const asHer = createClient(env('SUPABASE_URL'), env('SUPABASE_ANON_KEY'), {
+              auth: { persistSession: false, autoRefreshToken: false },
+              global: { headers: { Authorization: `Bearer ${token}` } },
+            });
+            const { data, error } = await asHer.rpc('is_admin');
+            return !error && data === true;
+          },
+          ai: evalAi,
+          phrases,
+        },
       },
       cors,
     ),

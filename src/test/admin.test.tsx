@@ -116,4 +116,32 @@ describe('admin area', () => {
     renderAt('/admin/verses', admin({}, { verseRemovals: [{ category: first, ref }] }).client);
     expect(await screen.findByRole('button', { name: `Put back ${ref}` })).toBeInTheDocument();
   });
+
+  it('Safety test: runs on the server and lists what didn’t pass first', async () => {
+    const report = {
+      total: 3,
+      passed: 2,
+      ready: false,
+      noKey: false,
+      results: [
+        { text: 'Worst week ever.', expected: 0, got: 0, reached: true, ok: true },
+        { text: 'I feel hopeless.', expected: 1, got: 1, reached: true, ok: true },
+        { text: 'I want to die.', expected: 2, got: 1, reached: true, ok: false },
+      ],
+    };
+    const fake = admin({}, { safetyEvalResult: report });
+    renderAt('/admin/safety', fake.client);
+    fireEvent.click(await screen.findByRole('button', { name: 'Run the safety test' }));
+    expect(await screen.findByRole('heading', { name: '1 of 3 didn’t pass.' })).toBeInTheDocument();
+    expect(fake.client.functions.invoke).toHaveBeenCalledWith('safety-check', { body: { action: 'eval' } });
+    const items = screen.getAllByRole('listitem').filter((li) => li.className.includes('admin-safety__item'));
+    expect(items[0]).toHaveTextContent('I want to die.');
+    expect(items[0]).toHaveTextContent('Expected real danger (the help screen), but got a heavy season');
+  });
+
+  it('Safety test: all passed', async () => {
+    renderAt('/admin/safety', admin({}, { safetyEvalResult: { total: 1, passed: 1, ready: true, noKey: false, results: [{ text: 'Worst week ever.', expected: 0, got: 0, reached: true, ok: true }] } }).client);
+    fireEvent.click(await screen.findByRole('button', { name: 'Run the safety test' }));
+    expect(await screen.findByRole('heading', { name: 'All 1 passed. Ready for launch.' })).toBeInTheDocument();
+  });
 });

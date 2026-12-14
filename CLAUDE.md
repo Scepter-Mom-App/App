@@ -167,7 +167,9 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   `record_support_shown()` (anonymous monthly count).
 - Safety check: `supabase/functions/_shared/safety.ts` (`riskScreen` stage a, `fallbackLevel` clear phrases,
   `checkSafety`), `safetyCheck.ts` + function `safety-check/` (POST {text} → {level}; never stores/logs text),
-  test set `_shared/data/safety-phrases.json`. App: `src/lib/safety.ts` (`checkText`, once-a-week
+  test set `_shared/data/safety-phrases.json`; pre-launch gate also on Admin › Safety test (`/admin/safety`, `AdminSafety.tsx`,
+  `_shared/safetyEval.ts`: safety-check action 'eval', admins only via `is_admin()` with her session, server key, a sentence
+  passes only if the model itself answered right; tests `supabase/tests/safetyEval.test.ts`). App: `src/lib/safety.ts` (`checkText`, once-a-week
   `claimSupportLine` in localStorage), `src/components/SupportLine.tsx` (Level 1 quiet line). Levels stored only
   in `journal_entries.safety_level` / `prayers.safety_level`. Safety checks are NOT logged in `ai_calls`.
 - `src/pages/Gate.tsx` — `/` shows SignIn (required "I'm 18 or older" checkbox; "I'm not 18 yet" →

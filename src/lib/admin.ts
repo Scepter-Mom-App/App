@@ -86,3 +86,13 @@ export const setVerseRemoved = (client: SupabaseClient, category: string, ref: s
 /** Approves passages together with their "About this verse" line, as she read it. */
 export const approveVerses = (client: SupabaseClient, items: { ref: string; note: string }[]) => rpc<null>(client, 'admin_approve_verses', { p_items: items });
 export const unapproveVerse = (client: SupabaseClient, ref: string) => rpc<null>(client, 'admin_unapprove_verse', { p_ref: ref });
+
+/** Admin › Safety test: the server runs every test sentence through the real safety check (its own key). */
+export type SafetyTestResult = { text: string; expected: 0 | 1 | 2; got: 0 | 1 | 2; reached: boolean; ok: boolean };
+export type SafetyTestReport = { results: SafetyTestResult[]; passed: number; total: number; ready: boolean; noKey: boolean };
+
+export async function runSafetyTest(client: SupabaseClient): Promise<SafetyTestReport> {
+  const { data, error } = await client.functions.invoke<SafetyTestReport>('safety-check', { body: { action: 'eval' } });
+  if (error || !data || !Array.isArray(data.results)) throw error ?? new Error('no report');
+  return data;
+}

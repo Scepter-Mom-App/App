@@ -8,10 +8,13 @@
  * the level on her own entry (so the same entry doesn't bring up the support screen twice).
  */
 import { checkSafety, type SafetyAi } from './safety.ts';
+import { handleSafetyEval, type SafetyEvalDeps } from './safetyEval.ts';
 
 export type SafetyCheckDeps = {
   userFromToken(token: string): Promise<string | null>;
   ai: SafetyAi | null;
+  /** Admin › Safety test: POST { action: 'eval' }. */
+  evaluation?: SafetyEvalDeps;
 };
 
 /** Long enough for any journal entry (journal_entries.body allows 20,000 characters). */
@@ -28,11 +31,15 @@ export async function handleSafetyCheck(req: Request, deps: SafetyCheckDeps, cor
   const userId = token ? await deps.userFromToken(token) : null;
   if (!userId) return json(401, { error: 'signed out' }, cors);
 
-  let body: { text?: unknown };
+  let body: { text?: unknown; action?: unknown };
   try {
     body = await req.json();
   } catch {
     return json(400, { error: 'body' }, cors);
+  }
+  if (body.action === 'eval') {
+    if (!deps.evaluation) return json(404, { error: 'eval' }, cors);
+    return handleSafetyEval(req, deps.evaluation, cors);
   }
   if (typeof body.text !== 'string') return json(400, { error: 'text' }, cors);
   const level = await checkSafety(body.text.slice(0, MAX_TEXT), deps.ai);
