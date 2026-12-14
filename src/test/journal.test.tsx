@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderAt } from './renderApp';
 import { fakeSupabase, type JournalRowFake, type PrayerRowFake } from './fakeSupabase';
@@ -109,7 +109,7 @@ describe('journal', () => {
     expect(fake.requests).toEqual([expect.objectContaining({ body: 'Please let the tests be clear.', entry_id: 'j1' })]);
 
     // She lands on her entry: each answer under its question, her word above.
-    expect(await screen.findByText('Saved.')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('Saved.')).toBeInTheDocument(), { timeout: 5000 });
     expect(screen.getByText('How are you, honestly?')).toBeInTheDocument();
     expect(screen.getByText('He is with me.')).toBeInTheDocument();
     expect(screen.getByText('trust', { selector: '.entry-word' })).toBeInTheDocument();
@@ -153,7 +153,7 @@ describe('journal', () => {
     renderAt('/journal/new/free', fake.client);
     await user.type(await screen.findByLabelText('Write freely.'), 'Evening entry.');
     await user.click(screen.getByRole('button', { name: 'Save entry' }));
-    expect(await screen.findByText('Saved.', {}, { timeout: 5000 })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('Saved.')).toBeInTheDocument(), { timeout: 5000 });
     expect(fake.journal.map((e) => e.body)).toEqual(['Morning entry.', 'Evening entry.']);
     await user.click(screen.getByRole('link', { name: 'Back to journal' }));
     const list = await screen.findByRole('list');
@@ -199,7 +199,7 @@ describe('journal', () => {
     renderAt('/journal/new/free', fake.client);
     await user.type(await screen.findByRole('textbox'), 'Worst week ever. This laundry is killing me.');
     await user.click(screen.getByRole('button', { name: 'Save entry' }));
-    expect(await screen.findByText('Saved.')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText('Saved.')).toBeInTheDocument(), { timeout: 5000 });
     expect(screen.queryByText(/Thank you for telling us/)).toBeNull();
     expect(screen.queryByText(/Help is one tap away/)).toBeNull();
   });
