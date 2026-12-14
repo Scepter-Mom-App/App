@@ -353,7 +353,7 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   07:30, `evening_reminder` + `evening_reminder_time` 20:30, members/trial/gift only; both before 22:00; `last_evening_on`;
   `due_reminders` returns `kind`; `reminder_phones()`). Words: `_shared/reminderMessages.ts` (7 + 7, approved by Barbara,
   evening 6 = "Let tonight's prayer wash over you."; all 7 before a repeat). Morning opens Today, evening opens `/night`.
-  Offer after her first prayer ("Not now" = 7 days, phone "no" = never again + reminders off). Settings "Reminders" with
+  Offer after her first prayer ("Not now" = 7 days, phone "no" = never again + reminders off). Settings "Reminders and notifications" (a line up front when the phone has blocked notifications, `notificationsBlocked`, rechecked on return) with
   "Send me a test reminder" (`reminders` action 'test', signed-in, not marked as sent).
 - After the daily prayer (Barbara, 2026-12-13): Today heads it "A prayer for today, written for you."; `src/components/OwnWords.tsx`
   (in PrayerCard non-compact + the welcome's first prayer, never night): closing line "Now tell Him the rest, in your own words."

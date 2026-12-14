@@ -151,7 +151,8 @@ describe('Settings: Reminders', () => {
     const phone = pushPhone();
     const fake = fakeSupabase({ signedIn: true, profile: { ...ONBOARDED, reminder_time: '07:30:00' } });
     renderAt('/settings', fake.client);
-    expect(await screen.findByRole('heading', { name: 'Reminders' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Reminders and notifications' })).toBeInTheDocument();
+    expect(screen.queryByText(/Notifications are turned off for Scepter/)).toBeNull();
     const morning = screen.getByRole('button', { name: /^Morning reminder/ });
     expect(morning).toHaveAttribute('aria-pressed', 'false');
     fireEvent.click(morning);
@@ -173,6 +174,30 @@ describe('Settings: Reminders', () => {
     expect(phone.sub.unsubscribe).toHaveBeenCalled();
     expect(fake.pushDelete).toHaveBeenCalled();
     expect(fake.getProfile()?.morning_reminder).toBe(false);
+  });
+
+  it('her phone already blocked notifications: says so up front, and how to allow them', async () => {
+    pushPhone('denied');
+    vi.stubGlobal('Notification', { permission: 'denied', requestPermission: vi.fn(async () => 'denied') });
+    renderAt('/settings', fakeSupabase({ signedIn: true, profile: ONBOARDED }).client);
+    expect(await screen.findByText(/Notifications are turned off for Scepter on this phone/)).toBeInTheDocument();
+    expect(screen.getByText(/allow them for Scepter in your phone’s\s+Settings/)).toBeInTheDocument();
+    // Tapping a switch still can't turn it on, and the same words aren't repeated underneath.
+    const morning = screen.getByRole('button', { name: /^Morning reminder/ });
+    fireEvent.click(morning);
+    await waitFor(() => expect(morning).not.toHaveAttribute('aria-busy', 'true'));
+    expect(morning).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByText(/didn’t allow notifications/)).toBeNull();
+  });
+
+  it('she says no at the phone prompt from Settings: the line appears', async () => {
+    pushPhone('denied');
+    renderAt('/settings', fakeSupabase({ signedIn: true, profile: ONBOARDED }).client);
+    const morning = await screen.findByRole('button', { name: /^Morning reminder/ });
+    expect(screen.queryByText(/Notifications are turned off/)).toBeNull();
+    fireEvent.click(morning);
+    expect(await screen.findByText(/Notifications are turned off for Scepter on this phone/)).toBeInTheDocument();
+    expect(morning).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('evening: for members; non-members are told it comes with membership', async () => {

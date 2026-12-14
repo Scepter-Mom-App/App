@@ -84,6 +84,15 @@ export async function remindersOn(): Promise<boolean> {
   }
 }
 
+/** Has this phone already blocked notifications for Scepter? Then only the phone's own Settings can allow them. */
+export function notificationsBlocked(): boolean {
+  try {
+    return pushSupported() && Notification.permission === 'denied';
+  } catch {
+    return false;
+  }
+}
+
 export type TurnOnResult = 'on' | 'home-screen' | 'denied' | 'unsupported' | 'error';
 
 /** Asks the phone for permission, then saves this phone's push address to her account. */

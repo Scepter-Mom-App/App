@@ -8,7 +8,7 @@ import { describeMembership, fetchMembership, isMember, openPortal, type Members
 import { isAdmin } from '../lib/gifts';
 import { getVoicePref, setVoicePref, type VoicePref } from '../lib/night';
 import { readThemePref, setThemePref, type ThemePref } from '../lib/theme';
-import { DEFAULT_EVENING, DEFAULT_MORNING, needsHomeScreen, pushSupported, remindersOn, saveReminderTime, sendTestReminder, setReminder, type ReminderKind } from '../lib/reminders';
+import { DEFAULT_EVENING, DEFAULT_MORNING, needsHomeScreen, notificationsBlocked, pushSupported, remindersOn, saveReminderTime, sendTestReminder, setReminder, type ReminderKind } from '../lib/reminders';
 import { DeleteAccount } from './DeleteAccount';
 
 const THEME_CHOICES: [ThemePref, string, string?][] = [
@@ -35,6 +35,8 @@ export function Settings() {
   const [phoneOn, setPhoneOn] = useState<boolean | null>(null);
   const [reminderBusy, setReminderBusy] = useState(false);
   const [reminderNote, setReminderNote] = useState('');
+  // Her phone already said no (at setup or since): tell her up front how to allow it.
+  const [blocked, setBlocked] = useState(notificationsBlocked);
   const [times, setTimes] = useState(() => ({
     morning: (profile?.reminder_time ?? DEFAULT_MORNING).slice(0, 5),
     evening: (profile?.evening_reminder_time ?? DEFAULT_EVENING).slice(0, 5),
@@ -42,6 +44,14 @@ export function Settings() {
 
   useEffect(() => {
     remindersOn().then(setPhoneOn, () => setPhoneOn(false));
+    // She may allow notifications in her phone's Settings and come straight back.
+    const recheck = () => {
+      if (document.visibilityState !== 'visible') return;
+      setBlocked(notificationsBlocked());
+      remindersOn().then(setPhoneOn, () => setPhoneOn(false));
+    };
+    document.addEventListener('visibilitychange', recheck);
+    return () => document.removeEventListener('visibilitychange', recheck);
   }, []);
 
   const wants = (kind: ReminderKind) => (kind === 'morning' ? profile?.morning_reminder !== false : Boolean(profile?.evening_reminder));
@@ -58,7 +68,13 @@ export function Settings() {
       setProfile({ ...profile, [kind === 'morning' ? 'morning_reminder' : 'evening_reminder']: on });
       setPhoneOn(on || isOn(otherKind));
     }
-    if (r === 'denied') setPhoneOn(false);
+    if (r === 'denied') {
+      setPhoneOn(false);
+      setBlocked(true);
+      // The line above the switches already says what to do.
+      setReminderBusy(false);
+      return;
+    }
     setReminderNote(
       r === 'on'
         ? kind === 'morning'
@@ -229,7 +245,7 @@ export function Settings() {
 
       <section className="stack section" aria-labelledby="set-reminder">
         <h2 id="set-reminder" className="choice-group__title">
-          Reminders
+          Reminders and notifications
         </h2>
         {needsHomeScreen() ? (
           <>
@@ -240,6 +256,12 @@ export function Settings() {
           </>
         ) : pushSupported() ? (
           <>
+            {blocked ? (
+              <p className="muted" role="status">
+                Notifications are turned off for Scepter on this phone. To get reminders, allow them for Scepter in your phone’s
+                Settings, then come back and turn a reminder on.
+              </p>
+            ) : null}
             <div className="choice-group__list" aria-busy={reminderBusy}>
               <Choice label="Morning reminder" hint="“Your prayer for today is ready.”" selected={isOn('morning')} onToggle={() => void toggleReminder('morning')} />
             </div>
