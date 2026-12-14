@@ -367,8 +367,10 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 ## Progress
 
-- 2026-12-14 — Barbara approved all verses on Admin › Verses (topics now buttons, not a dropdown). Next: her church
-  test purchase.
+- 2026-12-14 — Church test passed end to end (Barbara, Stripe test mode): purchase, codes email, printable cards (4 a page),
+  report (counts only), a code redeemed on a second account → report 1 used. Fixes on the way: churches form one field per
+  line; unknown page fetches the newest app and reloads once (old saved copies met the new /church links).
+- 2026-12-14 — Barbara approved all verses on Admin › Verses (topics now buttons, not a dropdown).
 
 - 2026-12-14 — Published on Barbara's go-ahead: verse library + approved-only verses, church sponsorship, journal search,
   "How your prayers are written" aligned with how it works (retry before backup prayer, night prayers polished with editing
