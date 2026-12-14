@@ -1512,3 +1512,45 @@
   color: var(--grey);
   opacity: 1;
 }
+
+/* Admin › Verses: every topic in view, tap to open it (Barbara, 2026-12-14: the dropdown wasn't noticeable). */
+.admin-topics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: var(--space-8);
+  margin-top: var(--space-16);
+}
+.admin-topic {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-height: 44px;
+  padding: var(--space-12) var(--space-16);
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.admin-topic[aria-pressed='true'] {
+  border-color: var(--tyrian);
+  box-shadow: inset 0 0 0 1px var(--tyrian);
+}
+.admin-topic__label {
+  font-family: var(--serif);
+  font-size: 1.0625rem;
+}
+.admin-topic[aria-pressed='true'] .admin-topic__label {
+  color: var(--tyrian);
+}
+.admin-topic__count {
+  font-size: var(--text-xs);
+  color: var(--grey);
+}
+.admin-topic__title {
+  margin: 0;
+  scroll-margin-top: var(--space-16);
+}

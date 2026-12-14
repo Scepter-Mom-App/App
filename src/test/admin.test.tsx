@@ -87,6 +87,21 @@ describe('admin area', () => {
     await waitFor(() => expect(fake.client.rpc).toHaveBeenCalledWith('admin_approve_verses', { p_items: refs.map((r) => ({ ref: r, note: notesFile.notes[r as keyof typeof notesFile.notes] })) }));
   });
 
+  it('Verses: every topic is in view and one tap opens it', async () => {
+    const cats = Object.entries(library.categories as Record<string, { label: string; refs: string[] }>);
+    renderAt('/admin/verses', admin({}, { verseApprovals: [] }).client);
+    const topics = await screen.findByRole('group', { name: 'Topics' });
+    const buttons = within(topics).getAllByRole('button');
+    expect(buttons).toHaveLength(cats.length);
+    expect(buttons[0]).toHaveAttribute('aria-pressed', 'true');
+    const [, second] = cats[1];
+    fireEvent.click(within(topics).getByRole('button', { name: new RegExp(`^${second.label}`) }));
+    expect(screen.getByRole('heading', { name: second.label })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `Approve all ${second.refs.length} in “${second.label}”` })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: `Approve ${second.refs[0]}` })).toBeInTheDocument();
+    expect(within(topics).getByRole('button', { name: new RegExp(`^${second.label}`) })).toHaveAttribute('aria-pressed', 'true');
+  });
+
   it('Verses: a line changed since she approved it asks for her OK again', async () => {
     const first = Object.keys(library.categories)[0];
     const ref = (library.categories as Record<string, { refs: string[] }>)[first].refs[0];

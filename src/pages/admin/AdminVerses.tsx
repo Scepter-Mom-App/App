@@ -75,20 +75,30 @@ function Review() {
         Read each verse with its “About this verse” line. Approving puts both into use at once. Moms only ever see approved verses, and a
         topic appears in “What’s on your heart today?” once it has at least one.
       </p>
-      <div className="field">
-        <label className="field__label" htmlFor="admin-cat">
-          Topic
-        </label>
-        <select id="admin-cat" className="field__input" value={category} onChange={(e) => setCategory(e.target.value)}>
-          {CATEGORIES.map(([id, c]) => (
-            <option key={id} value={id}>
-              {c.label} ({count(id)} of {c.refs.length} approved)
-            </option>
-          ))}
-        </select>
+      <div className="admin-topics" role="group" aria-label="Topics">
+        {CATEGORIES.map(([id, c]) => (
+          <button
+            key={id}
+            type="button"
+            className="admin-topic"
+            aria-pressed={id === category}
+            onClick={() => {
+              setCategory(id);
+              document.getElementById('admin-topic-now')?.scrollIntoView?.({ block: 'start' });
+            }}
+          >
+            <span className="admin-topic__label">{c.label}</span>
+            <span className="admin-topic__count">
+              {count(id)} of {c.refs.length} approved
+            </span>
+          </button>
+        ))}
       </div>
 
-      <section className="stack section" aria-label={cat.label}>
+      <section className="stack section" aria-labelledby="admin-topic-now">
+        <h2 id="admin-topic-now" className="h-serif admin-topic__title">
+          {cat.label}
+        </h2>
         <p>
           {count(category)} of {cat.refs.length} approved{removedHere ? `, ${removedHere} removed` : ''}.
           {waiting.length ? ` ${waiting.length} waiting for you.` : ''}
