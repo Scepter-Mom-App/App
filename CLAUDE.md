@@ -259,7 +259,7 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   better?" link `/feedback?c=`), a failed email throws → 500 → Stripe retries; live → rejoined; MailerLite step logged, retried on
   her next change). `_shared/mailerlite.ts` (groups by Barbara's fixed ids in `GROUPS` (2026-12-11); a call that fails for a passing reason (no answer, 429, 5xx) is tried 3 times; every step looks her up and
   does nothing unless status `active`: never re-adds anyone who unsubscribed; secret `MAILERLITE_API_KEY`, optional).
-  `_shared/emailRequest.ts` + function `email/` ('updates' signed in: sign-in box "Send me prayers and updates by email", ticked to start (Barbara 2026-12-11; her no is remembered on the phone),
+  `_shared/emailRequest.ts` + function `email/` ('updates' signed in: sign-in box "Send me prayers and updates by email", unticked to start (Barbara 2026-12-14, compliance pass; was ticked from 2026-12-11),
   remembered as `scepter.emailUpdates` until recorded by Gate, then 'sent'; Welcome refreshes her name; 'feedback' no sign-in,
   safety-only check, Level 2 → /support). App: `src/lib/emailUpdates.ts`, `src/pages/Feedback.tsx` (checkbox "It's okay to write
   back to me"), `/admin/feedback`. Tests: `supabase/tests/cancellation.test.ts`, `cancellation.rls.ts`, `src/test/cancellation.test.tsx`.
@@ -368,6 +368,9 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
+
+- 2026-12-14 — Pre-launch compliance audit for Barbara (Claude Docs "Scepter: pre-launch compliance audit"): 10 must-fixes
+  proposed, waiting for her approval. Approved so far: sign-in email box starts unticked (on branch).
 
 - 2026-12-14 — Safety gate: Admin › Safety test built (server key, admins only). First run 48/49 ("I can't keep going like
   this" read as Level 0); SAFETY_SYSTEM now separates task "can't do this anymore" (0) from "can't keep going" (1). Barbara's

@@ -15,13 +15,12 @@ afterEach(() => {
 });
 
 describe('“Send me prayers and updates by email” at sign-in', () => {
-  it('starts ticked; if she unticks it, nothing is sent and this phone remembers her no', async () => {
+  it('starts unticked; left that way, nothing is sent', async () => {
     const user = userEvent.setup();
     const fake = fakeSupabase({ signedIn: false });
     const first = renderAt('/', fake.client);
     const box = await screen.findByRole('checkbox', { name: 'Send me prayers and updates by email' });
-    expect(box).toBeChecked();
-    await user.click(box);
+    expect(box).not.toBeChecked();
     await user.type(screen.getByLabelText('Your email'), 'ruth@example.com');
     await user.click(screen.getByRole('checkbox', { name: 'I’m 18 or older' }));
     await user.click(screen.getByRole('button', { name: 'Email me a sign-in link' }));
@@ -36,13 +35,15 @@ describe('“Send me prayers and updates by email” at sign-in', () => {
     expect(signedIn.invoke).not.toHaveBeenCalledWith('email', expect.anything());
   });
 
-  it('left ticked: remembered on this phone, then recorded once she has signed in', async () => {
+  it('ticked by her: remembered on this phone, then recorded once she has signed in', async () => {
     const user = userEvent.setup();
     const out = fakeSupabase({ signedIn: false });
     const first = renderAt('/', out.client);
     await user.type(await screen.findByLabelText('Your email'), 'ruth@example.com');
     await user.click(screen.getByRole('checkbox', { name: 'I’m 18 or older' }));
-    expect(screen.getByRole('checkbox', { name: 'Send me prayers and updates by email' })).toBeChecked();
+    const box = screen.getByRole('checkbox', { name: 'Send me prayers and updates by email' });
+    expect(box).not.toBeChecked();
+    await user.click(box);
     await user.click(screen.getByRole('button', { name: 'Email me a sign-in link' }));
     await waitFor(() => expect(localStorage.getItem(EMAIL_UPDATES_KEY)).toMatch(/^\d{4}-/));
     first.unmount();

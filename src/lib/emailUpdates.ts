@@ -2,8 +2,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Level } from './safety';
 
 /**
- * "Send me prayers and updates by email" (Barbara, 2026-12-09): a box at sign-in, ticked to start with
- * (Barbara, 2026-12-11); if she unticks it, this phone remembers her no and shows it unticked next time.
+ * "Send me prayers and updates by email" (Barbara, 2026-12-09): a box at sign-in, always unticked to start
+ * (Barbara, 2026-12-14, compliance pass: everyone on the list chose to be there).
  * Her yes is kept on this phone until she has signed in, then recorded by the server (function `email`), which adds
  * her to the MailerLite group "Members". Someone who unsubscribed is never added back.
  */
@@ -30,13 +30,9 @@ export function readEmailUpdates(): boolean {
   }
 }
 
-/** How the box starts at sign-in: ticked, unless she unticked it on this phone before. */
+/** How the box starts at sign-in: always unticked (Barbara, 2026-12-14). She ticks it herself. */
 export function emailUpdatesBoxStart(): boolean {
-  try {
-    return localStorage.getItem(EMAIL_UPDATES_KEY) !== NO;
-  } catch {
-    return true;
-  }
+  return false;
 }
 
 /** Her yes from this phone has reached the server (so her first name can follow when she gives it). */
