@@ -153,9 +153,10 @@ describe('journal', () => {
     renderAt('/journal/new/free', fake.client);
     await user.type(await screen.findByLabelText('Write freely.'), 'Evening entry.');
     await user.click(screen.getByRole('button', { name: 'Save entry' }));
-    await waitFor(() => expect(screen.getByText('Saved.')).toBeInTheDocument(), { timeout: 5000 });
-    expect(fake.journal.map((e) => e.body)).toEqual(['Morning entry.', 'Evening entry.']);
-    await user.click(screen.getByRole('link', { name: 'Back to journal' }));
+    await waitFor(() => expect(fake.journal.map((e) => e.body)).toEqual(['Morning entry.', 'Evening entry.']), { timeout: 5000 });
+    // Saving opens the new entry; wait for that page before going back.
+    await screen.findByText('Evening entry.', { selector: ':not(textarea)' }, { timeout: 5000 });
+    await user.click(await screen.findByRole('link', { name: 'Back to journal' }));
     const list = await screen.findByRole('list');
     expect(within(list).getAllByText(/^Today · /)).toHaveLength(2);
   });
