@@ -367,6 +367,9 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 ## Progress
 
+- 2026-12-14 — Barbara approved all verses on Admin › Verses (topics now buttons, not a dropdown). Next: her church
+  test purchase.
+
 - 2026-12-14 — Published on Barbara's go-ahead: verse library + approved-only verses, church sponsorship, journal search,
   "How your prayers are written" aligned with how it works (retry before backup prayer, night prayers polished with editing
   help, "in danger" not "in crisis"); website: churches page, Privacy/Terms links, "opens January 11", footer without
