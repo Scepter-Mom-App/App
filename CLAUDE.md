@@ -369,6 +369,9 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 
 ## Progress
 
+- 2026-12-14 — Safety gate: Admin › Safety test built (server key, admins only). First run 48/49 ("I can't keep going like
+  this" read as Level 0); SAFETY_SYSTEM now separates task "can't do this anymore" (0) from "can't keep going" (1). Barbara's
+  rerun: all 49 passed. Run it again the week of launch.
 - 2026-12-14 — Church test passed end to end (Barbara, Stripe test mode): purchase, codes email, printable cards (4 a page),
   report (counts only), a code redeemed on a second account → report 1 used. Fixes on the way: churches form one field per
   line; unknown page fetches the newest app and reloads once (old saved copies met the new /church links).
