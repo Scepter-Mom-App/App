@@ -213,6 +213,10 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
   Export: Settings → `/journal/export` (`src/pages/journal/JournalExport.tsx`): branded print-ready
   document, "Save as PDF" = window.print() with print CSS in pages.css; plain text via
   `src/lib/journalExport.ts`. Members + former members only; built on the device, never uploaded.
+- Journal search (2026-12-14): field "Search your journal" above Your entries (`Journal.tsx`). `listAllEntries` reads every
+  entry (locked too) in pages via RLS once she types; `searchEntries`/`searchFold` match on the phone only (every word,
+  case/accents/curly quotes ignored), so terms are never sent, logged or analysed. Former members can search. Tests:
+  `src/test/journalSearch.test.tsx`.
 - Four movements (Barbara, 2026-12-02): migration `20261210000000_journal_movements.sql` (several entries a
   day; mode/kind/linger_word/categories/sections; tables `highlighted_words`, `prayer_requests`, service_role
   nothing). Answers are joined into `body` with "\n\n"; `sections` [{key, prompt, length}] says which part
@@ -362,6 +366,12 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
+
+- 2026-12-14 — Published on Barbara's go-ahead: verse library + approved-only verses, church sponsorship, journal search,
+  "How your prayers are written" aligned with how it works (retry before backup prayer, night prayers polished with editing
+  help, "in danger" not "in crisis"); website: churches page, Privacy/Terms links, "opens January 11", footer without
+  "counseling". Lawyer packet in Claude Docs ("Scepter: legal review packet"). Next: her verse approvals (no daily prayers
+  until she approves), church test purchase.
 
 - 2026-12-13 — Church sponsorship checkout + "sponsor a mom" built (app + landing page branches). Waiting for Barbara's
   "Publish", then the Stripe test-mode church purchase.

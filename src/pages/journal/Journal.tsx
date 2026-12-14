@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { Scripture } from '../../components';
+import { Scripture, TextField } from '../../components';
 import { useAuth } from '../../auth/AuthProvider';
 import { localDate, longDate } from '../../lib/dates';
-import { listEntries, type Entry } from '../../lib/journal';
+import { listAllEntries, listEntries, searchEntries, type Entry } from '../../lib/journal';
 import { useJournalDay } from '../../lib/journalDay';
 import { fetchMembership, isMember } from '../../lib/membership';
 import { hasConsent } from '../../lib/profile';
@@ -24,6 +24,25 @@ export function Journal() {
   const [loadError, setLoadError] = useState(false);
   const [member, setMember] = useState<boolean | null>(null);
   const [lookBacks, setLookBacks] = useState<StoredRecap[]>([]);
+  // Search: every entry is read once she starts typing; the words she types never leave this phone.
+  const [query, setQuery] = useState('');
+  const [everything, setEverything] = useState<Entry[] | null>(null);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState(false);
+  const searching = query.trim().length > 0;
+  const hits = useMemo(() => (searching ? searchEntries(everything ?? past, query) : []), [searching, everything, past, query]);
+
+  function onSearch(value: string) {
+    setQuery(value);
+    if (value.trim() && everything === null && !searchLoading && client && session) {
+      setSearchLoading(true);
+      setSearchError(false);
+      listAllEntries(client, session.user.id)
+        .then(setEverything)
+        .catch(() => setSearchError(true))
+        .finally(() => setSearchLoading(false));
+    }
+  }
 
   useEffect(() => {
     if (!client || !session) return;
@@ -128,7 +147,38 @@ export function Journal() {
         <p className="fine">
           <Link to="/journal/requests">Prayer requests</Link> · <Link to="/journal/words">Your words</Link>
         </p>
-        {past.length === 0 ? (
+        {past.length > 0 ? (
+          <TextField label="Search your journal" type="search" enterKeyHint="search" autoComplete="off" value={query} onChange={(e) => onSearch(e.target.value)} />
+        ) : null}
+        {searching ? (
+          <>
+            <p className="fine" role="status">
+              {searchError
+                ? 'Your entries couldn’t be searched just now. Please try again in a moment.'
+                : searchLoading && hits.length === 0
+                  ? 'One moment…'
+                  : hits.length === 0
+                    ? 'Nothing found. Try a different word.'
+                    : ''}
+            </p>
+            {hits.length ? (
+              <ul className="entry-list">
+                {hits.map(({ entry: e, snippet }) => (
+                  <li key={e.id}>
+                    <Link to={`/journal/e/${e.id}`} className="entry-list__item">
+                      <span className="entry-list__date">{e.entry_date === date ? `Today · ${longDate(e.entry_date)}` : longDate(e.entry_date)}</span>
+                      <span className="entry-list__preview">{snippet}</span>
+                      <span className="entry-list__tags">
+                        {e.locked ? <span>Locked</span> : null}
+                        {e.answered_at ? <span className="entry-list__answered">Answered</span> : null}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </>
+        ) : past.length === 0 ? (
           <p className="muted">Your entries will appear here once you save one. Open any entry to highlight words or mark a prayer answered.</p>
         ) : (
           <ul className="entry-list">

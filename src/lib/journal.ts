@@ -67,6 +67,56 @@ export async function listEntries(client: SupabaseClient, userId: string): Promi
   return (data ?? []) as Entry[];
 }
 
+/** Every entry she has (locked ones too: her own search includes them). Read in pages through RLS. */
+export async function listAllEntries(client: SupabaseClient, userId: string): Promise<Entry[]> {
+  const page = 500;
+  const all: Entry[] = [];
+  for (let from = 0; ; from += page) {
+    const { data, error } = await client
+      .from('journal_entries')
+      .select(COLUMNS)
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .range(from, from + page - 1);
+    if (error) throw error;
+    all.push(...((data ?? []) as Entry[]));
+    if (!data || data.length < page) return all;
+  }
+}
+
+/** Lower case, no accents, straight quotes: so "Lord’s" finds "lord's". */
+export function searchFold(s: string): string {
+  return s
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[‘’]/g, "'")
+    .replace(/[“”]/g, '"')
+    .toLowerCase();
+}
+
+export type SearchHit = { entry: Entry; snippet: string };
+
+/**
+ * Her journal search, done on this phone only: the words she types are never sent anywhere, logged or
+ * analysed (SAFETY AND LEGAL). Every word must appear somewhere in the entry. The snippet shows the first match.
+ */
+export function searchEntries(entries: Entry[], query: string): SearchHit[] {
+  const words = searchFold(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const hits: SearchHit[] = [];
+  for (const entry of entries) {
+    const text = [entry.body, entry.linger_word ?? '', entry.prompt ?? '', entry.answered_note ?? '', entry.verse_ref ?? ''].join('\n');
+    const folded = searchFold(text);
+    if (!words.every((w) => folded.includes(w))) continue;
+    // Folding keeps the length for ordinary text, so the position matches the original; if not, start at 0.
+    const at = folded.length === text.length ? folded.indexOf(words[0]) : 0;
+    const start = Math.max(0, at - 40);
+    const raw = text.slice(start, start + 120).replace(/\s+/g, ' ').trim();
+    hits.push({ entry, snippet: `${start > 0 ? '…' : ''}${raw}${start + 120 < text.length ? '…' : ''}` });
+  }
+  return hits;
+}
+
 export async function listAnswered(client: SupabaseClient, userId: string): Promise<Entry[]> {
   const { data, error } = await client
     .from('journal_entries')

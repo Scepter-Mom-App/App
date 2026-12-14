@@ -17,12 +17,12 @@ export function HowPrayersAreWritten() {
         <p>
           Each morning, AI helps write a prayer around your verse and what you shared, so it fits your day. It follows guidelines I wrote:
           grounded in Scripture, warm and humble, with no promises God hasn’t made, no shame and no denominational debates. A second check
-          reviews every prayer before you see it. If anything falls short, you get a prayer I wrote instead.
+          reviews every prayer before you see it. If anything falls short, it’s written again, and if it still falls short, you get a prayer I wrote instead.
         </p>
       </section>
       <section className="about__part stack">
         <h2 className="about__h">Your night prayers were written by me.</h2>
-        <p>All 30 of them, one at a time.</p>
+        <p>All 30 of them, one at a time, polished with editing help, and every word approved by me.</p>
       </section>
       <section className="about__part stack">
         <h2 className="about__h">It’s a starting point, not a substitute.</h2>
@@ -38,7 +38,7 @@ export function HowPrayersAreWritten() {
         </p>
       </section>
       <p className="about__help">
-        If you’re ever in crisis, please reach out to someone right away. Call or text 988, or call 911 in an emergency.
+        If you’re ever in danger, please reach out to someone right away. Call or text 988, or call 911 in an emergency.
       </p>
       <p>
         Questions? Write to me anytime at <Email />.
