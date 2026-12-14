@@ -108,7 +108,7 @@ export function App() {
         <Route path="/note" element={<FounderNote />} />
         <Route path="/how-prayers-are-written" element={<HowPrayersAreWritten />} />
         <Route path="/design" element={<DesignPreview />} />
-        <Route path="*" element={<NotFound />} />
+        <Route path="*" element={<NotFound refresh />} />
       </Routes>
     </Layout>
   );
