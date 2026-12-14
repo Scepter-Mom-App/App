@@ -84,11 +84,9 @@ export function Settings() {
           ? kind === 'morning'
             ? 'Your morning reminder is off.'
             : 'Your evening reminder is off.'
-          : r === 'denied'
-            ? 'Your phone didn’t allow notifications, so no reminders will be sent. You can allow them for Scepter in your phone’s Settings, then try again here.'
-            : r === 'unsupported'
-              ? 'This browser can’t show reminders. Adding Scepter to your home screen may help.'
-              : 'That couldn’t be saved just now. Please try again in a moment.',
+          : r === 'unsupported'
+            ? 'This browser can’t show reminders. Adding Scepter to your home screen may help.'
+            : 'That couldn’t be saved just now. Please try again in a moment.',
     );
     setReminderBusy(false);
   }
