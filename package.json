@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build && node scripts/spa-fallback.mjs",
+    "build": "node scripts/license-check.mjs --quiet && tsc && vite build && node scripts/spa-fallback.mjs",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "license-check": "node scripts/license-check.mjs"
   },
   "dependencies": {
     "@fontsource/eb-garamond": "5.3.0",

@@ -48,3 +48,19 @@ Please confirm or fill in:
     request), and any rules on charitable-sounding claims by a for-profit company (some states regulate
     "commercial co-venture" or cause-marketing language). "Need one? Request a sponsored membership" opens an email to
     hello@scepter.mom; requests are handled by hand.
+
+## Insurance follow-ups (added 2026-12-16)
+
+For the cyber liability and tech E&O application. Write the date next to each one when done.
+
+- [ ] Two-step login is on for GitHub, Supabase, Gmail and Stripe. Date checked: ______
+- [ ] Short phishing awareness training, once a year (for example a free one from your insurer or Google).
+  Date done: ______
+- [ ] Move Supabase to the Pro plan (daily backups, kept 7 days) before launch. Date done: ______
+- [ ] Written rule, kept with `docs/incident-response-plan.md`: **never change banking or payout details because
+  of an email request. Always check by logging in to Stripe (or the bank) directly, never through a link in the
+  email.** Date adopted: ______
+- [ ] Fill in the contact list and the insurer's notice deadline in `docs/incident-response-plan.md`.
+- [ ] First once-a-year drill from `docs/incident-response-plan.md`. Date: ______
+- [ ] Start the weekly AI sampling and the monthly checklist in `docs/quality-control.md` the week of launch.
+- [ ] Ask the lawyer: does the FTC Health Breach Notification Rule apply to Scepter?
