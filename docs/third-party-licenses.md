@@ -25,14 +25,14 @@ Both are served from our own files; nothing is loaded from Google Fonts.
 | --- | --- | --- |
 | Night prayer background sound | Made live on the phone by our own code (`makeNightSound` in `src/lib/night.ts`) | Our own; no outside audio file |
 | Night prayer voice | The phone's own built-in voice (Web Speech) | Part of her phone's system; nothing recorded or stored |
-| Designed voices (ElevenLabs) | **Not in the app yet.** **To do:** when added, record the plan, its commercial license terms and the date here, and in `docs/AUDIO_CREDITS.md` | Commercial license (to confirm when purchased) |
+| Designed voices (ElevenLabs) | **Not in the app yet.** **To do (Barbara):** when added, record the plan, its commercial license terms and the date here, and in `docs/AUDIO_CREDITS.md` | Commercial license (to confirm when purchased) |
 
 ## Images
 
 | Asset | Where | License |
 | --- | --- | --- |
 | App icons, startup images, gift preview card | Made by our own scripts (`scripts/make-icons.cjs`, `splash-images.mjs`, `gift-preview-image.mjs`) from our wordmark and colours | Our own |
-| Website images | Repo Website | **To do:** list any photo or illustration on scepter.mom and its source |
+| Website images | Repo Website | **To do (Barbara):** list any photo or illustration on scepter.mom and its source |
 
 ## Words and prayers
 

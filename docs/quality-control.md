@@ -1,7 +1,7 @@
 # Scepter: quality control program
 
-Owner: Barbara (founder). Last reviewed: December 16, 2026.
-This page describes what the app does today. Anything not yet in place is marked **To do**.
+Owner: Barbara (founder). Last reviewed: December 18, 2026. What we told the insurers: `docs/insurance-commitments.md`.
+This page describes what the app does today. Anything not yet in place is marked **To do (Barbara)**.
 
 ## 1. Scripture is never written by AI
 
@@ -38,7 +38,7 @@ This page describes what the app does today. Anything not yet in place is marked
 - Only the level is stored, plus an anonymous monthly count of help screens. The text is never stored or logged
   by the check.
 - Before launch, 49 test sentences must all be judged correctly (Admin › Safety test). First run December 14,
-  2026: 48 of 49; the rules were fixed and the rerun passed all 49. **To do:** run it again the week of launch.
+  2026: 48 of 49; the rules were fixed and the rerun passed all 49. **To do (Barbara):** run it again the week of launch.
 
 ## 4. Feedback and sampling
 
@@ -46,7 +46,7 @@ This page describes what the app does today. Anything not yet in place is marked
   "Not quite" lists every one from the last 30 days, with names hidden.
 - **Admin AI sample:** Admin › Prayers shows 30 AI prayers from the last 7 days, picked at random, with names
   hidden and no way to tell whose they are. Admin can never see journal text.
-- **Weekly sampling: To do (start the week of launch).** Each week, Barbara reads the sample and every
+- **Weekly sampling: To do (Barbara), starting the week of launch.** Each week, Barbara reads the sample and every
   "Not quite", and looks for: anything untrue to Scripture, a promise God hasn't made, guilt or shame, advice
   (medical, legal, money, mental health), a sentence speaking as a person, a wrong or awkward name, or a prayer
   that doesn't fit the topic. Write the date and anything found in the log below.
@@ -86,12 +86,14 @@ Write the date when done.
 
 - [ ] Run `npm audit` (or ask the developer to). Update any package with a security fix, run the tests, publish.
 - [ ] Run `npm run license-check`; it should say "passed".
-- [ ] Read Admin › Prayers (sample and "Not quite") if the weekly check was missed.
+- [ ] Confirm two-step login is still on for GitHub, Supabase, Gmail, Stripe, Porkbun, MailerLite, Anthropic and
+  ElevenLabs (see `docs/insurance-commitments.md`).
+- [ ] Review the AI sample and every "Not quite" note on Admin › Prayers, and the notes on Admin › Feedback.
 - [ ] Look at Admin › Overview for anything unusual (sudden jumps in sign-ups or cancellations).
 - [ ] Check the Anthropic usage page for a sudden jump in AI use.
 - [ ] Check Supabase, Stripe, GitHub and Anthropic for security emails or notices.
 - [ ] Re-check the help numbers on /support (911, 988, DV Hotline 1-800-799-7233 / text START to 88788).
-- [ ] **To do:** turn on GitHub's free security alerts for the App repository (Dependabot alerts).
+- [ ] **To do (Barbara):** turn on GitHub's free security alerts for the App repository (Dependabot alerts).
 
 | Month | Done by | Notes |
 | --- | --- | --- |
