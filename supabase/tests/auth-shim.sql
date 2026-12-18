@@ -19,6 +19,18 @@ create table auth.users (
   email text unique
 );
 
+-- Sign-in sessions, as on Supabase (just enough for admin_sign_out_everyone()).
+create table auth.sessions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users (id) on delete cascade
+);
+create table auth.refresh_tokens (
+  id bigserial primary key,
+  token text,
+  user_id text,
+  session_id uuid references auth.sessions (id) on delete cascade
+);
+
 -- Same logic as Supabase's auth.uid(): the "sub" claim of the request's JWT.
 create function auth.uid() returns uuid
 language sql stable

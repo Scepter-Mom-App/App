@@ -49,18 +49,28 @@ Please confirm or fill in:
     "commercial co-venture" or cause-marketing language). "Need one? Request a sponsored membership" opens an email to
     hello@scepter.mom; requests are handled by hand.
 
-## Insurance follow-ups (added 2026-12-16)
+## Insurance follow-ups (added 2026-12-16, updated 2026-12-18)
 
-For the cyber liability and tech E&O application. Write the date next to each one when done.
+For the cyber (Coalition) and errors & omissions (Philadelphia) policies, and for the UW Law clinic to look over.
+These documents describe only what Scepter really does today; anything Barbara still has to do is marked
+"To do (Barbara)".
 
-- [ ] Two-step login is on for GitHub, Supabase, Gmail and Stripe. Date checked: ______
-- [ ] Short phishing awareness training, once a year (for example a free one from your insurer or Google).
-  Date done: ______
-- [ ] Move Supabase to the Pro plan (daily backups, kept 7 days) before launch. Date done: ______
-- [ ] Written rule, kept with `docs/incident-response-plan.md`: **never change banking or payout details because
-  of an email request. Always check by logging in to Stripe (or the bank) directly, never through a link in the
-  email.** Date adopted: ______
-- [ ] Fill in the contact list and the insurer's notice deadline in `docs/incident-response-plan.md`.
-- [ ] First once-a-year drill from `docs/incident-response-plan.md`. Date: ______
-- [ ] Start the weekly AI sampling and the monthly checklist in `docs/quality-control.md` the week of launch.
-- [ ] Ask the lawyer: does the FTC Health Breach Notification Rule apply to Scepter?
+| Document | What it is |
+| --- | --- |
+| `docs/insurance-commitments.md` | What we told the insurers, whether each is true today, how to keep it true; Barbara's to-do list; two-step login table; yearly renewal review |
+| `docs/incident-response-plan.md` | What to do in a breach or outage: call Coalition first, the first hour (emergency switches, replacing keys), who to notify (Wisconsin § 134.98, Consumer Health Data promise), contacts, member email, yearly drill. Includes the money-safety rule |
+| `docs/quality-control.md` | How AI writing, Scripture and the safety check are checked; monthly checklist (security updates, two-step login, AI sample) |
+| `docs/third-party-licenses.md` | Fonts, Scripture, sounds, images, words and the code license check |
+| `docs/security-training.md` | Yearly phishing training log |
+
+Questions for the clinic:
+
+- [ ] Does the FTC Health Breach Notification Rule apply to Scepter? Do Washington's My Health My Data Act or other
+  states' health data rules change who must be told after a breach, and how fast?
+- [ ] Does the member email in `docs/incident-response-plan.md` meet what notice laws require?
+- [ ] Do Anthropic's commercial terms give Scepter ownership of AI-written prayers and answers?
+- [ ] Do the Terms' "as is" and liability cap match what was told to the insurers (`docs/insurance-commitments.md`)?
+
+Barbara's items (dates go in `docs/insurance-commitments.md`): two-step login on 8 accounts; Supabase Pro; Wisconsin
+LLC and both policies in its name; sign the Coalition application within 10 days; Coalition Control; phishing quiz;
+fill in the incident plan's numbers; calendar reminders (monthly checklist, yearly drill and renewal).

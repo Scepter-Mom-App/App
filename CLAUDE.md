@@ -365,10 +365,22 @@ must pass every phrase in `supabase/functions/_shared/data/safety-phrases.json`;
 - Barbara's pages (2026-12-13), her words exactly, public: `/note` "A note from me" (`src/pages/about/FounderNote.tsx`) and
   `/how-prayers-are-written` (`HowPrayersAreWritten.tsx`), linked from Settings "About Scepter". Her own line in the note added 2026-12-13 (she chose it). Landing page: section IX "From Barbara" above the signup, footer link.
 - Running head: Journal and Settings links once onboarded.
+- Emergency switches (Barbara, 2026-12-18; `docs/incident-response-plan.md`): migration `20261224000000_emergency_switches.sql`
+  (`app_switches` one row: `ai_off`, `maintenance`; everyone reads, only `admin_set_switch` writes; `admin_sign_out_everyone()`
+  deletes auth sessions + refresh tokens). `_shared/switches.ts` `aiTurnedOff` → daily-prayer, journal-prompts, weekly-recap,
+  wisdom run with `ai: null` (backups/library). App: `src/lib/switches.ts`, `MaintenanceGate` in `src/pages/Maintenance.tsx`
+  (open: /support, legal pages, /admin*, `/?team` sign-in with the code), `/admin/switches` (`AdminSwitches.tsx`). Tests:
+  `supabase/tests/switches.rls.ts`, `src/test/switches.test.tsx`.
+- Insurance docs (2026-12-16/18): `docs/insurance-commitments.md` (Barbara's to-do at the top), `incident-response-plan.md`
+  (Coalition first; money-safety rule), `quality-control.md`, `third-party-licenses.md`, `security-training.md`. License check:
+  `scripts/license-check.mjs` runs at the start of `npm run build` (allowed list; build-only exceptions by name).
 - `src/test/` — Vitest + Testing Library. Crisis line on every route; WCAG contrast pairs.
 
 ## Progress
 
+- 2026-12-18 — Insurance documents (commitments + to-do, incident plan with Coalition first, quality control, licenses,
+  security training) and emergency switches (AI off, maintenance, sign out everyone on Admin › Switches). Published on
+  Barbara's "commit and publish".
 - 2026-12-14 — Pre-launch compliance audit for Barbara (Claude Docs "Scepter: pre-launch compliance audit"): 10 must-fixes
   proposed, waiting for her approval. Approved so far: sign-in email box starts unticked (on branch).
 

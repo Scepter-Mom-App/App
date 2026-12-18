@@ -7,6 +7,7 @@ import { handleWeeklyRecap, type RecapStore } from '../_shared/recapRequest.ts';
 import type { RecapAi } from '../_shared/recap.ts';
 import { servedLibrary } from '../_shared/picker.ts';
 import library from '../_shared/data/verse-library.json' with { type: 'json' };
+import { aiTurnedOff } from '../_shared/switches.ts';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
 
@@ -98,5 +99,5 @@ Deno.serve((req) => {
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
-  return safely(cors, async () => handleWeeklyRecap(req, { store, ai, library: await servedLibrary(library, admin), dailyAiLimit: Number(env('AI_DAILY_LIMIT')) || 20 }, cors));
+  return safely(cors, async () => handleWeeklyRecap(req, { store, ai: (await aiTurnedOff(admin)) ? null : ai, library: await servedLibrary(library, admin), dailyAiLimit: Number(env('AI_DAILY_LIMIT')) || 20 }, cors));
 });

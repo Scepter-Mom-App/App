@@ -11,6 +11,7 @@ const TABS = [
   ['/admin/codes', 'Codes'],
   ['/admin/feedback', 'Feedback'],
   ['/admin/safety', 'Safety test'],
+  ['/admin/switches', 'Switches'],
 ] as const;
 
 /**

@@ -41,6 +41,8 @@ import { Wisdom } from './pages/wisdom/Wisdom';
 import { SavedWisdom } from './pages/wisdom/SavedWisdom';
 import { NightPrayer } from './pages/night/NightPrayer';
 import { HomeScreenGuide } from './pages/HomeScreenGuide';
+import { MaintenanceGate } from './pages/Maintenance';
+import { AdminSwitches } from './pages/admin/AdminSwitches';
 
 /**
  * Night theme: decided when the app opens, then checked again only on her next screen change or when she
@@ -69,49 +71,52 @@ export function App() {
   useThemeBetweenScreens();
   return (
     <Layout>
-      <Routes>
-        <Route path="/" element={<Gate />} />
-        <Route path="/journal" element={<Journal />} />
-        <Route path="/journal/export" element={<JournalExport />} />
-        <Route path="/journal/answered" element={<Answered />} />
-        <Route path="/journal/requests" element={<PrayerRequests />} />
-        <Route path="/journal/words" element={<Words />} />
-        <Route path="/journal/new/:mode" element={<JournalWrite />} />
-        <Route path="/journal/e/:id" element={<EntryPage />} />
-        {/* Old links by date (one entry a day): there can now be several, so open the journal. */}
-        <Route path="/journal/:date" element={<Navigate to="/journal" replace />} />
-        <Route path="/recap/:week" element={<Recap />} />
-        <Route path="/membership" element={<Membership />} />
-        <Route path="/join" element={<Join />} />
-        <Route path="/gift" element={<Gift />} />
-        <Route path="/gift/thanks" element={<GiftThanks />} />
-        <Route path="/redeem" element={<Redeem />} />
-        <Route path="/church/cards" element={<ChurchCards />} />
-        <Route path="/church/report" element={<ChurchReport />} />
-        <Route path="/admin" element={<AdminOverview />} />
-        <Route path="/admin/prayers" element={<AdminPrayers />} />
-        <Route path="/admin/verses" element={<AdminVerses />} />
-        <Route path="/admin/codes" element={<Admin />} />
-        <Route path="/admin/feedback" element={<AdminFeedback />} />
-        <Route path="/admin/safety" element={<AdminSafety />} />
-        <Route path="/feedback" element={<Feedback />} />
-        <Route path="/wisdom" element={<Wisdom />} />
-        <Route path="/wisdom/saved" element={<SavedWisdom />} />
-        <Route path="/night" element={<NightPrayer />} />
-        <Route path="/home-screen" element={<HomeScreenGuide />} />
-        <Route path="/prayers" element={<SavedPrayers />} />
-        <Route path="/support" element={<CrisisSupport />} />
-        <Route path="/consent" element={<Consent />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/goodbye" element={<Goodbye />} />
-        <Route path="/terms" element={<Terms />} />
-        <Route path="/privacy" element={<Privacy />} />
-        <Route path="/safety" element={<Safety />} />
-        <Route path="/note" element={<FounderNote />} />
-        <Route path="/how-prayers-are-written" element={<HowPrayersAreWritten />} />
-        <Route path="/design" element={<DesignPreview />} />
-        <Route path="*" element={<NotFound refresh />} />
-      </Routes>
+      <MaintenanceGate>
+        <Routes>
+          <Route path="/" element={<Gate />} />
+          <Route path="/journal" element={<Journal />} />
+          <Route path="/journal/export" element={<JournalExport />} />
+          <Route path="/journal/answered" element={<Answered />} />
+          <Route path="/journal/requests" element={<PrayerRequests />} />
+          <Route path="/journal/words" element={<Words />} />
+          <Route path="/journal/new/:mode" element={<JournalWrite />} />
+          <Route path="/journal/e/:id" element={<EntryPage />} />
+          {/* Old links by date (one entry a day): there can now be several, so open the journal. */}
+          <Route path="/journal/:date" element={<Navigate to="/journal" replace />} />
+          <Route path="/recap/:week" element={<Recap />} />
+          <Route path="/membership" element={<Membership />} />
+          <Route path="/join" element={<Join />} />
+          <Route path="/gift" element={<Gift />} />
+          <Route path="/gift/thanks" element={<GiftThanks />} />
+          <Route path="/redeem" element={<Redeem />} />
+          <Route path="/church/cards" element={<ChurchCards />} />
+          <Route path="/church/report" element={<ChurchReport />} />
+          <Route path="/admin" element={<AdminOverview />} />
+          <Route path="/admin/prayers" element={<AdminPrayers />} />
+          <Route path="/admin/verses" element={<AdminVerses />} />
+          <Route path="/admin/codes" element={<Admin />} />
+          <Route path="/admin/feedback" element={<AdminFeedback />} />
+          <Route path="/admin/safety" element={<AdminSafety />} />
+          <Route path="/admin/switches" element={<AdminSwitches />} />
+          <Route path="/feedback" element={<Feedback />} />
+          <Route path="/wisdom" element={<Wisdom />} />
+          <Route path="/wisdom/saved" element={<SavedWisdom />} />
+          <Route path="/night" element={<NightPrayer />} />
+          <Route path="/home-screen" element={<HomeScreenGuide />} />
+          <Route path="/prayers" element={<SavedPrayers />} />
+          <Route path="/support" element={<CrisisSupport />} />
+          <Route path="/consent" element={<Consent />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/goodbye" element={<Goodbye />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/safety" element={<Safety />} />
+          <Route path="/note" element={<FounderNote />} />
+          <Route path="/how-prayers-are-written" element={<HowPrayersAreWritten />} />
+          <Route path="/design" element={<DesignPreview />} />
+          <Route path="*" element={<NotFound refresh />} />
+        </Routes>
+      </MaintenanceGate>
     </Layout>
   );
 }

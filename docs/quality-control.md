@@ -73,12 +73,13 @@ This page describes what the app does today. Anything not yet in place is marked
 
 - `npm run license-check` (`scripts/license-check.mjs`) lists every outside package the app and its servers use
   (about 520, mostly tiny building blocks) with the license each one declares, and fails if any license is not on
-  the allowed list: MIT, ISC, BSD, 0BSD, Apache-2.0, OFL-1.1 (fonts), BlueOak-1.0.0, Unlicense, CC0.
+  the allowed list: MIT, ISC, BSD, 0BSD, Apache-2.0, OFL-1.1 (fonts), BlueOak-1.0.0, Unlicense, CC0, Python-2.0.
 - Two build tools that never ship inside the app are allowed by name only: lightningcss (MPL-2.0) and
   caniuse-lite (browser data, CC-BY-4.0). Any new package with those licenses fails until it is reviewed.
 - It also checks that the server functions use only packages pinned in the app's package list.
-- It runs at the start of every build, so it runs before every update is published.
-- Fonts, Scripture, images and sound are listed in `docs/third-party-licenses.md`.
+- It runs at the start of every build. If it fails, the build fails and nothing is published.
+- Fonts, Scripture, images and sound are listed in `docs/third-party-licenses.md`; anything whose license can't be
+  checked is marked **To do (Barbara): confirm license**.
 
 ## 7. Monthly checklist
 

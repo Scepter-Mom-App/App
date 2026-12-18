@@ -7,6 +7,7 @@ import verses from '../_shared/data/verses.json' with { type: 'json' };
 import { servedLibrary } from '../_shared/picker.ts';
 import library from '../_shared/data/verse-library.json' with { type: 'json' };
 import fallbacks from '../_shared/data/fallback-prayers.json' with { type: 'json' };
+import { aiTurnedOff } from '../_shared/switches.ts';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
 
@@ -40,7 +41,7 @@ Deno.serve((req) => {
     req,
     {
       store: supabaseStore(admin),
-      ai,
+      ai: (await aiTurnedOff(admin)) ? null : ai,
       library: await servedLibrary(library, admin),
       verses: verses.verses,
       fallbacks,

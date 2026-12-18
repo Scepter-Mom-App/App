@@ -169,6 +169,8 @@ export function fakeSupabase(
     verseApprovals?: { ref: string; note: string }[];
     /** Results for other database functions by name (redeem_code, is_admin, church_batches…), or an Error. */
     rpcResults?: Record<string, unknown>;
+    /** Emergency switches (app_switches); both off unless given. */
+    switches?: { ai_off?: boolean; maintenance?: boolean };
   } = {},
 ) {
   const prayers: PrayerRowFake[] = opts.prayers ? [...opts.prayers] : [];
@@ -268,6 +270,8 @@ export function fakeSupabase(
                     ? wisdomTable
                     : table === 'push_subscriptions'
                     ? pushTable
+                    : table === 'app_switches'
+                    ? { select: () => query([{ id: 1, ai_off: false, maintenance: false, ...(opts.switches ?? {}) }]) }
                     : table === 'verse_removals'
                     ? { select: async () => ({ data: opts.verseRemovals ?? [], error: null }) }
                     : table === 'verse_approvals'

@@ -8,6 +8,7 @@ import { handleWisdom, supabaseWisdomStore } from '../_shared/wisdomRequest.ts';
 import verses from '../_shared/data/verses.json' with { type: 'json' };
 import { servedLibrary } from '../_shared/picker.ts';
 import library from '../_shared/data/verse-library.json' with { type: 'json' };
+import { aiTurnedOff } from '../_shared/switches.ts';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
 
@@ -39,7 +40,7 @@ Deno.serve((req) => {
   return safely(cors, async () =>
     handleWisdom(
       req,
-      { store: supabaseWisdomStore(admin), ai, library: await servedLibrary(library, admin), verses: verses.verses, dailyAiLimit: Number(env('AI_DAILY_LIMIT')) || 20 },
+      { store: supabaseWisdomStore(admin), ai: (await aiTurnedOff(admin)) ? null : ai, library: await servedLibrary(library, admin), verses: verses.verses, dailyAiLimit: Number(env('AI_DAILY_LIMIT')) || 20 },
       cors,
     ),
   );

@@ -757,3 +757,6 @@ import './cancellation.rls';
 
 // Church sponsorship: paid batches, private links, sponsor-a-mom counters, year-ending emails.
 import './church.rls';
+
+// Emergency switches: AI writing off, maintenance page, sign everyone out.
+import './switches.rls';

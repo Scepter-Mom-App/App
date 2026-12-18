@@ -1,6 +1,6 @@
 # Third-party assets and licenses
 
-Last reviewed: December 16, 2026. Everything outside our own code that Scepter uses, and the license that allows it.
+Last reviewed: December 18, 2026. Everything outside our own code that Scepter uses, and the license that allows it.
 Software packages are checked automatically on every build: run `npm run license-check` for the full list
 (see `docs/quality-control.md`, "Code copyright check").
 
@@ -24,6 +24,7 @@ Both are served from our own files; nothing is loaded from Google Fonts.
 | Asset | Where | License |
 | --- | --- | --- |
 | Night prayer background sound | Made live on the phone by our own code (`makeNightSound` in `src/lib/night.ts`) | Our own; no outside audio file |
+| Singing bowl sounds | **Not in the app yet.** The app has no audio files today; the opening and closing sound is the hum above, made by our own code. | **To do (Barbara): confirm license** when a recording is chosen: record its source, license and date here and in `docs/AUDIO_CREDITS.md` |
 | Night prayer voice | The phone's own built-in voice (Web Speech) | Part of her phone's system; nothing recorded or stored |
 | Designed voices (ElevenLabs) | **Not in the app yet.** **To do (Barbara):** when added, record the plan, its commercial license terms and the date here, and in `docs/AUDIO_CREDITS.md` | Commercial license (to confirm when purchased) |
 
@@ -32,7 +33,7 @@ Both are served from our own files; nothing is loaded from Google Fonts.
 | Asset | Where | License |
 | --- | --- | --- |
 | App icons, startup images, gift preview card | Made by our own scripts (`scripts/make-icons.cjs`, `splash-images.mjs`, `gift-preview-image.mjs`) from our wordmark and colours | Our own |
-| Website images | Repo Website | **To do (Barbara):** list any photo or illustration on scepter.mom and its source |
+| Website images | scepter.mom (repo Website): pictures embedded in the page, source not recorded | **To do (Barbara): confirm license.** List each photo or illustration on scepter.mom, where it came from and its license |
 
 ## Words and prayers
 

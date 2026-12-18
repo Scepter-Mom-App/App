@@ -5,6 +5,7 @@ import { DEFAULT_MODELS, makeAi } from '../_shared/ai.ts';
 import { safely } from '../_shared/dailyPrayer.ts';
 import { handleJournalPrompts, type JournalPromptsStore } from '../_shared/journalPromptsRequest.ts';
 import { JOURNAL_LIBRARY } from '../_shared/journalLibrary.ts';
+import { aiTurnedOff } from '../_shared/switches.ts';
 
 const env = (k: string) => Deno.env.get(k) ?? '';
 
@@ -67,7 +68,7 @@ Deno.serve((req) => {
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
-  return safely(cors, () =>
-    handleJournalPrompts(req, { store, ai, categories: Object.keys(JOURNAL_LIBRARY), dailyAiLimit: Number(env('AI_DAILY_LIMIT')) || 20 }, cors),
+  return safely(cors, async () =>
+    handleJournalPrompts(req, { store, ai: (await aiTurnedOff(admin)) ? null : ai, categories: Object.keys(JOURNAL_LIBRARY), dailyAiLimit: Number(env('AI_DAILY_LIMIT')) || 20 }, cors),
   );
 });

@@ -1,5 +1,23 @@
 # Insurance commitments tracker
 
+## Barbara's to-do
+
+Write the date next to each one when it's done.
+
+- [ ] To do (Barbara): turn on two-step login, with an authenticator app (not text messages), on all 8 accounts:
+  GitHub, Supabase, Gmail, Stripe, Porkbun, MailerLite, Anthropic, ElevenLabs. Write each date in the table below.
+- [ ] To do (Barbara): upgrade Supabase to Pro before launch (daily backups). Date: ______
+- [ ] To do (Barbara): file the Wisconsin LLC, then ask Insureon (Holly Burton) to put both policies in the LLC's exact
+  name. Date: ______
+- [ ] To do (Barbara): sign the Coalition application within 10 days of buying the policy. Date: ______
+- [ ] To do (Barbara): set up Coalition Control (free with the policy). Date: ______
+- [ ] To do (Barbara): do Google's phishing quiz and log it in `docs/security-training.md`. Date: ______
+- [ ] To do (Barbara): fill in the phone and policy numbers in `docs/incident-response-plan.md` (Coalition breach line
+  at the top, contact list, Philadelphia's notice deadline), and print a copy. Date: ______
+- [ ] To do (Barbara): put two reminders on your calendar: monthly, the security checklist in `docs/quality-control.md`;
+  yearly, the incident drill (`docs/incident-response-plan.md`), the phishing quiz and the renewal review below.
+  Date: ______
+
 What Barbara told the insurers (Philadelphia errors & omissions with intellectual property coverage; Coalition cyber),
 and whether it is true today. Keep every line true; update it whenever something changes and before each renewal.
 Last reviewed: December 18, 2026.
@@ -38,6 +56,7 @@ Last reviewed: December 18, 2026.
 - [ ] Any new outside service that holds member data (add it to the Privacy Policy and tell the insurer).
 - [ ] Terms of Service changed since last year? Check the liability wording still matches.
 - [ ] The once-a-year incident drill was done (`docs/incident-response-plan.md`).
+- [ ] The yearly phishing training was done (`docs/security-training.md`).
 - [ ] Any incident, claim or complaint during the year (the insurer will ask).
 
 | Renewal date | Reviewed by | Changes reported to insurers |
